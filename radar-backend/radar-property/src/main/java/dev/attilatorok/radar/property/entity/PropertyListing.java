@@ -30,6 +30,11 @@ public class PropertyListing {
 
     private String location;
     private String size;
+
+    @Column(name = "plot_area")
+    private String plotArea;
+
+    private String rooms;
     private String coordinates;
 
     @Column(name = "image_url")

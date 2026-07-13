@@ -124,12 +124,17 @@ public class ScraperStagingImporter {
                         url           VARCHAR(1000) NOT NULL,
                         location      VARCHAR(500),
                         size          VARCHAR(200),
+                        plot_area     VARCHAR(200),
+                        rooms         VARCHAR(50),
                         coordinates   VARCHAR(100),
                         image_url     VARCHAR(1000),
                         first_scraped TIMESTAMP     NOT NULL DEFAULT NOW(),
                         last_scraped  TIMESTAMP     NOT NULL DEFAULT NOW(),
                         imported      BOOLEAN       NOT NULL DEFAULT FALSE
                     )""");
+            // Migrate tables that existed before plot_area / rooms were added
+            s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS plot_area VARCHAR(200)");
+            s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS rooms VARCHAR(50)");
             s.execute("""
                     CREATE TABLE IF NOT EXISTS STAGING_PRICE_HISTORY (
                         id          BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -156,7 +161,7 @@ public class ScraperStagingImporter {
 
         try (Statement s = conn.createStatement();
              ResultSet rs = s.executeQuery("""
-                     SELECT id, url, location, size, coordinates, image_url, first_scraped
+                     SELECT id, url, location, size, plot_area, rooms, coordinates, image_url, first_scraped
                      FROM STAGING_LISTING
                      WHERE imported = FALSE
                      ORDER BY first_scraped ASC
@@ -166,7 +171,6 @@ public class ScraperStagingImporter {
                 String id = rs.getString("id");
 
                 if (listingRepo.existsById(id)) {
-                    // Already in main DB (e.g. from a previous sync) – just mark done
                     markListingImported(conn, id);
                     continue;
                 }
@@ -176,6 +180,8 @@ public class ScraperStagingImporter {
                 pl.setUrl(rs.getString("url"));
                 pl.setLocation(rs.getString("location"));
                 pl.setSize(rs.getString("size"));
+                pl.setPlotArea(rs.getString("plot_area"));
+                pl.setRooms(rs.getString("rooms"));
                 pl.setCoordinates(rs.getString("coordinates"));
                 pl.setImageUrl(rs.getString("image_url"));
                 Timestamp ts = rs.getTimestamp("first_scraped");

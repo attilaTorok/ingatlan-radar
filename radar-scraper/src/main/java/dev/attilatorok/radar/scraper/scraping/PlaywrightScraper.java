@@ -42,12 +42,11 @@ public class PlaywrightScraper implements AutoCloseable {
         "button:has-text('Accept')",
     };
     private static final String LISTING_WAIT_SELECTOR =
-        "div.listing-card" +
+        // ingatlan.com actual structure: <a class="listing-card" data-listing-id="..." data-testid="listing-card">
+        "a.listing-card" +
+        ", [data-testid='listing-card']" +
+        ", div.listing-card" +
         ", article.listing-card" +
-        ", div[data-id].listing" +
-        ", article[data-id]" +
-        ", article.listing" +
-        ", .property-card" +
         ", [class*='listing-card']:not(script):not(style)";
     private final AppConfig  config;
     private final Playwright playwright;
@@ -109,7 +108,8 @@ public class PlaywrightScraper implements AutoCloseable {
             pageNum++;
         }
         context.close();
-        log.info("Scraping finished. Total active listings collected: {}", all.size());
+        log.info("=== Scraping finished: {} page(s) processed, {} active listing(s) collected ===",
+                pageNum - 1, all.size());
         return all;
     }
     private void acceptCookiesIfNeeded(Page page) {
@@ -166,29 +166,31 @@ public class PlaywrightScraper implements AutoCloseable {
             "             allHrefs: allHrefs };" +
             "}" +
             "for (const card of cards) {" +
-            // ID from data-id attribute OR parsed from listing URL
-            "    let id = card.getAttribute('data-id') || card.getAttribute('data-listing-id') || '';" +
-            "    if (!id) { const a = card.querySelector('a[href]'); const m = a ? (a.getAttribute('href')||'').match(/\\/(\\d{6,9})(\\/|$)/) : null; if(m) id = m[1]; }" +
+            // ID: data-listing-id (ingatlan.com) or data-id or parsed from URL
+            "    let id = card.getAttribute('data-listing-id') || card.getAttribute('data-id') || '';" +
+            "    if (!id) { const m = (card.getAttribute('href')||'').match(/\\/(\\d{6,9})(\\/|$)/); if(m) id=m[1]; }" +
+            "    if (!id) { const a = card.querySelector('a[href]'); const m2 = a?(a.getAttribute('href')||'').match(/\\/(\\d{6,9})(\\/|$)/):null; if(m2) id=m2[1]; }" +
             "    if (!id) continue;" +
-            "    const anchor = card.querySelector('a[href*=\"/\"], a');" +
-            "    let href = anchor ? (anchor.getAttribute('href') || '') : '';" +
+            // URL: card itself may be the <a>, otherwise find first child anchor
+            "    let href = card.tagName.toLowerCase()==='a' ? (card.getAttribute('href')||'') : (card.querySelector('a[href*=\"/\"]') ? card.querySelector('a[href*=\"/\"]').getAttribute('href') : '');" +
             "    if (href && !href.startsWith('http')) href = BASE + href;" +
-            "    const priceEl = card.querySelector('[class*=\"price\" i], [class*=\"Price\"], .listing__price, .listing-price');" +
+            "    const priceEl = card.querySelector('.fw-bold.fs-5.text-onyx, .listing-card-price, .price--main');" +
             "    const price = priceEl ? priceEl.textContent.trim() : '';" +
-            "    const locEl = card.querySelector('[class*=\"address\" i], [class*=\"Address\"], [class*=\"location\" i], .listing__address, .listing__location');" +
+            "    const locEl = card.querySelector('span.d-block.fs-7.text-gray-900, .listing-card-address, [class*=\"address\"]');" +
             "    const location = locEl ? locEl.textContent.trim() : '';" +
-            "    let size = '';" +
-            "    const areaEl = card.querySelector('[class*=\"area\" i], [class*=\"Area\"], [data-area]');" +
-            "    if (areaEl) { size = areaEl.textContent.trim(); }" +
-            "    else { for (const s of card.querySelectorAll('span,li,div')) { const t = s.textContent.trim(); if ((t.includes('m\u00b2')||t.includes('m2'))&&t.length<30){size=t;break;} } }" +
-            "    let lat = card.getAttribute('data-lat') || card.getAttribute('data-latitude') || '';" +
-            "    let lng = card.getAttribute('data-lng') || card.getAttribute('data-longitude') || '';" +
-            "    if (!lat) { const mapEl = card.querySelector('[data-lat],[data-latitude]'); if(mapEl){lat=mapEl.getAttribute('data-lat')||mapEl.getAttribute('data-latitude')||'';lng=mapEl.getAttribute('data-lng')||mapEl.getAttribute('data-longitude')||'';} }" +
-            "    const coordinates = (lat && lng) ? lat+','+lng : '';" +
-            "    let imageUrl = '';" +
-            "    const imgEl = card.querySelector('picture img, img[data-src], img[src], img');" +
-            "    if (imgEl) { imageUrl = imgEl.getAttribute('data-src')||imgEl.getAttribute('data-lazy-src')||imgEl.getAttribute('src')||''; if(imageUrl&&!imageUrl.startsWith('http')) imageUrl=BASE+imageUrl; }" +
-            "    results.push({id,href,price,location,size,coordinates,imageUrl});" +
+            // Helper: find label text in fs-7 text-gray-400 spans, return next sibling text
+            "    function detail(labelText){" +
+            "      const labels=Array.from(card.querySelectorAll('span.fs-7.text-gray-400,span.text-gray-400'));" +
+            "      const lbl=labels.find(s=>s.textContent.trim()===labelText);" +
+            "      return lbl&&lbl.nextElementSibling?lbl.nextElementSibling.textContent.trim():'';" +
+            "    }" +
+            "    const size     = detail('Alapterület');" +
+            "    const plotArea = detail('Telekterület');" +
+            "    const rooms    = detail('Szobák');" +
+            "    let imageUrl='';" +
+            "    const imgEl=card.querySelector('img.listing-card-image,picture img,img[src]');" +
+            "    if(imgEl){imageUrl=imgEl.getAttribute('src')||imgEl.getAttribute('data-src')||'';if(imageUrl&&!imageUrl.startsWith('http'))imageUrl=BASE+imageUrl;}" +
+            "    results.push({id,href,price,location,size,plotArea,rooms,coordinates:'',imageUrl});" +
             "}" +
             "return results;" +
             "})()";
@@ -210,14 +212,20 @@ public class PlaywrightScraper implements AutoCloseable {
                 if (item instanceof Map<?, ?> map) {
                     String id = str(map, "id");
                     if (!id.isBlank()) {
-                        listings.add(new ScrapedListing(
+                        ScrapedListing listing = new ScrapedListing(
                                 id,
                                 str(map, "href"),
                                 str(map, "price"),
                                 str(map, "location"),
                                 str(map, "size"),
+                                str(map, "plotArea"),
+                                str(map, "rooms"),
                                 str(map, "coordinates"),
-                                str(map, "imageUrl")));
+                                str(map, "imageUrl"));
+                        log.debug("  Scraped #{}: {} | {} | {} | plot:{} | rooms:{}",
+                                id, listing.location(), listing.price(), listing.size(),
+                                listing.plotArea(), listing.rooms());
+                        listings.add(listing);
                     }
                 }
             }
@@ -226,21 +234,23 @@ public class PlaywrightScraper implements AutoCloseable {
     }
     private String resolveNextPageUrl(Page page) {
         try {
+            // ingatlan.com pagination: <a aria-label="Következő oldal" href="...?page=N">
             ElementHandle next = page.querySelector(
-                    "a[rel='next']" +
+                    "a[aria-label='Következő oldal']" +
+                    ", a[onclick*='paginationNextPageClickEvent']" +
+                    ", a[rel='next']" +
                     ", [class*='pagination'] a[class*='next']" +
-                    ", [class*='Pagination'] a[class*='next']" +
                     ", .pagination__next a" +
-                    ", .pager__next a" +
-                    ", a.pagination-next" +
-                    ", [class*='next-page'] a" +
                     ", li.next a");
             if (next != null) {
                 String href = next.getAttribute("href");
                 if (href != null && !href.isBlank()) {
-                    return href.startsWith("http") ? href : BASE_URL + href;
+                    String url = href.startsWith("http") ? href : BASE_URL + href;
+                    log.info("Next page found: {}", url);
+                    return url;
                 }
             }
+            log.info("No next page link found – this was the last page.");
         } catch (PlaywrightException e) {
             log.debug("Could not resolve next-page link: {}", e.getMessage());
         }

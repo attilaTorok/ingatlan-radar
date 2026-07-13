@@ -8,9 +8,11 @@ package dev.attilatorok.radar.scraper.model;
  *
  * @param id           Unique listing identifier (ingatlan.com internal ID)
  * @param url          Full href to the listing detail page
- * @param price        Raw price string as shown on the listing card (e.g. "65 000 000 Ft")
+ * @param price        Total asking price (e.g. "89,90 M Ft")
  * @param location     Human-readable address / city label extracted from the card
- * @param size         Floor area string as shown on the card (e.g. "120 m²")
+ * @param size         Floor area / Alapterület (e.g. "140 m²")
+ * @param plotArea     Plot area / Telekterület (e.g. "853 m²"), empty if not shown
+ * @param rooms        Number of rooms / Szobák (e.g. "4"), empty if not shown
  * @param coordinates  Latitude and longitude joined as "lat,lng", or empty string when unavailable
  * @param imageUrl     Thumbnail image URL (first image from the listing card)
  */
@@ -20,6 +22,8 @@ public record ScrapedListing(
         String price,
         String location,
         String size,
+        String plotArea,
+        String rooms,
         String coordinates,
         String imageUrl
 ) {}

@@ -61,7 +61,9 @@
 
           <ul class="space-y-1 text-sm text-slate-600 flex-1">
             <li v-if="l.location">📍 {{ l.location }}</li>
-            <li v-if="l.size">📐 {{ l.size }}</li>
+            <li v-if="l.size">📐 Alapterület: {{ l.size }}</li>
+            <li v-if="l.plotArea">🏡 Telekterület: {{ l.plotArea }}</li>
+            <li v-if="l.rooms">🚪 Szobák: {{ l.rooms }}</li>
             <li class="text-xs text-slate-400">📅 Megtalálva: {{ l.discoveredAt?.slice(0, 10) }}</li>
           </ul>
 
@@ -418,8 +420,15 @@ async function setStatus(listing, status) {
 // ── Hitel-számítás ─────────────────────────────────────────────────────────────
 function parsePrice(str) {
   if (!str) return null
-  const n = parseInt(str.replace(/\D/g, ''), 10)
-  return isNaN(n) ? null : n
+  // "89,90 M Ft"  → 89_900_000  (ingatlan.com uses comma as decimal separator + M suffix)
+  const mFt = str.match(/([\d\s]+[,.]?\d*)\s*M\s*Ft/i)
+  if (mFt) {
+    const num = parseFloat(mFt[1].replace(/\s/g, '').replace(',', '.'))
+    return isNaN(num) ? null : Math.round(num * 1_000_000)
+  }
+  // "65 000 000 Ft"  → 65_000_000  (plain digits with spaces)
+  const digits = parseInt(str.replace(/[\s\u00a0\u202f]/g, '').replace(/\D/g, ''), 10)
+  return isNaN(digits) ? null : digits
 }
 
 function buildRequest(listing, config) {

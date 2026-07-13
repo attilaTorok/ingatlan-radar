@@ -68,6 +68,8 @@ public class DatabaseManager implements AutoCloseable {
                         url           VARCHAR(1000) NOT NULL,
                         location      VARCHAR(500),
                         size          VARCHAR(200),
+                        plot_area     VARCHAR(200),
+                        rooms         VARCHAR(50),
                         coordinates   VARCHAR(100),
                         image_url     VARCHAR(1000),
                         first_scraped TIMESTAMP     NOT NULL DEFAULT NOW(),
@@ -75,6 +77,9 @@ public class DatabaseManager implements AutoCloseable {
                         imported      BOOLEAN       NOT NULL DEFAULT FALSE
                     )
                     """);
+            // Migrate existing tables that may not have the new columns yet
+            stmt.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS plot_area VARCHAR(200)");
+            stmt.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS rooms VARCHAR(50)");
 
             stmt.execute("""
                     CREATE TABLE IF NOT EXISTS STAGING_PRICE_HISTORY (
@@ -192,15 +197,17 @@ public class DatabaseManager implements AutoCloseable {
     private void insertStagingListing(ScrapedListing p) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement("""
                 INSERT INTO STAGING_LISTING
-                    (id, url, location, size, coordinates, image_url, first_scraped, last_scraped, imported)
-                VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW(), FALSE)
+                    (id, url, location, size, plot_area, rooms, coordinates, image_url, first_scraped, last_scraped, imported)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW(), FALSE)
                 """)) {
             ps.setString(1, p.id());
             ps.setString(2, p.url());
             ps.setString(3, p.location());
             ps.setString(4, p.size());
-            ps.setString(5, p.coordinates());
-            ps.setString(6, p.imageUrl());
+            ps.setString(5, p.plotArea());
+            ps.setString(6, p.rooms());
+            ps.setString(7, p.coordinates());
+            ps.setString(8, p.imageUrl());
             ps.executeUpdate();
         }
     }
