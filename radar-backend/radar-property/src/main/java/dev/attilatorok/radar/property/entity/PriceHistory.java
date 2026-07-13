@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 
 /** Mirrors the {@code PRICE_HISTORY} table written by the scraper. Read-only from the backend. */
 @Entity
-@Table(name = "PRICE_HISTORY")
+@Table(name = "price_histories")
 @Getter
 @Setter
 @NoArgsConstructor

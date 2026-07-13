@@ -16,7 +16,7 @@ import java.util.List;
  * Hibernate's {@code ddl-auto: update} adds it on first startup.
  */
 @Entity
-@Table(name = "PROPERTY_LISTING")
+@Table(name = "property_listings")
 @Getter
 @Setter
 @NoArgsConstructor

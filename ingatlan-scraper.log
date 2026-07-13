@@ -1,0 +1,25 @@
+2026-07-13 20:07:52.763 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper starting ===
+2026-07-13 20:07:52.781 INFO  d.a.r.scraper.config.AppConfig Config loaded from classpath defaults.
+2026-07-13 20:08:28.088 INFO  d.a.r.s.s.PlaywrightScraper    Headless Chromium browser launched.
+2026-07-13 20:08:28.241 INFO  d.a.r.s.db.DatabaseManager     Connected to staging DB: jdbc:h2:file:~/radar-scraper-staging;AUTO_SERVER=TRUE;MODE=REGULAR;DB_CLOSE_DELAY=-1
+2026-07-13 20:08:28.246 INFO  d.a.r.s.db.DatabaseManager     Staging schema ready (STAGING_LISTING, STAGING_PRICE_HISTORY, DISCARDED_ID_CACHE).
+2026-07-13 20:08:28.252 INFO  d.a.r.s.db.DatabaseManager     Loaded 0 discarded ID(s) from local cache.
+2026-07-13 20:08:28.345 INFO  d.a.r.s.s.PlaywrightScraper    Scraping page 1: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes
+2026-07-13 20:08:54.891 WARN  d.a.r.s.s.PlaywrightScraper    Listing selector not found on page 1 – stopping pagination. (Error {
+  message='Timeout 20000ms exceeded.
+  name='TimeoutError
+  stack='TimeoutError: Timeout 20000ms exceeded.
+    at _ProgressController.run (C:\Users\ansan\AppData\Local\Temp\playwright-java-14592455797160672128\package\lib\coreBundle.js:11750:32)
+    at _FrameDispatcher._runCommand (C:\Users\ansan\AppData\Local\Temp\playwright-java-14592455797160672128\package\lib\coreBundle.js:18203:35)
+    at DispatcherConnection.dispatch (C:\Users\ansan\AppData\Local\Temp\playwright-java-14592455797160672128\package\lib\coreBundle.js:18408:44)
+}
+Call log:
+-   - waiting for locator(".listing-card, article.listing, [data-id]") to be visible
+-     40 × locator resolved to 21 elements. Proceeding with the first one: <script data-throw-error="0" data-iab-consent="1" data-blocking-mode="1" id="IcomConsentManager" data-has-google-ads="1" data-force-tcf-consent="0" data-google-consent-mode="1" data-remove-href-from-links="1" data-id="7d00de3b-827c-4159-b631-c011e4eae86f" src="https://iccm.ingatlancdn.com/iccm-2.4.0.min.js"></script>
+)
+2026-07-13 20:08:54.899 INFO  d.a.r.s.s.PlaywrightScraper    Scraping finished. Total active listings collected: 0
+2026-07-13 20:08:54.900 INFO  d.a.radar.scraper.ScraperApp   Scraped 0 active listing(s) in total.
+2026-07-13 20:08:54.900 INFO  d.a.r.s.db.DatabaseManager     Staging complete: 0 new listing(s) buffered, 0 price change(s) buffered.
+2026-07-13 20:08:54.901 INFO  d.a.radar.scraper.ScraperApp   Done – 0 new listing(s) staged, 0 price change(s) staged, 0 skipped.
+2026-07-13 20:08:54.997 INFO  d.a.r.s.s.PlaywrightScraper    Browser and Playwright runtime closed.
+2026-07-13 20:08:54.997 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper finished ===

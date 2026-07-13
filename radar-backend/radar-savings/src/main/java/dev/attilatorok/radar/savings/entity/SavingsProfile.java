@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
  * upserts to that row.</p>
  */
 @Entity
-@Table(name = "SAVINGS_PROFILE")
+@Table(name = "savings_profiles")
 @Getter
 @Setter
 @NoArgsConstructor
