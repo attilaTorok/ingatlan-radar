@@ -112,6 +112,10 @@
           </div>
           <div v-else-if="loanResults[l.id]" class="space-y-1.5 text-xs">
             <LoanResultRow label="Megtakarítás (becsült)" :value="loanResults[l.id].savings?.totalAvailable" />
+            <LoanResultRow v-if="loanResults[l.id].transferTaxAmount > 0"
+              label="Vagyonszerzési illeték (4%)" :value="loanResults[l.id].transferTaxAmount" warn />
+            <LoanResultRow v-else
+              label="Vagyonszerzési illeték (CSOK Plusz)" value="Mentes" />
             <LoanResultRow label="Szükséges hitel" :value="loanResults[l.id].totalLoanAmount" />
             <LoanResultRow label="Fedezetlen rész" :value="loanResults[l.id].fundingGap" :warn="loanResults[l.id].fundingGap > 0" />
             <div class="border-t border-slate-100 pt-1.5 mt-1.5">
@@ -230,7 +234,7 @@ const LoanResultRow = defineComponent({
           p.warn  ? 'text-red-600'    : '',
           !p.green && !p.warn && !p.big ? 'text-slate-700' : '',
         ].join(' '),
-      }, fmt(p.value)),
+      }, typeof p.value === 'string' ? p.value : fmt(p.value)),
     ])
   },
 })

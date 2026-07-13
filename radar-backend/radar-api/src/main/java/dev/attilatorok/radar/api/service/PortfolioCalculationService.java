@@ -44,6 +44,9 @@ public class PortfolioCalculationService {
     private static final BigDecimal EMPLOYER_BONUS_PER_YEAR = new BigDecimal("1000000");
     private static final BigDecimal MONTHS_IN_YEAR          = BigDecimal.valueOf(12);
 
+    /** Standard property transfer duty rate (vagyonszerzési illeték). */
+    private static final BigDecimal TRANSFER_TAX_RATE = new BigDecimal("0.04");
+
     // ─────────────────────────────────────────────────────────────────────────
 
     public PropertyLoanResult calculate(PropertyLoanRequest request) {
@@ -56,7 +59,18 @@ public class PortfolioCalculationService {
                         request.ignoreBondFees()));
 
         BigDecimal ownContrib    = savings.totalAvailable();
-        BigDecimal remainingGap  = request.propertyPrice().subtract(ownContrib).max(BigDecimal.ZERO);
+
+        // ── Transfer tax (vagyonszerzési illeték) ────────────────────────────────
+        // CSOK Plusz grants a full waiver; otherwise the standard 4 % applies.
+        boolean csokPluszSelected = request.loans() != null &&
+                request.loans().stream().anyMatch(cfg -> cfg.loanType() == LoanType.CSOK_PLUSZ);
+        BigDecimal transferTax = csokPluszSelected
+                ? BigDecimal.ZERO
+                : request.propertyPrice().multiply(TRANSFER_TAX_RATE).setScale(0, RoundingMode.HALF_UP);
+
+        // Total amount that needs to be funded = property price + transfer tax
+        BigDecimal totalNeeded   = request.propertyPrice().add(transferTax);
+        BigDecimal remainingGap  = totalNeeded.subtract(ownContrib).max(BigDecimal.ZERO);
 
         // ── 2. Build config map (type → request config) ───────────────────────
         Map<LoanType, LoanTypeConfig> configByType = new LinkedHashMap<>();
@@ -121,7 +135,7 @@ public class PortfolioCalculationService {
             if (result.getTermYears() > maxTermYears) maxTermYears = result.getTermYears();
         }
 
-        BigDecimal fundingGap            = request.propertyPrice().subtract(ownContrib).subtract(totalLoanAmount).max(BigDecimal.ZERO);
+        BigDecimal fundingGap            = totalNeeded.subtract(ownContrib).subtract(totalLoanAmount).max(BigDecimal.ZERO);
         BigDecimal effectiveTotalRepayment = totalRepayment.subtract(totalForgiven).max(BigDecimal.ZERO);
 
         // ── 4. Employer bonus ─────────────────────────────────────────────────
@@ -156,6 +170,7 @@ public class PortfolioCalculationService {
                 request.propertyPrice(),
                 ownContrib,
                 loanItems,
+                transferTax,
                 fundingGap,
                 totalLoanAmount,
                 totalMonthly,

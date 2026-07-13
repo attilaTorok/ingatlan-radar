@@ -34,6 +34,9 @@ import java.util.List;
  * @param employerBonusTotalReduction   Total reduction ({@code maxTermYears × 1 000 000 HUF}).
  * @param adjustedMonthlyPayment        After employer bonus.
  * @param adjustedTotalRepayment        After both child forgiveness and employer bonus.
+ * @param transferTaxAmount              Property transfer duty (vagyonszerzési illeték).
+ *                                      0 when CSOK Plusz is selected (full waiver);
+ *                                      4 % of {@code propertyPrice} otherwise.
  * @param jtmLimit                      Maximum allowed monthly payment per JTM/DSTI rule.
  * @param jtmExceeded                   {@code true} when monthly payment exceeds JTM limit.
  * @param jtmNote                       Plain-text JTM rule explanation.
@@ -43,6 +46,7 @@ public record PropertyLoanResult(
         BigDecimal propertyPrice,
         BigDecimal ownContribution,
         List<LoanBreakdownItem> loans,
+        BigDecimal transferTaxAmount,
         BigDecimal fundingGap,
         BigDecimal totalLoanAmount,
         BigDecimal totalMonthlyPayment,
