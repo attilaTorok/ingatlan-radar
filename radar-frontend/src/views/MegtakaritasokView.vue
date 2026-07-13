@@ -1,0 +1,477 @@
+<template>
+  <div class="space-y-8">
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         1. PROFIL – jelenlegi megtakarítások
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section class="bg-white rounded-2xl shadow p-6">
+      <div class="flex items-center justify-between mb-5">
+        <h2 class="text-lg font-bold text-slate-800">💼 Pénzügyi profil</h2>
+        <button @click="saveProfile" :disabled="profileSaving"
+                class="px-4 py-1.5 bg-slate-800 text-white text-sm rounded-lg hover:bg-slate-700 disabled:opacity-50 font-semibold">
+          {{ profileSaving ? 'Mentés…' : '💾 Mentés' }}
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <ProfileField
+          label="Jelenlegi megtakarítás (Ft)"
+          hint="Tartalmazza a kötvények névértékét is"
+          v-model.number="profile.currentSavings" />
+        <ProfileField
+          label="Havi félretétel (Ft)"
+          hint="Fizetésből félretett összeg havonta"
+          v-model.number="profile.monthlyContribution" />
+        <ProfileField
+          label="Partner hozzájárulás (Ft)"
+          hint="Barátnő egyszeri összege"
+          v-model.number="profile.partnerContribution" />
+        <ProfileField
+          label="Fundamenta (Ft)"
+          hint="Fundamenta szerződés kifizetése"
+          v-model.number="profile.fundamentaAmount" />
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         2. VETÍTÉS – mennyim lesz adott dátumra?
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section class="bg-white rounded-2xl shadow p-6">
+      <h2 class="text-lg font-bold text-slate-800 mb-5">📈 Megtakarítás-vetítés</h2>
+
+      <div class="flex flex-wrap items-end gap-4 mb-6">
+        <div>
+          <label class="block text-xs text-slate-500 mb-1 font-medium">Célhónap (ÉÉÉÉ-HH)</label>
+          <input type="month" v-model="projection.targetYearMonth"
+                 class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" />
+        </div>
+        <label class="flex items-center gap-2 text-sm cursor-pointer pb-2">
+          <input type="checkbox" class="rounded" v-model="projection.includeBondInterest" />
+          Kötvény kamat beleszámítása
+        </label>
+        <label class="flex items-center gap-2 text-sm cursor-pointer pb-2">
+          <input type="checkbox" class="rounded" v-model="projection.ignoreFees" />
+          Korai kiváltási díj figyelmen kívül
+        </label>
+        <button @click="runProjection" :disabled="projection.loading"
+                class="px-5 py-2 bg-emerald-600 text-white text-sm rounded-lg hover:bg-emerald-700 disabled:opacity-50 font-semibold pb-2">
+          {{ projection.loading ? 'Számítás…' : '▶ Vetítés számítása' }}
+        </button>
+      </div>
+
+      <!-- Eredmény -->
+      <div v-if="projection.result" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <SummaryCard label="Jelenlegi megtakarítás"    :value="projection.result.currentSavings"     />
+        <SummaryCard label="Havi félretétel összesen"  :value="projection.result.monthlySavingsTotal"
+                     :sub="`${projection.result.monthsAccumulated} hónap`" />
+        <SummaryCard label="Partner hozzájárulás"      :value="projection.result.partnerContribution" />
+        <SummaryCard label="Fundamenta"                :value="projection.result.fundamentaAmount"    />
+        <SummaryCard v-if="projection.result.bondInterestEarned"
+                     label="Kötvény kamat"             :value="projection.result.bondInterestEarned"  green />
+        <SummaryCard v-if="projection.result.bondFeesDeducted"
+                     label="Korai kiváltási díj"       :value="-projection.result.bondFeesDeducted"   warn />
+        <SummaryCard label="📦 Összesen elérhető"      :value="projection.result.totalAvailable"      big green />
+      </div>
+      <p v-else-if="!projection.loading" class="text-slate-400 text-sm text-center py-6">
+        Válasszon célhónapot, majd kattintson a "Vetítés számítása" gombra.
+      </p>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         3. ÁLLAMPAPÍROK – kötvény portfólió
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section class="bg-white rounded-2xl shadow overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
+        <h2 class="text-lg font-bold text-slate-800 mr-auto">🏦 Állampapír portfólió</h2>
+
+        <!-- Dátum szűrő -->
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-slate-500 font-medium">Értékelés napja:</label>
+          <input type="date" v-model="bondDate"
+                 class="border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" />
+          <button @click="loadBonds"
+                  class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">
+            ↻ Frissítés
+          </button>
+        </div>
+
+        <button @click="bondModal.open = true"
+                class="px-4 py-1.5 bg-slate-800 text-white text-sm rounded-lg hover:bg-slate-700 font-semibold">
+          + Kötvény hozzáadása
+        </button>
+      </div>
+
+      <!-- Összesítő -->
+      <div v-if="portfolio" class="grid grid-cols-2 sm:grid-cols-5 gap-px bg-slate-100">
+        <div class="bg-white px-5 py-3 text-center">
+          <p class="text-xs text-slate-400 mb-0.5">Befektetett</p>
+          <p class="font-bold text-slate-800">{{ fmt(portfolio.totalInvested) }}</p>
+        </div>
+        <div class="bg-white px-5 py-3 text-center">
+          <p class="text-xs text-slate-400 mb-0.5">Szerzett kamat</p>
+          <p class="font-bold text-emerald-600">{{ fmt(portfolio.totalInterestEarned) }}</p>
+        </div>
+        <div class="bg-white px-5 py-3 text-center">
+          <p class="text-xs text-slate-400 mb-0.5">Jelenlegi érték</p>
+          <p class="font-bold text-slate-800">{{ fmt(portfolio.totalCurrentValue) }}</p>
+        </div>
+        <div class="bg-white px-5 py-3 text-center">
+          <p class="text-xs text-slate-400 mb-0.5">Korai díj</p>
+          <p class="font-bold text-red-500">{{ fmt(portfolio.totalEarlyRedemptionFees) }}</p>
+        </div>
+        <div class="bg-white px-5 py-3 text-center">
+          <p class="text-xs text-slate-400 mb-0.5">Nettó kifizetés</p>
+          <p class="font-bold text-blue-700">{{ fmt(portfolio.totalNetValueIfRedeemed) }}</p>
+        </div>
+      </div>
+
+      <!-- Táblázat -->
+      <div class="overflow-x-auto">
+        <p v-if="!portfolio?.bonds?.length" class="text-center text-slate-400 py-10">
+          Még nincsenek rögzített kötvények.
+        </p>
+        <table v-else class="w-full text-sm">
+          <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Név / Típus</th>
+              <th class="px-4 py-3 text-right">Névérték</th>
+              <th class="px-4 py-3 text-right">Lejárat</th>
+              <th class="px-4 py-3 text-right">Kamat (dátumra)</th>
+              <th class="px-4 py-3 text-right">Jelenlegi érték</th>
+              <th class="px-4 py-3 text-right">Korai díj</th>
+              <th class="px-4 py-3 text-right">Nettó kifizetés</th>
+              <th class="px-4 py-3 text-center">Szabad ablak</th>
+              <th class="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-for="b in portfolio.bonds" :key="b.id" class="hover:bg-slate-50">
+              <td class="px-4 py-3">
+                <p class="font-medium">{{ b.name || b.bondType }}</p>
+                <p class="text-xs text-slate-400">{{ bondTypeLabel(b.bondType) }}</p>
+              </td>
+              <td class="px-4 py-3 text-right">{{ fmt(b.faceValue) }}</td>
+              <td class="px-4 py-3 text-right text-slate-500">{{ b.maturityDate }}</td>
+              <td class="px-4 py-3 text-right text-emerald-600 font-semibold">{{ fmt(b.interestEarned) }}</td>
+              <td class="px-4 py-3 text-right font-semibold">{{ fmt(b.currentValue) }}</td>
+              <td class="px-4 py-3 text-right text-red-500">{{ fmt(b.earlyRedemptionFee) }}</td>
+              <td class="px-4 py-3 text-right text-blue-700 font-bold">{{ fmt(b.netValueIfRedeemed) }}</td>
+              <td class="px-4 py-3 text-center">
+                <span :class="b.inFreeRedemptionWindow ? 'text-emerald-600' : 'text-slate-300'">
+                  {{ b.inFreeRedemptionWindow ? '✔ Igen' : '–' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-right">
+                <button @click="confirmDelete(b)" class="text-xs text-red-400 hover:text-red-600">✕</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         MODAL – Kötvény hozzáadása
+    ═════════════════════════════════════════════════════════════════════ -->
+    <Teleport to="body">
+      <div v-if="bondModal.open"
+           class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+           @click.self="bondModal.open = false">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+            <h3 class="font-bold text-slate-800">+ Új állampapír hozzáadása</h3>
+            <button @click="bondModal.open = false" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+          </div>
+          <form @submit.prevent="addBond" class="p-6 space-y-4">
+
+            <!-- Alapadatok -->
+            <p class="text-xs text-slate-500 font-semibold uppercase">Alapadatok</p>
+            <div class="grid grid-cols-2 gap-4">
+              <BondField label="Megnevezés" v-model="bondForm.name" />
+              <div>
+                <label class="block text-xs text-slate-500 mb-1 font-medium">Típus</label>
+                <select v-model="bondForm.bondType"
+                        class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300">
+                  <option v-for="t in bondTypes" :key="t.value" :value="t.value">{{ t.label }}</option>
+                </select>
+              </div>
+              <BondField label="Vásárlás dátuma" v-model="bondForm.purchaseDate" type="date" />
+              <BondField label="Kamatszámítás kezdete" v-model="bondForm.bondStartingDate" type="date" />
+              <BondField label="Lejárat dátuma" v-model="bondForm.maturityDate" type="date" />
+              <BondField label="Névérték (Ft)" v-model.number="bondForm.faceValue" type="number" />
+            </div>
+
+            <!-- Kamat -->
+            <p class="text-xs text-slate-500 font-semibold uppercase mt-2">Kamat</p>
+            <div class="flex items-center gap-3 mb-2">
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" v-model="bondForm.rateMode" value="flat" /> Fix kamat
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" v-model="bondForm.rateMode" value="stepped" /> Lépcsős kamat (pl. MÁP Plusz)
+              </label>
+            </div>
+            <div v-if="bondForm.rateMode === 'flat'" class="grid grid-cols-2 gap-4">
+              <BondField label="Éves kamat (%)" v-model.number="bondForm.interestRatePercent" type="number" step="0.001" />
+            </div>
+            <div v-else class="grid grid-cols-3 gap-4">
+              <BondField label="Kezdő kamat (%)" v-model.number="bondForm.startingInterestRatePercent" type="number" step="0.001" />
+              <BondField label="Záró kamat (%)"  v-model.number="bondForm.endingInterestRatePercent"   type="number" step="0.001" />
+              <BondField label="Lépcső (hónap)"  v-model.number="bondForm.interestStepMonths"           type="number" />
+            </div>
+
+            <!-- Korai kiváltás -->
+            <p class="text-xs text-slate-500 font-semibold uppercase mt-2">Korai kiváltás (opcionális)</p>
+            <div class="grid grid-cols-3 gap-4">
+              <BondField label="Korai kiváltási díj (%)" v-model.number="bondForm.earlyRedemptionFeePercent" type="number" step="0.001" />
+              <BondField label="Ingyenes ablak (hónap)" v-model.number="bondForm.freeRedemptionPeriodMonths" type="number" />
+              <BondField label="Ablak hossza (nap)"     v-model.number="bondForm.freeRedemptionWindowDays"   type="number" />
+            </div>
+
+            <!-- Egyéb -->
+            <p class="text-xs text-slate-500 font-semibold uppercase mt-2">Egyéb</p>
+            <div class="grid grid-cols-2 gap-4">
+              <BondField label="Futamidő (hónap)"       v-model.number="bondForm.durationMonths" type="number" />
+              <BondField label="Megjegyzés"              v-model="bondForm.notes" />
+            </div>
+
+            <div class="flex gap-3 pt-2">
+              <button type="submit" :disabled="bondModal.saving"
+                      class="flex-1 py-2.5 bg-slate-800 text-white rounded-xl font-semibold hover:bg-slate-700 disabled:opacity-50">
+                {{ bondModal.saving ? 'Mentés…' : '💾 Mentés' }}
+              </button>
+              <button type="button" @click="bondModal.open = false"
+                      class="px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200">
+                Mégsem
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         MODAL – Törlés megerősítése
+    ═════════════════════════════════════════════════════════════════════ -->
+    <Teleport to="body">
+      <div v-if="deleteModal.open"
+           class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+           @click.self="deleteModal.open = false">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-sm text-center">
+          <p class="text-2xl mb-3">🗑</p>
+          <h3 class="font-bold text-slate-800 mb-2">Kötvény törlése</h3>
+          <p class="text-sm text-slate-500 mb-6">
+            Biztosan törli a <strong>{{ deleteModal.bond?.name || deleteModal.bond?.bondType }}</strong> kötvényt?
+            Ez a művelet nem visszavonható.
+          </p>
+          <div class="flex gap-3">
+            <button @click="doDelete" :disabled="deleteModal.loading"
+                    class="flex-1 py-2.5 bg-red-600 text-white rounded-xl font-semibold hover:bg-red-700 disabled:opacity-50">
+              {{ deleteModal.loading ? 'Törlés…' : 'Igen, törlés' }}
+            </button>
+            <button @click="deleteModal.open = false"
+                    class="flex-1 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200">
+              Mégsem
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted, defineComponent, h } from 'vue'
+import { savingsApi } from '../api/index.js'
+
+// ── Formázó ───────────────────────────────────────────────────────────────────
+const fmt = (val) => val != null
+  ? new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(val)
+  : '–'
+
+const bondTypeLabel = (t) => ({
+  MAP_PLUS:    'MÁP Plusz',
+  DKJ:         'DKJ',
+  FIX_MAP:     'Fix MÁP',
+  BONUS_MAP:   'Bónusz MÁP',
+  PREMIUM_MAP: 'Prémium MÁP',
+  BABA_KOTVENY:'Baba Kötvény',
+}[t] || t)
+
+const bondTypes = [
+  { value: 'MAP_PLUS',    label: 'MÁP Plusz'     },
+  { value: 'DKJ',         label: 'DKJ'            },
+  { value: 'FIX_MAP',     label: 'Fix MÁP'        },
+  { value: 'BONUS_MAP',   label: 'Bónusz MÁP'     },
+  { value: 'PREMIUM_MAP', label: 'Prémium MÁP'    },
+  { value: 'BABA_KOTVENY',label: 'Baba Kötvény'   },
+]
+
+// ── Kis segédkomponensek ──────────────────────────────────────────────────────
+const SummaryCard = defineComponent({
+  props: ['label', 'value', 'sub', 'big', 'green', 'warn'],
+  setup(p) {
+    return () => h('div', {
+      class: `bg-white rounded-xl shadow p-4 ${p.big ? 'col-span-1' : ''}`,
+    }, [
+      h('p', { class: 'text-xs text-slate-400 mb-1' }, p.label),
+      h('p', {
+        class: [
+          p.big   ? 'text-2xl font-extrabold' : 'text-lg font-bold',
+          p.green ? 'text-emerald-600' : p.warn ? 'text-red-500' : 'text-slate-800',
+        ].join(' '),
+      }, new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(p.value ?? 0)),
+      p.sub && h('p', { class: 'text-xs text-slate-400 mt-0.5' }, p.sub),
+    ])
+  },
+})
+
+const ProfileField = defineComponent({
+  props: ['label', 'hint', 'modelValue'],
+  emits: ['update:modelValue'],
+  setup(p, { emit }) {
+    return () => h('div', [
+      h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, p.label),
+      h('input', {
+        type: 'number',
+        class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300',
+        value: p.modelValue,
+        onInput: e => emit('update:modelValue', +e.target.value),
+      }),
+      p.hint && h('p', { class: 'text-xs text-slate-400 mt-0.5' }, p.hint),
+    ])
+  },
+})
+
+const BondField = defineComponent({
+  props: ['label', 'modelValue', 'type', 'step'],
+  emits: ['update:modelValue'],
+  setup(p, { emit }) {
+    return () => h('div', [
+      h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, p.label),
+      h('input', {
+        type: p.type || 'text',
+        step: p.step,
+        class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300',
+        value: p.modelValue,
+        onInput: e => emit('update:modelValue', p.type === 'number' ? +e.target.value : e.target.value),
+      }),
+    ])
+  },
+})
+
+// ── Profil állapot ────────────────────────────────────────────────────────────
+const profile = ref({
+  currentSavings: 0, monthlyContribution: 0, partnerContribution: 0, fundamentaAmount: 0,
+})
+const profileSaving = ref(false)
+
+async function loadProfile() {
+  const res = await savingsApi.getProfile()
+  profile.value = res.data.data
+}
+
+async function saveProfile() {
+  profileSaving.value = true
+  try {
+    const res = await savingsApi.saveProfile(profile.value)
+    profile.value = res.data.data
+  } finally {
+    profileSaving.value = false
+  }
+}
+
+// ── Vetítés állapot ───────────────────────────────────────────────────────────
+const projection = reactive({
+  targetYearMonth:    new Date(Date.now() + 365 * 24 * 3600 * 1000).toISOString().slice(0, 7),
+  includeBondInterest: true,
+  ignoreFees:         false,
+  loading:            false,
+  result:             null,
+})
+
+async function runProjection() {
+  projection.loading = true
+  projection.result  = null
+  try {
+    const res = await savingsApi.project({
+      targetYearMonth:    projection.targetYearMonth,
+      includeBondInterest: projection.includeBondInterest,
+      ignoreFees:         projection.ignoreFees,
+    })
+    projection.result = res.data.data
+  } finally {
+    projection.loading = false
+  }
+}
+
+// ── Kötvény portfólió ─────────────────────────────────────────────────────────
+const portfolio = ref(null)
+const bondDate  = ref(new Date().toISOString().slice(0, 10))
+
+async function loadBonds() {
+  const res = await savingsApi.getBonds(bondDate.value)
+  portfolio.value = res.data.data
+}
+
+// ── Kötvény hozzáadása ────────────────────────────────────────────────────────
+const emptyBondForm = () => ({
+  name: '', bondType: 'MAP_PLUS',
+  purchaseDate: '', bondStartingDate: '', maturityDate: '',
+  durationMonths: null, faceValue: null,
+  rateMode: 'flat',
+  interestRatePercent: null,
+  startingInterestRatePercent: null, endingInterestRatePercent: null, interestStepMonths: null,
+  earlyRedemptionFeePercent: null, freeRedemptionPeriodMonths: null, freeRedemptionWindowDays: null,
+  notes: '',
+})
+
+const bondForm  = ref(emptyBondForm())
+const bondModal = ref({ open: false, saving: false })
+
+async function addBond() {
+  bondModal.value.saving = true
+  try {
+    const { rateMode, ...rest } = bondForm.value
+    const payload = {
+      ...rest,
+      // Lépcsős mód esetén fix kamat null
+      interestRatePercent:         rateMode === 'flat'    ? rest.interestRatePercent : null,
+      startingInterestRatePercent: rateMode === 'stepped' ? rest.startingInterestRatePercent : null,
+      endingInterestRatePercent:   rateMode === 'stepped' ? rest.endingInterestRatePercent   : null,
+      interestStepMonths:          rateMode === 'stepped' ? rest.interestStepMonths           : null,
+    }
+    await savingsApi.addBond(payload)
+    bondForm.value  = emptyBondForm()
+    bondModal.value.open = false
+    await loadBonds()
+  } finally {
+    bondModal.value.saving = false
+  }
+}
+
+// ── Kötvény törlése ────────────────────────────────────────────────────────────
+const deleteModal = ref({ open: false, bond: null, loading: false })
+
+function confirmDelete(bond) {
+  deleteModal.value = { open: true, bond, loading: false }
+}
+
+async function doDelete() {
+  deleteModal.value.loading = true
+  try {
+    await savingsApi.removeBond(deleteModal.value.bond.id)
+    deleteModal.value.open = false
+    await loadBonds()
+  } finally {
+    deleteModal.value.loading = false
+  }
+}
+
+// ── Betöltés ──────────────────────────────────────────────────────────────────
+onMounted(async () => {
+  await Promise.all([loadProfile(), loadBonds()])
+})
+</script>
+

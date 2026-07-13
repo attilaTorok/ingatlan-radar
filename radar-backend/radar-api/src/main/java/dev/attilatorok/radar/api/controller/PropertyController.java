@@ -1,0 +1,54 @@
+package dev.attilatorok.radar.api.controller;
+
+import dev.attilatorok.radar.property.entity.ListingStatus;
+import dev.attilatorok.radar.property.entity.PropertyListing;
+import dev.attilatorok.radar.property.service.PropertyService;
+import dev.attilatorok.radar.shared.dto.ApiResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/properties")
+@RequiredArgsConstructor
+public class PropertyController {
+
+    private final PropertyService service;
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<PropertyListing>>> getActive() {
+        return ResponseEntity.ok(ApiResponse.ok(service.getActive()));
+    }
+
+    @GetMapping("/highlighted")
+    public ResponseEntity<ApiResponse<List<PropertyListing>>> getHighlighted() {
+        return ResponseEntity.ok(ApiResponse.ok(service.getHighlighted()));
+    }
+
+    @GetMapping("/discarded")
+    public ResponseEntity<ApiResponse<List<PropertyListing>>> getDiscarded() {
+        return ResponseEntity.ok(ApiResponse.ok(service.getDiscarded()));
+    }
+
+    @GetMapping("/counts")
+    public ResponseEntity<ApiResponse<Map<String, Long>>> getCounts() {
+        return ResponseEntity.ok(ApiResponse.ok(Map.of(
+                "active",      service.countActive(),
+                "highlighted", service.countHighlighted(),
+                "discarded",   service.countDiscarded()
+        )));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ApiResponse<PropertyListing>> setStatus(
+            @PathVariable String id,
+            @RequestParam(required = false) String status) {
+
+        ListingStatus ls = status == null ? null : ListingStatus.valueOf(status.toUpperCase());
+        return ResponseEntity.ok(ApiResponse.ok(service.setStatus(id, ls)));
+    }
+}
+

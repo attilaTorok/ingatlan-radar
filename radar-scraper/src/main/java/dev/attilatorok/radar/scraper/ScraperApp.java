@@ -1,0 +1,57 @@
+package dev.attilatorok.radar.scraper;
+
+import dev.attilatorok.radar.scraper.config.AppConfig;
+import dev.attilatorok.radar.scraper.db.DatabaseManager;
+import dev.attilatorok.radar.scraper.model.ScrapedListing;
+import dev.attilatorok.radar.scraper.scraping.PlaywrightScraper;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Application entry-point.
+ *
+ * <p>Orchestrates the full scraping run:
+ * <ol>
+ *   <li>Initialise DB schema (idempotent – safe to run every time).</li>
+ *   <li>Load the IDs of all listings the user has already discarded in the UI.</li>
+ *   <li>Run the Playwright scraper, skipping any discarded listing immediately
+ *       after each page is extracted.</li>
+ *   <li>Persist the remaining listings (new inserts + price-change tracking).</li>
+ * </ol>
+ */
+@Slf4j
+public class ScraperApp {
+
+    public static void main(String[] args) {
+        log.info("=== ingatlan-radar scraper starting ===");
+
+        AppConfig config = new AppConfig();
+
+        try (PlaywrightScraper scraper = new PlaywrightScraper(config);
+             DatabaseManager   db      = new DatabaseManager(config)) {
+
+            // 1 – Ensure tables exist and are aligned with the JPA entity schema
+            db.initSchema();
+
+            // 2 – Load discarded IDs so we can skip them during scraping
+            Set<String> discardedIds = db.loadDiscardedIds();
+
+            // 3 – Scrape; discarded listings are filtered out page-by-page
+            List<ScrapedListing> listings = scraper.scrapeAllPages(discardedIds);
+            log.info("Scraped {} active listing(s) in total.", listings.size());
+
+            // 4 – Buffer in staging DB (new listings + price changes); discardedIds as safety net
+            DatabaseManager.PersistenceResult result = db.persistListings(listings, discardedIds);
+            log.info("Done – {} new listing(s) staged, {} price change(s) staged, {} skipped.",
+                    result.newStaged(), result.priceChanges(), result.skipped());
+
+        } catch (Exception e) {
+            log.error("Fatal error during scraping run.", e);
+            System.exit(1);
+        }
+
+        log.info("=== ingatlan-radar scraper finished ===");
+    }
+}
