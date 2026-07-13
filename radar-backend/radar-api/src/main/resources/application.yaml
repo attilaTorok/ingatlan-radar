@@ -3,36 +3,21 @@ server:
 
 spring:
   datasource:
-    # -----------------------------------------------------------------------
-    # H2 file DB – the same file the scraper writes to.
-    # Hibernate's ddl-auto:update will ADD new tables (monthly_snapshot,
-    # savings_bond, loan_scenario) without touching the scraper's tables.
-    #
-    # To migrate to PostgreSQL later, replace the block below with:
-    #   url: jdbc:postgresql://localhost:5432/ingatlandb
-    #   username: postgres
-    #   password: <your-password>
-    #   driver-class-name: org.postgresql.Driver
-    # (and swap the H2 dependency in pom.xml for org.postgresql:postgresql)
-    # -----------------------------------------------------------------------
-    url: jdbc:h2:file:~/ingatlandb;AUTO_SERVER=TRUE;MODE=REGULAR;DB_CLOSE_DELAY=-1
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
+    url: jdbc:postgresql://localhost:5432/ingatlandb
+    username: admin
+    password: admin
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
       ddl-auto: update
     open-in-view: false
     show-sql: false
-
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
 
 # Comma-separated list of origins allowed to call the API (CORS).
-# Add your production frontend URL here when deploying.
 cors:
   allowed-origins: "http://localhost:5173"
 
@@ -43,7 +28,6 @@ cors:
 # discarded-ID cache so the next scraper run can skip unwanted listings.
 #
 # Set enabled: false to disable the sync entirely.
-# Point db-url at the same path configured in the scraper's scraper.properties.
 scraper:
   staging:
     enabled: true

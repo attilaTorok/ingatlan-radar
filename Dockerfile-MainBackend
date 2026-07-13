@@ -4,30 +4,35 @@ FROM maven:3.9.14-eclipse-temurin-21 AS builder
 # Set working directory
 WORKDIR /build
 
-# First copy only the Maven files to leverage caching
+# Copy root and radar-backend POMs first to leverage layer caching.
+# Dependencies are downloaded before source is copied.
 COPY pom.xml .
-COPY backend-main/pom.xml backend-main/
+COPY radar-backend/pom.xml radar-backend/
+COPY radar-backend/radar-shared/pom.xml radar-backend/radar-shared/
+COPY radar-backend/radar-property/pom.xml radar-backend/radar-property/
+COPY radar-backend/radar-savings/pom.xml radar-backend/radar-savings/
+COPY radar-backend/radar-loan/pom.xml radar-backend/radar-loan/
+COPY radar-backend/radar-api/pom.xml radar-backend/radar-api/
+# radar-scraper is a sibling module; include its pom so the reactor resolves correctly
+COPY radar-scraper/pom.xml radar-scraper/
 
-# Download all dependencies - this layer gets cached as long as pom.xml doesn't change
-RUN mvn dependency:go-offline -pl backend-main -am
+# Download all dependencies – this layer is cached as long as the POMs don't change
+RUN mvn dependency:go-offline -pl radar-backend/radar-api -am
 
-# Copy sources for the backend-main module
-COPY backend-main/src backend-main/src
+# Copy sources
+COPY radar-backend/ radar-backend/
 
-# Build only backend-main (and its required modules)
-RUN mvn -pl backend-main -am clean package -DskipTests
+# Build radar-api (and its required sub-modules: shared, property, savings, loan)
+RUN mvn -pl radar-backend/radar-api -am clean package -DskipTests
 
-# Use the official OpenJDK 25 image to run the app
-FROM eclipse-temurin:25
+# ── Runtime image ──────────────────────────────────────────────────────────────
+FROM eclipse-temurin:21-jre
 
-# Set working directory for the application
 WORKDIR /app
 
-# Copy the jar from the builder stage to the runtime stage
-COPY --from=builder /build/backend-main/target/*.jar /app/dt-main.jar
+# Copy the fat-jar produced by spring-boot-maven-plugin
+COPY --from=builder /build/radar-backend/radar-api/target/*.jar /app/radar-api.jar
 
-# Expose the application's port
 EXPOSE 8080
 
-# Command to run the application
-ENTRYPOINT ["java", "-jar", "/app/dt-main.jar"]
+ENTRYPOINT ["java", "-jar", "/app/radar-api.jar"]

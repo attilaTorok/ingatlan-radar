@@ -43,11 +43,19 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- H2 – swap for PostgreSQL driver when ready -->
+        <!-- PostgreSQL driver for the main database (running in Docker) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+
+        <!-- H2 kept at runtime for the scraper staging importer:
+             ScraperStagingImporter connects to the local H2 staging file via raw JDBC. -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>${h2.version}</version>
+            <scope>runtime</scope>
         </dependency>
     </dependencies>
 
