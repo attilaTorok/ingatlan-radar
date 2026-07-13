@@ -198,7 +198,7 @@
               <BondField label="Vásárlás dátuma" v-model="bondForm.purchaseDate" type="date" />
               <BondField label="Kamatszámítás kezdete" v-model="bondForm.bondStartingDate" type="date" />
               <BondField label="Lejárat dátuma" v-model="bondForm.maturityDate" type="date" />
-              <BondField label="Névérték (Ft)" v-model.number="bondForm.faceValue" type="number" />
+              <BondField label="Névérték (Ft)" v-model.number="bondForm.faceValue" type="number" :format="true" />
             </div>
 
             <!-- Kamat -->
@@ -284,6 +284,7 @@
 <script setup>
 import { ref, reactive, onMounted, defineComponent, h } from 'vue'
 import { savingsApi } from '../api/index.js'
+import { formatNum, parseNum } from '../utils/numberFormat.js'
 
 // ── Formázó ───────────────────────────────────────────────────────────────────
 const fmt = (val) => val != null
@@ -334,10 +335,11 @@ const ProfileField = defineComponent({
     return () => h('div', [
       h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, p.label),
       h('input', {
-        type: 'number',
+        type: 'text',
+        inputmode: 'numeric',
         class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300',
-        value: p.modelValue,
-        onInput: e => emit('update:modelValue', +e.target.value),
+        value: formatNum(p.modelValue),
+        onInput: e => emit('update:modelValue', parseNum(e.target.value)),
       }),
       p.hint && h('p', { class: 'text-xs text-slate-400 mt-0.5' }, p.hint),
     ])
@@ -345,19 +347,23 @@ const ProfileField = defineComponent({
 })
 
 const BondField = defineComponent({
-  props: ['label', 'modelValue', 'type', 'step'],
+  props: ['label', 'modelValue', 'type', 'step', 'format'],
   emits: ['update:modelValue'],
   setup(p, { emit }) {
-    return () => h('div', [
-      h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, p.label),
-      h('input', {
-        type: p.type || 'text',
-        step: p.step,
-        class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300',
-        value: p.modelValue,
-        onInput: e => emit('update:modelValue', p.type === 'number' ? +e.target.value : e.target.value),
-      }),
-    ])
+    return () => {
+      const isFormatted = p.format && p.type === 'number'
+      return h('div', [
+        h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, p.label),
+        h('input', {
+          type: isFormatted ? 'text' : (p.type || 'text'),
+          inputmode: isFormatted ? 'numeric' : undefined,
+          step: isFormatted ? undefined : p.step,
+          class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300',
+          value: isFormatted ? formatNum(p.modelValue) : p.modelValue,
+          onInput: e => emit('update:modelValue', isFormatted ? parseNum(e.target.value) : p.type === 'number' ? +e.target.value : e.target.value),
+        }),
+      ])
+    }
   },
 })
 

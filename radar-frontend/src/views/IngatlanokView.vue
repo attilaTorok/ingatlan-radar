@@ -215,6 +215,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, defineComponent, h } from 'vue'
 import { propertyApi, portfolioApi } from '../api/index.js'
+import { formatNum, parseNum } from '../utils/numberFormat.js'
 
 // ── Formázó ───────────────────────────────────────────────────────────────────
 const fmt = (val) => val != null
@@ -296,8 +297,8 @@ const LoanConfigForm = defineComponent({
           ]),
           h('div', [
             lbl('Havi nettó jövedelem (Ft)'),
-            inp({ type: 'number', value: cfg.netMonthlyIncome,
-              onInput: e => upd('netMonthlyIncome', +e.target.value) }),
+            inp({ type: 'text', inputmode: 'numeric', value: formatNum(cfg.netMonthlyIncome),
+              onInput: e => upd('netMonthlyIncome', parseNum(e.target.value)) }),
           ]),
         ]),
         h('div', { class: 'flex flex-wrap gap-4' }, [

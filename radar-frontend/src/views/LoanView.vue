@@ -9,10 +9,10 @@
 
         <div class="space-y-4">
           <Field label="Scenario name"          v-model="form.name"              type="text"   />
-          <Field label="Property price (HUF)"   v-model.number="form.propertyPrice"   type="number" />
-          <Field label="Own contribution (HUF)" v-model.number="form.ownContribution" type="number" />
-          <Field label="CSOK grant (HUF)"        v-model.number="form.csokAmount"      type="number" placeholder="0" />
-          <Field label="Babaváró (HUF)"          v-model.number="form.babaVaroAmount"  type="number" placeholder="0" />
+          <Field label="Property price (HUF)"   v-model.number="form.propertyPrice"   type="number" :format="true" />
+          <Field label="Own contribution (HUF)" v-model.number="form.ownContribution" type="number" :format="true" />
+          <Field label="CSOK grant (HUF)"        v-model.number="form.csokAmount"      type="number" placeholder="0" :format="true" />
+          <Field label="Babaváró (HUF)"          v-model.number="form.babaVaroAmount"  type="number" placeholder="0" :format="true" />
           <Field label="Interest rate (%)"       v-model.number="form.interestRatePercent" type="number" step="0.1" />
           <Field label="Term (years)"            v-model.number="form.termYears"       type="number" />
         </div>
@@ -90,23 +90,28 @@
 <script setup>
 import { ref, onMounted, defineComponent, h } from 'vue'
 import { loanApi } from '../api/index.js'
+import { formatNum, parseNum } from '../utils/numberFormat.js'
 
 // Tiny inline helper components
 const Field = defineComponent({
-  props: ['label', 'modelValue', 'type', 'placeholder', 'step'],
+  props: ['label', 'modelValue', 'type', 'placeholder', 'step', 'format'],
   emits: ['update:modelValue'],
   setup(props, { emit }) {
-    return () => h('div', [
-      h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, props.label),
-      h('input', {
-        class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400',
-        type: props.type ?? 'text',
-        placeholder: props.placeholder ?? '',
-        step: props.step,
-        value: props.modelValue,
-        onInput: e => emit('update:modelValue', e.target.value),
-      }),
-    ])
+    return () => {
+      const isFormatted = props.format && props.type === 'number'
+      return h('div', [
+        h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, props.label),
+        h('input', {
+          class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400',
+          type: isFormatted ? 'text' : (props.type ?? 'text'),
+          inputmode: isFormatted ? 'numeric' : undefined,
+          placeholder: props.placeholder ?? '',
+          step: isFormatted ? undefined : props.step,
+          value: isFormatted ? formatNum(props.modelValue) : props.modelValue,
+          onInput: e => emit('update:modelValue', isFormatted ? parseNum(e.target.value) : e.target.value),
+        }),
+      ])
+    }
   },
 })
 
