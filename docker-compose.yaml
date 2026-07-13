@@ -1,0 +1,51 @@
+services:
+  nginx-app:
+    build:
+      context: ./nginx
+    container_name: nginx-app
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - postgres
+    networks:
+      - backend_network
+
+  postgres:
+    image: postgis/postgis:17-3.6-alpine   # PG 17 + PostGIS 3.6
+    container_name: postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: driverstime
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend_network
+
+  test_postgres:
+    image: postgis/postgis:17-3.6-alpine   # PG 17 + PostGIS 3.6
+    container_name: test_postgres
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: driverstimesTestDb
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+    networks:
+      - backend_network
+
+volumes:
+  postgres_data:
+  postgres_test_data:
+  redis_data:
+  localstack_data:
+
+networks:
+  backend_network:
+    driver: bridge
+  es-net:
