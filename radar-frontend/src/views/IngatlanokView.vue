@@ -94,8 +94,8 @@
             ✕ Eldobott
           </span>
           <span v-if="l.priceChangeCount > 0"
-                class="absolute bottom-2 left-2 bg-blue-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
-            📊 {{ l.priceChangeCount }}× változás
+                class="absolute bottom-2 left-2 bg-blue-600/80 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
+            {{ l.priceChangeCount }}×
           </span>
         </div>
 
@@ -104,6 +104,42 @@
           <p class="text-xl font-extrabold text-emerald-700 leading-tight">{{ l.latestPrice || '–' }}</p>
           <p v-if="l.originalPrice && l.originalPrice !== l.latestPrice"
              class="text-xs text-slate-400 line-through -mt-1">Volt: {{ l.originalPrice }}</p>
+
+          <!-- Price history sparkline -->
+          <div v-if="sparklineMap[l.id]"
+               class="flex items-center gap-2.5 py-1 border-y border-slate-100 -mx-0.5 px-0.5">
+            <svg :viewBox="`0 0 ${SVG_W} ${SVG_H}`" :width="SVG_W" :height="SVG_H"
+                 class="shrink-0 rounded overflow-hidden">
+              <defs>
+                <linearGradient :id="`sg-${l.id}`" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%"   :stop-color="sparklineMap[l.id].color" stop-opacity="0.25"/>
+                  <stop offset="100%" :stop-color="sparklineMap[l.id].color" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <path :d="sparklineMap[l.id].area" :fill="`url(#sg-${l.id})`"/>
+              <path :d="sparklineMap[l.id].line" fill="none"
+                    :stroke="sparklineMap[l.id].color"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- First & last price dots -->
+              <circle :cx="SVG_PAD" :cy="SVG_H / 2" r="2"
+                      :fill="sparklineMap[l.id].color" opacity="0.5"/>
+              <circle :cx="SVG_W - SVG_PAD" :cy="sparklineMap[l.id].trend === 'down' ? SVG_PAD + 1 : SVG_H - SVG_PAD - 1" r="2.5"
+                      :fill="sparklineMap[l.id].color"/>
+            </svg>
+            <div class="min-w-0">
+              <p class="text-xs font-bold leading-none"
+                 :class="{
+                   'text-emerald-600': sparklineMap[l.id].trend === 'down',
+                   'text-red-500':     sparklineMap[l.id].trend === 'up',
+                   'text-slate-400':   sparklineMap[l.id].trend === 'flat',
+                 }">
+                {{ sparklineMap[l.id].delta }}
+              </p>
+              <p class="text-[10px] text-slate-400 mt-0.5">
+                {{ sparklineMap[l.id].count - 1 }} változás
+              </p>
+            </div>
+          </div>
 
           <ul class="space-y-1 text-sm text-slate-600 flex-1">
             <li v-if="l.location">📍 {{ l.location }}</li>
@@ -448,6 +484,56 @@ const settlementCounts = computed(() => {
     if (s) counts[s] = (counts[s] || 0) + 1
   })
   return counts
+})
+
+// ── Price history sparkline ───────────────────────────────────────────────────
+
+const SVG_W = 96, SVG_H = 28, SVG_PAD = 2
+
+/**
+ * Computes sparkline SVG paths + trend info for every loaded listing.
+ * Keyed by listing id so the template can do O(1) lookups.
+ */
+const sparklineMap = computed(() => {
+  const map = {}
+  listings.value.forEach(l => {
+    const history = l.priceHistory
+    if (!history || history.length < 2) { map[l.id] = null; return }
+
+    // priceHistory is newest-first → reverse to get chronological order
+    const nums = [...history].reverse()
+      .map(h => parsePrice(h.price))
+      .filter(n => n != null)
+
+    if (nums.length < 2) { map[l.id] = null; return }
+
+    const min   = Math.min(...nums)
+    const max   = Math.max(...nums)
+    const range = max - min || 1
+
+    const pts = nums.map((v, i) => ({
+      x: SVG_PAD + (i / (nums.length - 1)) * (SVG_W - 2 * SVG_PAD),
+      y: SVG_PAD + (1 - (v - min) / range) * (SVG_H - 2 * SVG_PAD),
+    }))
+
+    const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+    const area = `${line} L ${pts.at(-1).x.toFixed(1)},${SVG_H} L ${SVG_PAD},${SVG_H} Z`
+
+    const diff  = nums.at(-1) - nums[0]
+    const trend = diff < -10_000 ? 'down' : diff > 10_000 ? 'up' : 'flat'
+    const color = trend === 'down' ? '#10b981' : trend === 'up' ? '#ef4444' : '#94a3b8'
+
+    // Human-readable delta: "−3,5 M" / "+800 E" / "="
+    const abs = Math.abs(diff)
+    let delta
+    if (abs >= 1_000_000)    delta = (diff < 0 ? '−' : '+') + (abs / 1_000_000).toLocaleString('hu-HU', { maximumFractionDigits: 1 }) + ' M'
+    else if (abs >= 1_000)   delta = (diff < 0 ? '−' : '+') + (abs / 1_000).toLocaleString('hu-HU', { maximumFractionDigits: 0 }) + ' E'
+    else if (abs === 0)      delta = '='
+    else                     delta = (diff < 0 ? '−' : '+') + abs.toLocaleString('hu-HU')
+
+    map[l.id] = { line, area, color, trend, delta, count: nums.length }
+  })
+  return map
 })
 
 /** Filter + sort pipeline applied before pagination. */
