@@ -78,6 +78,77 @@
     </section>
 
     <!-- ════════════════════════════════════════════════════════════════════
+         2b. MEGTAKARÍTÁSI GÖRBE – havi trajektória
+    ═════════════════════════════════════════════════════════════════════ -->
+    <section v-if="profile.currentSavings || profile.monthlyContribution" class="bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-end gap-4 mb-5">
+        <h2 class="text-lg font-bold text-slate-800 mr-auto">📈 Megtakarítási trajektória</h2>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1 font-medium">Ingatlan cél (Ft, opcionális)</label>
+          <input type="text" inputmode="numeric"
+                 :value="formatNum(trajectoryGoal)"
+                 @input="e => trajectoryGoal = parseNum(e.target.value)"
+                 placeholder="pl. 80 000 000"
+                 class="border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 w-48" />
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-slate-50/40 p-4">
+        <!-- Chart -->
+        <svg :viewBox="`0 0 ${CHT_W} ${CHT_H}`" class="w-full" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="savingsGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#10b981" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.03"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Goal line -->
+          <line v-if="trajectoryGoal && trajectoryChartData.goalY != null"
+                :x1="0" :y1="trajectoryChartData.goalY"
+                :x2="CHT_W" :y2="trajectoryChartData.goalY"
+                stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5,4" />
+
+          <!-- Area fill -->
+          <path :d="trajectoryChartData.area" fill="url(#savingsGrad)" />
+          <!-- Savings line -->
+          <path :d="trajectoryChartData.line" fill="none" stroke="#10b981" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Bond maturity markers -->
+          <g v-for="m in trajectoryChartData.maturities" :key="m.x">
+            <line :x1="m.x" :y1="0" :x2="m.x" :y2="CHT_H"
+                  stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+            <circle :cx="m.x" :cy="m.cy" r="4"
+                    fill="#f59e0b" stroke="white" stroke-width="1.5"/>
+          </g>
+
+          <!-- Year tick labels (render every January) -->
+          <text v-for="t in trajectoryChartData.yearTicks" :key="t.x"
+                :x="t.x" :y="CHT_H - 2"
+                text-anchor="middle" font-size="9" fill="#94a3b8">{{ t.label }}</text>
+        </svg>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-4 mt-3 text-[10px] text-slate-400">
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-0.5 bg-emerald-500 inline-block rounded"/>Megtakarítás
+          </span>
+          <span v-if="trajectoryChartData.maturities.length" class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"/>Kötvény lejárat
+          </span>
+          <span v-if="trajectoryGoal" class="flex items-center gap-1.5">
+            <span class="w-4 h-0 border-t-2 border-dashed border-red-400 inline-block"/>Ingatlan cél
+          </span>
+          <span class="ml-auto italic">
+            Vetítés: {{ trajectoryChartData.horizonMonths }} hónap
+            · Záró összeg: {{ fmt(trajectoryChartData.finalValue) }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
          3. ÁLLAMPAPÍROK – kötvény portfólió
     ═════════════════════════════════════════════════════════════════════ -->
     <section class="bg-white rounded-2xl shadow overflow-hidden">
@@ -282,7 +353,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, defineComponent, h } from 'vue'
+import { ref, reactive, computed, onMounted, defineComponent, h } from 'vue'
 import { savingsApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
 
@@ -448,7 +519,7 @@ async function addBond() {
       endingInterestRatePercent:   rateMode === 'stepped' ? rest.endingInterestRatePercent   : null,
       interestStepMonths:          rateMode === 'stepped' ? rest.interestStepMonths           : null,
     }
-    await savingsApi.addBond(payload)
+    await savingsApi.saveBond(payload)   // was: addBond (bug fix)
     bondForm.value  = emptyBondForm()
     bondModal.value.open = false
     await loadBonds()
@@ -474,6 +545,96 @@ async function doDelete() {
     deleteModal.value.loading = false
   }
 }
+
+// ── Megtakarítási trajektória ─────────────────────────────────────────────────
+
+const CHT_W = 600
+const CHT_H = 100
+
+const trajectoryGoal = ref(null)
+
+/**
+ * Builds month-by-month trajectory data from the savings profile and bond portfolio.
+ * Face values are already included in currentSavings; at maturity we add the interest gain.
+ */
+const trajectoryChartData = computed(() => {
+  const startSavings = Number(profile.value.currentSavings || 0)
+  const monthly      = Number(profile.value.monthlyContribution || 0)
+  const bonds        = portfolio.value?.bonds ?? []
+
+  // Determine horizon: at least 36 months, or last bond maturity + 6 months
+  const today = new Date()
+  let horizonMonths = 36
+  bonds.forEach(b => {
+    if (!b.maturityDate) return
+    const mat  = new Date(b.maturityDate)
+    const diff = (mat.getFullYear() - today.getFullYear()) * 12 + mat.getMonth() - today.getMonth()
+    if (diff + 6 > horizonMonths) horizonMonths = diff + 6
+  })
+  horizonMonths = Math.min(horizonMonths, 120) // cap at 10 years
+
+  // Build monthly data points
+  const pts = []
+  for (let m = 0; m <= horizonMonths; m++) {
+    const date  = new Date(today.getFullYear(), today.getMonth() + m, 1)
+    let total   = startSavings + monthly * m
+    // At bond maturity month, add the interest earned (maturity value - face value)
+    bonds.forEach(b => {
+      if (!b.maturityDate) return
+      const mat = new Date(b.maturityDate)
+      const isMaturityMonth = mat.getFullYear() === date.getFullYear() && mat.getMonth() === date.getMonth()
+      if (isMaturityMonth) {
+        total += Math.max(0, Number(b.expectedMaturityValue || b.faceValue || 0) - Number(b.faceValue || 0))
+      }
+    })
+    pts.push({ m, date, total })
+  }
+
+  const maxVal  = Math.max(...pts.map(p => p.total), trajectoryGoal.value || 0) * 1.08
+  if (maxVal <= 0) return { line: '', area: '', maturities: [], yearTicks: [], horizonMonths, finalValue: 0, goalY: null }
+
+  const toX = (m)   => (m / horizonMonths) * CHT_W
+  const toY = (val) => CHT_H - (val / maxVal) * (CHT_H - 12)   // leave 12px top margin for goal line label
+
+  // SVG paths
+  const linePts = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(p.m).toFixed(1)},${toY(p.total).toFixed(1)}`).join(' ')
+  const area    = `${linePts} L ${toX(horizonMonths).toFixed(1)},${CHT_H} L 0,${CHT_H} Z`
+
+  // Bond maturity dots — find the month where each bond matures
+  const maturities = []
+  bonds.forEach(b => {
+    if (!b.maturityDate) return
+    const mat  = new Date(b.maturityDate)
+    const mIdx = (mat.getFullYear() - today.getFullYear()) * 12 + mat.getMonth() - today.getMonth()
+    if (mIdx >= 0 && mIdx <= horizonMonths) {
+      const pt = pts[mIdx]
+      maturities.push({ x: parseFloat(toX(mIdx).toFixed(1)), cy: parseFloat(toY(pt.total).toFixed(1)) })
+    }
+  })
+
+  // Year tick labels (every January)
+  const yearTicks = []
+  for (let m = 0; m <= horizonMonths; m++) {
+    const d = new Date(today.getFullYear(), today.getMonth() + m, 1)
+    if (d.getMonth() === 0) {   // January
+      yearTicks.push({ x: parseFloat(toX(m).toFixed(1)), label: String(d.getFullYear()) })
+    }
+  }
+
+  const goalY = trajectoryGoal.value
+    ? parseFloat(toY(Number(trajectoryGoal.value)).toFixed(1))
+    : null
+
+  return {
+    line: linePts,
+    area,
+    maturities,
+    yearTicks,
+    horizonMonths,
+    finalValue: Math.round(pts.at(-1)?.total ?? 0),
+    goalY,
+  }
+})
 
 // ── Betöltés ──────────────────────────────────────────────────────────────────
 onMounted(async () => {
