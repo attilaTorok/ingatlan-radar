@@ -317,11 +317,91 @@
               </div>
             </div>
 
+            <!-- Save to comparison -->
+            <div class="pt-2 border-t border-slate-100">
+              <button @click="saveToComparison"
+                      class="w-full py-2 rounded-xl border-2 border-dashed border-slate-300 text-slate-500 text-xs
+                             font-semibold hover:border-slate-500 hover:text-slate-700 transition-colors">
+                💾 Save to comparison table
+              </button>
+            </div>
+
           </div>
         </div>
       </div>
 
     </div>
+
+    <!-- ── Scenario comparison table ──────────────────────────────────────── -->
+    <div v-if="savedScenarios.length" class="bg-white rounded-2xl shadow overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h3 class="font-semibold text-slate-600">
+          📋 Scenario Comparison
+          <span class="ml-2 text-xs font-normal text-slate-400">({{ savedScenarios.length }} saved · deltas vs. first)</span>
+        </h3>
+        <button @click="savedScenarios = []"
+                class="text-xs text-red-400 hover:text-red-600 transition-colors">
+          Clear all
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-100">
+              <!-- Metric label column -->
+              <th class="px-4 py-3 text-left text-xs text-slate-400 font-medium w-44 sticky left-0 bg-slate-50">
+                Metric
+              </th>
+              <!-- One column per saved scenario -->
+              <th v-for="(s, i) in savedScenarios" :key="s.id"
+                  class="px-4 py-3 text-right text-xs min-w-[10rem]"
+                  :class="i === 0 ? 'bg-slate-100/60' : ''">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="text-left font-semibold"
+                        :class="i === 0 ? 'text-slate-700' : 'text-slate-600'">
+                    {{ s.name }}
+                    <span v-if="i === 0"
+                          class="ml-1 text-[9px] bg-slate-300 text-slate-600 rounded px-1 align-middle">
+                      ref
+                    </span>
+                  </span>
+                  <button @click="savedScenarios.splice(i, 1)"
+                          class="text-red-300 hover:text-red-500 shrink-0 text-base leading-none">
+                    ✕
+                  </button>
+                </div>
+                <div class="text-slate-400 font-normal text-left mt-0.5">{{ s.savedAt }}</div>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            <tr v-for="metric in comparisonMetrics" :key="metric.key"
+                class="hover:bg-slate-50/70 transition-colors">
+              <td class="px-4 py-2.5 text-xs text-slate-500 font-medium sticky left-0 bg-white">
+                {{ metric.label }}
+              </td>
+              <td v-for="(s, i) in savedScenarios" :key="s.id"
+                  class="px-4 py-2.5 text-right align-top"
+                  :class="i === 0 ? 'bg-slate-50/40' : ''">
+                <!-- Primary value -->
+                <span class="font-medium text-slate-700 text-xs">
+                  {{ metric.fmt(s[metric.key]) }}
+                </span>
+                <!-- Delta badge (non-reference scenarios only) -->
+                <template v-if="i > 0 && s[metric.key] != null && savedScenarios[0][metric.key] != null && metric.dir">
+                  <span class="block text-[10px] font-semibold mt-0.5"
+                        :class="deltaClass(metric, Number(s[metric.key]), Number(savedScenarios[0][metric.key]))">
+                    {{ deltaStr(metric, Number(s[metric.key]), Number(savedScenarios[0][metric.key])) }}
+                  </span>
+                </template>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -452,10 +532,71 @@ const jtmStats = computed(() => {
   return { income, monthly, limit, usedPct, limitPct, barPct, isExceeded, status }
 })
 
+// ── Scenario comparison ───────────────────────────────────────────────────────
+
+const savedScenarios = ref([])
+
+/** Snapshot the current result into the comparison table. */
+function saveToComparison() {
+  const r = result.value
+  if (!r) return
+  savedScenarios.value.push({
+    id:                      Date.now(),
+    name:                    r.name || 'Untitled',
+    savedAt:                 new Date().toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }),
+    products:                r.components?.map(c => c.loanTypeName).join(' + ') || '—',
+    propertyPrice:           Number(r.propertyPrice)           || null,
+    ownContribution:         Number(r.ownContribution)         || null,
+    totalLoanAmount:         Number(r.totalLoanAmount)         || null,
+    totalMonthlyPaymentYear1: Number(r.totalMonthlyPaymentYear1) || null,
+    totalMonthlyPayment:     Number(r.totalMonthlyPayment)     || null,
+    totalEffectiveRepayment: Number(r.totalEffectiveRepayment) || null,
+    totalForgiven:           Number(r.totalForgiven)           || null,
+    fundingGap:              r.fundingGap != null ? Number(r.fundingGap) : null,
+    jtmPct:                  jtmStats.value?.usedPct           ?? null,
+    totalAcquisitionCost:    r.totalAcquisitionCost != null ? Number(r.totalAcquisitionCost) : null,
+  })
+}
+
+/**
+ * Metric definitions for the comparison table.
+ * dir: 'lower' = lower is better (green), 'higher' = higher is better, null = no delta colour.
+ */
+const comparisonMetrics = [
+  { key: 'products',               label: 'Loan products',      fmt: v => v ?? '—',                      dir: null    },
+  { key: 'propertyPrice',          label: 'Property price',      fmt: v => fmtOrDash(v),                  dir: null    },
+  { key: 'ownContribution',        label: 'Own contribution',    fmt: v => fmtOrDash(v),                  dir: null    },
+  { key: 'totalLoanAmount',        label: 'Total loan',          fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalMonthlyPayment',    label: 'Monthly (Y2+) ★',    fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalMonthlyPaymentYear1', label: 'Monthly (Year 1)',  fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalEffectiveRepayment', label: 'Total repayment',   fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalForgiven',          label: 'Principal forgiven',  fmt: v => fmtOrDash(v),                  dir: 'higher'},
+  { key: 'fundingGap',             label: 'Funding gap',         fmt: v => v != null ? fmtOrDash(v) : '—', dir: 'lower' },
+  { key: 'jtmPct',                 label: 'JTM usage',           fmt: v => v != null ? v + ' %' : '—',   dir: 'lower' },
+  { key: 'totalAcquisitionCost',   label: 'Acquisition cost',    fmt: v => fmtOrDash(v),                  dir: 'lower' },
+]
+
+/** Tailwind colour class for a delta cell. */
+function deltaClass(metric, val, ref) {
+  const diff = val - ref
+  if (diff === 0) return 'text-slate-400'
+  if (metric.dir === 'lower')  return diff < 0 ? 'text-emerald-600' : 'text-red-500'
+  if (metric.dir === 'higher') return diff > 0 ? 'text-emerald-600' : 'text-red-500'
+  return 'text-slate-400'
+}
+
+/** Formatted delta string, e.g. "+1 500 000" or "-250 000" or "+3 pp". */
+function deltaStr(metric, val, ref) {
+  const diff = val - ref
+  if (diff === 0) return '='
+  const sign = diff > 0 ? '+' : ''
+  if (metric.key === 'jtmPct') return sign + diff + ' pp'
+  return sign + new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 }).format(diff)
+}
+
 // ── Actions ───────────────────────────────────────────────────────────────────
 
-async function calculate() {
-  calcError.value = null
+async function calculate() {  calcError.value = null
   calculating.value = true
   try {
     const payload = {
@@ -502,6 +643,10 @@ function resetForm() {
 const fmt = (val) => val != null
   ? new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(val)
   : '–'
+
+const fmtOrDash = (val) => val != null
+  ? new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(val)
+  : '—'
 
 function fmtShort(val) {
   if (val == null) return '–'
