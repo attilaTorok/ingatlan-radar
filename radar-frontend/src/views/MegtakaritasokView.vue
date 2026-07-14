@@ -247,11 +247,17 @@
     <Teleport to="body">
       <div v-if="bondModal.open"
            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-           @click.self="bondModal.open = false">
+           @click.self="guardedClose(
+             !!(bondForm.faceValue || bondForm.name || bondForm.purchaseDate || bondForm.maturityDate),
+             () => bondModal.open = false
+           )">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
           <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
-            <h3 class="font-bold text-slate-800">+ Új állampapír hozzáadása</h3>
-            <button @click="bondModal.open = false" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+             <h3 class="font-bold text-slate-800">+ Új állampapír hozzáadása</h3>
+             <button @click="guardedClose(
+               !!(bondForm.faceValue || bondForm.name || bondForm.purchaseDate || bondForm.maturityDate),
+               () => bondModal.open = false
+             )" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
           </div>
           <form @submit.prevent="addBond" class="p-6 space-y-4">
 
@@ -356,6 +362,7 @@
 import { ref, reactive, computed, onMounted, defineComponent, h } from 'vue'
 import { savingsApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
+import { guardedClose } from '../composables/useModalGuard.js'
 
 // ── Formázó ───────────────────────────────────────────────────────────────────
 const fmt = (val) => val != null

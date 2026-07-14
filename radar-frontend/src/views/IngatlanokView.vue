@@ -269,11 +269,11 @@
     <Teleport to="body">
       <div v-if="calcModal.open"
            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-           @click.self="calcModal.open = false">
+           @click.self="guardedClose(calcModalDirty, () => calcModal.open = false)">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
           <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
             <h2 class="font-bold text-slate-800">🔧 Hitelszámítás beállítása</h2>
-            <button @click="calcModal.open = false" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+             <button @click="guardedClose(calcModalDirty, () => calcModal.open = false)" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
           </div>
           <div class="p-6 space-y-5">
             <LoanConfigForm v-model="calcModal.config" />
@@ -298,11 +298,11 @@
     <Teleport to="body">
       <div v-if="presetModal"
            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-           @click.self="presetModal = false">
+           @click.self="guardedClose(presetDirty, () => presetModal = false)">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
           <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between">
             <h2 class="font-bold text-slate-800">⚙ Alapbeállítás mentése</h2>
-            <button @click="presetModal = false" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+             <button @click="guardedClose(presetDirty, () => presetModal = false)" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
           </div>
           <div class="p-6 space-y-5">
             <p class="text-sm text-slate-500">
@@ -433,6 +433,7 @@ import { ref, computed, watch, onMounted, defineComponent, h } from 'vue'
 import { propertyApi, portfolioApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
 import { useToast } from '../composables/useToast.js'
+import { guardedClose } from '../composables/useModalGuard.js'
 
 const { warning: toastWarning, success: toastSuccess } = useToast()
 
@@ -928,6 +929,19 @@ function savePreset() {
 }
 
 // ── Betöltés indítása ─────────────────────────────────────────────────────────
+/** True when the loan calc modal has at least one loan enabled or income entered. */
+const calcModalDirty = computed(() => {
+  const cfg = calcModal.value.config
+  if (!cfg) return false
+  return !!cfg.netMonthlyIncome || Object.values(cfg.loans ?? {}).some(l => l.enabled)
+})
+
+/** True when the preset modal has at least one loan enabled or income entered. */
+const presetDirty = computed(() =>
+  !!presetConfig.value.netMonthlyIncome ||
+  Object.values(presetConfig.value.loans ?? {}).some(l => l.enabled)
+)
+
 function toggleSettlement(s) {
   if (selectedSettlements.value.includes(s)) {
     selectedSettlements.value = selectedSettlements.value.filter(x => x !== s)
