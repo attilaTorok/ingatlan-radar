@@ -115,8 +115,13 @@ async function loadCounts() {
 }
 
 async function setStatus(listing, status) {
-  await propertyApi.setStatus(listing.id, status)
-  await Promise.all([loadListings(), loadCounts()])
+  try {
+    await propertyApi.setStatus(listing.id, status)
+    await Promise.all([loadListings(), loadCounts()])
+  } catch (e) {
+    const msg = e?.response?.data?.message || e?.message || 'Ismeretlen hiba'
+    alert(`Státusz módosítása sikertelen: ${msg}`)
+  }
 }
 
 watch(activeFilter, loadListings)

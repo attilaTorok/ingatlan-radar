@@ -93,6 +93,9 @@ public class ScraperStagingImporter {
                 return;
             }
 
+            // Always apply column migrations so new fields don't break the SELECT
+            migrateStagingColumns(conn);
+
             int listings  = importListings(conn);
             int prices    = importPriceEvents(conn);
             int discarded = refreshDiscardedCache(conn);
@@ -113,6 +116,14 @@ public class ScraperStagingImporter {
         DatabaseMetaData meta = conn.getMetaData();
         try (ResultSet rs = meta.getTables(null, null, "STAGING_LISTING", new String[]{"TABLE"})) {
             return rs.next();
+        }
+    }
+
+    /** Idempotent: adds new columns to existing staging tables so old staging files stay compatible. */
+    private void migrateStagingColumns(Connection conn) throws SQLException {
+        try (Statement s = conn.createStatement()) {
+            s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS plot_area VARCHAR(200)");
+            s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS rooms VARCHAR(50)");
         }
     }
 
