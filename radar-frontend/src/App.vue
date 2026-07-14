@@ -28,7 +28,9 @@
 
 <script setup>
 const tabs = [
-  { to: '/ingatlanok',      icon: '🏠', label: 'Ingatlanok'      },
-  { to: '/megtakaritasok',  icon: '💰', label: 'Megtakarítások'  },
+  { to: '/ingatlanok',     icon: '🏠', label: 'Ingatlanok'     },
+  { to: '/megtakaritasok', icon: '💰', label: 'Megtakarítások' },
+  { to: '/hitel',          icon: '🏦', label: 'Hiteltervező'   },
+  { to: '/portfolio',      icon: '📊', label: 'Portfolio'       },
 ]
 </script>
