@@ -1,4 +1,4 @@
-﻿package dev.attilatorok.radar.scraper.scraping;
+package dev.attilatorok.radar.scraper.scraping;
 import com.microsoft.playwright.*;
 import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.WaitForSelectorState;
