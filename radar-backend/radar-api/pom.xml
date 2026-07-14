@@ -49,13 +49,19 @@
             <artifactId>postgresql</artifactId>
         </dependency>
 
-        <!-- H2 kept at runtime for the scraper staging importer:
-             ScraperStagingImporter connects to the local H2 staging file via raw JDBC. -->
+        <!-- H2 kept at runtime for the scraper staging importer -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>${h2.version}</version>
             <scope>runtime</scope>
+        </dependency>
+
+        <!-- Rome – RSS / Atom feed parser -->
+        <dependency>
+            <groupId>com.rometools</groupId>
+            <artifactId>rome</artifactId>
+            <version>2.1.0</version>
         </dependency>
     </dependencies>
 

@@ -93,3 +93,10 @@ export const loanApi = {
 export const portfolioApi = {
   calculate: (req) => api.post('/portfolio/calculate', req),
 }
+
+export const newsApi = {
+  getLatest:  ()  => api.get('/news'),
+  getSources: ()  => api.get('/news/sources'),
+  fetch:      ()  => api.post('/news/fetch'),
+}
+
