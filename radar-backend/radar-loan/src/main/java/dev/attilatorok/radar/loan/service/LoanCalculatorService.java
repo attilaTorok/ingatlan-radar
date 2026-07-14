@@ -93,6 +93,26 @@ public class LoanCalculatorService {
         }
         boolean jtmExceeded = jtmLimit != null && totalMonthly.compareTo(jtmLimit) > 0;
 
+        // ── Renovation / acquisition cost breakdown ───────────────────────────
+        BigDecimal renovationCosts;
+        BigDecimal transferTax;
+        BigDecimal totalAcquisitionCost;
+        if (request.includeRenovationCosts()) {
+            renovationCosts      = request.propertyPrice()
+                    .multiply(new BigDecimal("0.10"))
+                    .setScale(0, RoundingMode.HALF_UP);
+            transferTax          = request.propertyPrice()
+                    .multiply(new BigDecimal("0.04"))
+                    .setScale(0, RoundingMode.HALF_UP);
+            totalAcquisitionCost = request.propertyPrice()
+                    .add(renovationCosts)
+                    .add(transferTax);
+        } else {
+            renovationCosts      = null;
+            transferTax          = null;
+            totalAcquisitionCost = request.propertyPrice();
+        }
+
         return new LoanScenarioResult(
                 null,   // no persisted id
                 request.name(),
@@ -108,7 +128,10 @@ public class LoanCalculatorService {
                 fundingGap,
                 jtmLimit,
                 jtmExceeded,
-                jtmNote);
+                jtmNote,
+                renovationCosts,
+                transferTax,
+                totalAcquisitionCost);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

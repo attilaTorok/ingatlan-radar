@@ -15,16 +15,25 @@
           <Field label="Babaváró (HUF)"          v-model.number="form.babaVaroAmount"  type="number" placeholder="0" :format="true" />
           <Field label="Interest rate (%)"       v-model.number="form.interestRatePercent" type="number" step="0.1" />
           <Field label="Term (years)"            v-model.number="form.termYears"       type="number" />
+
+          <!-- Renovation / acquisition cost toggle -->
+          <label class="flex items-start gap-3 cursor-pointer select-none pt-1">
+            <input type="checkbox" v-model="form.includeRenovationCosts"
+                   class="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-700 accent-slate-700 cursor-pointer" />
+            <span class="text-sm text-slate-600">
+              <span class="font-medium">Include renovation &amp; acquisition costs</span>
+              <span class="block text-xs text-slate-400 mt-0.5">
+                Adds <strong>10 % renovation</strong> + <strong>4 % transfer tax</strong>
+                on top of the property price (e.g. 80 M → 88 M + 3.2 M = 91.2 M total)
+              </span>
+            </span>
+          </label>
         </div>
 
         <div class="flex gap-3 mt-6">
           <button @click="calculate"
                   class="flex-1 py-2 bg-slate-800 text-white rounded-xl text-sm font-semibold hover:bg-slate-700">
             Calculate
-          </button>
-          <button @click="save" :disabled="!result"
-                  class="flex-1 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 disabled:opacity-40">
-            Save scenario
           </button>
         </div>
       </div>
@@ -38,57 +47,47 @@
         </div>
 
         <div v-else class="space-y-4">
-          <Stat label="Loan amount needed"    :value="fmt(result.loanAmount)"    big />
-          <Stat label="Monthly payment"       :value="fmt(result.monthlyPayment)" big accent />
-          <Stat label="Total repayment"       :value="fmt(result.totalRepayment)" />
-          <Stat label="Total interest paid"   :value="fmt(result.totalRepayment - result.propertyPrice)" />
+          <Stat label="Loan amount needed"    :value="fmt(result.totalLoanAmount)"           big />
+          <Stat label="Monthly payment"       :value="fmt(result.totalMonthlyPayment)"        big accent />
+          <Stat label="Total repayment"       :value="fmt(result.totalEffectiveRepayment)" />
+          <Stat label="Funding gap"           :value="fmt(result.fundingGap)" />
+
+          <!-- Acquisition cost breakdown (only shown when renovation flag is on) -->
+          <div v-if="result.renovationCosts != null"
+               class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1 text-sm">
+            <p class="font-semibold text-amber-800 mb-2">📐 Acquisition cost breakdown</p>
+            <div class="flex justify-between text-slate-600">
+              <span>Property price</span>
+              <span class="font-medium">{{ fmt(result.propertyPrice) }}</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Renovation reserve (10 %)</span>
+              <span class="font-medium text-amber-700">+ {{ fmt(result.renovationCosts) }}</span>
+            </div>
+            <div class="flex justify-between text-slate-600">
+              <span>Transfer tax / illeték (4 %)</span>
+              <span class="font-medium text-amber-700">+ {{ fmt(result.transferTax) }}</span>
+            </div>
+            <div class="flex justify-between border-t border-amber-200 pt-2 mt-1 font-bold text-amber-900">
+              <span>Total acquisition cost</span>
+              <span>{{ fmt(result.totalAcquisitionCost) }}</span>
+            </div>
+          </div>
+
           <div class="pt-4 border-t border-slate-100 text-xs text-slate-400 space-y-1">
             <p>Property: {{ fmt(result.propertyPrice) }}</p>
-            <p>Own cash: {{ fmt(result.ownContribution) }}
-              <span v-if="result.csokAmount">  + CSOK {{ fmt(result.csokAmount) }}</span>
-              <span v-if="result.babaVaroAmount"> + Babaváró {{ fmt(result.babaVaroAmount) }}</span>
-            </p>
+            <p>Own cash: {{ fmt(result.ownContribution) }}</p>
+            <p v-if="result.jtmNote" class="italic">{{ result.jtmNote }}</p>
+            <p v-if="result.jtmExceeded" class="text-red-500 font-semibold">⚠ Monthly payment exceeds JTM limit!</p>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Saved scenarios -->
-    <div class="bg-white rounded-2xl shadow overflow-hidden mt-6">
-      <div class="px-6 py-4 border-b border-slate-100">
-        <h3 class="font-semibold text-slate-600">Saved scenarios ({{ scenarios.length }})</h3>
-      </div>
-      <p v-if="!scenarios.length" class="text-center text-slate-400 py-10">No saved scenarios yet.</p>
-      <table v-else class="w-full text-sm">
-        <thead class="bg-slate-50 text-slate-500 text-xs uppercase">
-          <tr>
-            <th class="px-6 py-3 text-left">Name</th>
-            <th class="px-6 py-3 text-right">Price</th>
-            <th class="px-6 py-3 text-right">Loan</th>
-            <th class="px-6 py-3 text-right">Monthly</th>
-            <th class="px-6 py-3 text-right">Rate / Term</th>
-            <th class="px-6 py-3"></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100">
-          <tr v-for="s in scenarios" :key="s.id" class="hover:bg-slate-50">
-            <td class="px-6 py-3 font-medium">{{ s.name }}</td>
-            <td class="px-6 py-3 text-right">{{ fmt(s.propertyPrice) }}</td>
-            <td class="px-6 py-3 text-right text-slate-600">{{ fmt(s.loanAmount) }}</td>
-            <td class="px-6 py-3 text-right font-semibold text-emerald-700">{{ fmt(s.monthlyPayment) }}</td>
-            <td class="px-6 py-3 text-right text-slate-400">{{ s.interestRatePercent }}% / {{ s.termYears }}yr</td>
-            <td class="px-6 py-3 text-right">
-              <button @click="removeScenario(s.id)" class="text-xs text-red-400 hover:text-red-600">✕</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, defineComponent, h } from 'vue'
+import { ref, defineComponent, h } from 'vue'
 import { loanApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
 
@@ -138,10 +137,10 @@ const form = ref({
   babaVaroAmount: null,
   interestRatePercent: null,
   termYears: null,
+  includeRenovationCosts: false,
 })
 
 const result    = ref(null)
-const scenarios = ref([])
 
 const fmt = (val) => val != null
   ? new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(val)
@@ -151,23 +150,5 @@ async function calculate() {
   const res = await loanApi.calculate({ ...form.value })
   result.value = res.data.data
 }
-
-async function save() {
-  if (!result.value) return
-  await loanApi.save({ ...result.value, name: form.value.name || 'Scenario' })
-  await loadScenarios()
-}
-
-async function removeScenario(id) {
-  await loanApi.remove(id)
-  await loadScenarios()
-}
-
-async function loadScenarios() {
-  const res = await loanApi.getAll()
-  scenarios.value = res.data.data
-}
-
-onMounted(loadScenarios)
 </script>
 
