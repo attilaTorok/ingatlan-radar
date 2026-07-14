@@ -306,14 +306,101 @@
                     <span class="col-span-2 text-orange-500 font-medium">⚠ Amount capped to statutory max</span>
                   </template>
                 </div>
-                <!-- Events -->
-                <div v-if="c.events?.length" class="mt-2 pt-2 border-t border-slate-200 space-y-1">
+
+                <!-- Child-birth events -->
+                <div v-if="c.events?.length" class="mt-1 pt-2 border-t border-slate-200 space-y-1">
                   <p class="text-xs font-medium text-slate-500">Child-birth events:</p>
-                  <p v-for="(ev, i) in c.events" :key="i"
-                     class="text-xs text-slate-400 leading-snug">
+                  <p v-for="(ev, i) in c.events" :key="i" class="text-xs text-slate-400 leading-snug">
                     • {{ ev.description }}
                   </p>
                 </div>
+
+                <!-- ── Amortisation schedule ── -->
+                <div class="mt-1 pt-2 border-t border-slate-200">
+                  <button @click="toggleSchedule(c.loanType)"
+                          class="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center gap-1 transition-colors">
+                    <span>{{ expandedSchedules[c.loanType] ? '▲' : '▼' }}</span>
+                    <span>{{ expandedSchedules[c.loanType] ? 'Hide' : 'Show' }} amortisation schedule</span>
+                  </button>
+
+                  <div v-if="expandedSchedules[c.loanType]" class="mt-3 space-y-3">
+
+                    <!-- Balance-over-time chart -->
+                    <div class="rounded-lg bg-white border border-slate-200 p-3">
+                      <p class="text-[10px] text-slate-400 mb-2 font-medium uppercase tracking-wide">
+                        Remaining balance over time
+                      </p>
+                      <svg :viewBox="`0 0 ${SVG_W} ${SVG_H}`" class="w-full" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient :id="`grad-${c.loanType}`" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#10b981" stop-opacity="0.04"/>
+                          </linearGradient>
+                        </defs>
+                        <!-- Area fill -->
+                        <path :d="chartPathFor(c).area" :fill="`url(#grad-${c.loanType})`"/>
+                        <!-- Balance line -->
+                        <path :d="chartPathFor(c).line"
+                              fill="none" stroke="#10b981" stroke-width="2"
+                              stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Event dots -->
+                        <circle v-for="pt in chartPathFor(c).eventPts" :key="pt.x"
+                                :cx="pt.x" :cy="pt.y" r="3.5"
+                                fill="#f59e0b" stroke="white" stroke-width="1.5"/>
+                      </svg>
+                      <div class="flex justify-between text-[9px] text-slate-400 mt-1 px-0.5">
+                        <span>0</span>
+                        <span>year {{ Math.round(c.termYears / 2) }}</span>
+                        <span>year {{ c.termYears }}</span>
+                      </div>
+                      <div class="flex items-center gap-3 mt-1.5 text-[9px] text-slate-400">
+                        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-500 inline-block rounded"/>Balance</span>
+                        <span v-if="chartPathFor(c).eventPts.length" class="flex items-center gap-1">
+                          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"/>Forgiveness event
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Year-by-year table -->
+                    <div class="overflow-x-auto rounded-lg border border-slate-200">
+                      <table class="w-full text-xs">
+                        <thead class="bg-slate-100">
+                          <tr>
+                            <th class="px-3 py-1.5 text-left  text-slate-500 font-medium">Yr</th>
+                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Paid</th>
+                            <th class="px-3 py-1.5 text-right text-red-400    font-medium">Interest</th>
+                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Principal</th>
+                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Balance</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                          <template v-for="row in schedulesById[c.loanType]" :key="row.year">
+                            <tr :class="row.note ? 'bg-emerald-50/70' : 'hover:bg-white/70'">
+                              <td class="px-3 py-1.5 font-medium text-slate-600">{{ row.year }}</td>
+                              <td class="px-3 py-1.5 text-right text-slate-600">{{ fmtM(row.payment) }}</td>
+                              <td class="px-3 py-1.5 text-right text-red-400">{{ fmtM(row.interest) }}</td>
+                              <td class="px-3 py-1.5 text-right text-slate-600">{{ fmtM(row.principal) }}</td>
+                              <td class="px-3 py-1.5 text-right font-semibold"
+                                  :class="row.balance === 0 ? 'text-emerald-600' : 'text-slate-700'">
+                                {{ fmtM(row.balance) }}
+                              </td>
+                            </tr>
+                            <tr v-if="row.note">
+                              <td colspan="5" class="px-3 pb-2 text-[10px] text-emerald-700 italic bg-emerald-50/70">
+                                🎉 {{ row.note }}
+                              </td>
+                            </tr>
+                          </template>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p class="text-[10px] text-slate-400 italic">
+                      * Forgiveness events modelled at years 1 / 3 / 5. Pause months not shown in table.
+                    </p>
+
+                  </div>
+                </div>
+
               </div>
             </div>
 
@@ -636,6 +723,140 @@ function resetForm() {
   }))
   result.value  = null
   calcError.value = null
+  expandedSchedules.value = {}
+}
+
+// ── Amortisation schedule ─────────────────────────────────────────────────────
+
+const SVG_W = 400
+const SVG_H = 80
+
+/** Which component cards have their schedule expanded (keyed by loanType). */
+const expandedSchedules = ref({})
+
+function toggleSchedule(loanType) {
+  expandedSchedules.value = { ...expandedSchedules.value, [loanType]: !expandedSchedules.value[loanType] }
+}
+
+/**
+ * Builds a year-end amortisation schedule from the already-computed component result.
+ *
+ * Event timing is approximated: 1st event → end of year 1, 2nd → year 3, 3rd → year 5.
+ * Pause months are acknowledged in notes but not stretched into the timeline.
+ */
+function buildSchedule(comp) {
+  const principal = Number(comp.approvedAmount)
+  if (!principal) return []
+
+  const rateM          = Number(comp.interestRatePercent) / 100 / 12
+  const termMonths     = comp.termYears * 12
+  const isCsok         = comp.loanType === 'CSOK_PLUSZ'
+  const isBaba         = comp.loanType === 'BABAVARO'
+  const monthlyAnnuity = Number(comp.monthlyPaymentFromYear2)
+
+  // Map each event to an assumed trigger month (yr1=12, yr3=36, yr5=60)
+  const TRIGGER_MONTHS = [12, 36, 60]
+  const forgMap = {}, noteMap = {}
+  ;(comp.events ?? []).forEach((ev, i) => {
+    const m = TRIGGER_MONTHS[i] ?? (i + 1) * 24
+    forgMap[m] = Number(ev.principalForgiven ?? 0)
+    noteMap[m] = ev.description
+  })
+
+  let balance = principal
+  const rows = []
+
+  for (let year = 1; year <= comp.termYears; year++) {
+    let yPayment = 0, yInterest = 0, yPrincipal = 0
+    const yNotes = []
+
+    for (let mo = 1; mo <= 12; mo++) {
+      const month = (year - 1) * 12 + mo
+      if (balance < 0.5) break
+
+      // Apply forgiveness event at this month
+      if (forgMap[month] > 0) {
+        balance = Math.max(0, balance - forgMap[month])
+        yNotes.push(noteMap[month])
+        if (balance < 0.5) break
+      }
+
+      let interest, principalPmt
+      if (isBaba) {
+        // 0 % — equal principal instalments
+        const left = termMonths - month + 1
+        principalPmt = Math.min(balance, balance / Math.max(1, left))
+        interest = 0
+      } else if (isCsok && month <= 12) {
+        // Year 1 interest-only for CSOK Plusz
+        interest = balance * rateM
+        principalPmt = 0
+      } else {
+        // Standard annuity
+        interest = balance * rateM
+        principalPmt = Math.min(monthlyAnnuity - interest, balance)
+      }
+
+      balance    = Math.max(0, balance - principalPmt)
+      yPayment   += principalPmt + interest
+      yInterest  += interest
+      yPrincipal += principalPmt
+    }
+
+    rows.push({
+      year,
+      payment:   Math.round(yPayment),
+      interest:  Math.round(yInterest),
+      principal: Math.round(yPrincipal),
+      balance:   Math.round(balance),
+      note:      yNotes.join(' · ') || null,
+    })
+    if (balance < 0.5) break
+  }
+
+  return rows
+}
+
+/** Pre-computed schedules keyed by loanType – recalculated only when result changes. */
+const schedulesById = computed(() => {
+  if (!result.value?.components) return {}
+  return Object.fromEntries(result.value.components.map(c => [c.loanType, buildSchedule(c)]))
+})
+
+/**
+ * SVG path data for the balance chart of a single component.
+ * Returns { line, area, eventPts } where eventPts are amber dots for forgiveness events.
+ */
+function chartPathFor(comp) {
+  const rows = schedulesById.value[comp.loanType]
+  if (!rows?.length) return { line: '', area: '', eventPts: [] }
+  const principal = Number(comp.approvedAmount)
+
+  const toX = (yr)  => (yr / comp.termYears) * SVG_W
+  const toY = (bal) => (1 - bal / principal) * SVG_H   // 0=top(full), SVG_H=bottom(zero)
+
+  // Start at year 0 with full balance, then year-end snapshots
+  const pts = [{ x: 0, y: toY(principal) }, ...rows.map(r => ({ x: toX(r.year), y: toY(r.balance) }))]
+
+  const linePts = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+  const area    = `${linePts} L ${pts.at(-1).x.toFixed(1)},${SVG_H} L 0,${SVG_H} Z`
+
+  // Amber dots at event-triggered years (rows with a note)
+  const eventPts = rows
+    .filter(r => r.note)
+    .map(r => ({ x: parseFloat(toX(r.year).toFixed(1)), y: parseFloat(toY(r.balance).toFixed(1)) }))
+
+  return { line: linePts, area, eventPts }
+}
+
+/** Compact millions formatter: 45 000 000 → "45.0 M", 500 000 → "500 E" */
+function fmtM(val) {
+  if (val == null) return '–'
+  const n = Number(val)
+  const abs = Math.abs(n)
+  if (abs >= 1_000_000) return (n / 1_000_000).toLocaleString('hu-HU', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' M'
+  if (abs >= 1_000)     return (n / 1_000).toLocaleString('hu-HU', { maximumFractionDigits: 0 }) + ' E'
+  return n.toLocaleString('hu-HU', { maximumFractionDigits: 0 })
 }
 
 // ── Formatting ────────────────────────────────────────────────────────────────
