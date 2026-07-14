@@ -14,6 +14,11 @@ import java.time.LocalDateTime;
  * next run only fetches articles published <em>after</em> this timestamp.
  * This makes fetching fully incremental even when the backend is restarted
  * infrequently (the OS drives the scraper; the backend is ephemeral).</p>
+ *
+ * <p>{@link #keywords} is a comma-separated list of Hungarian keywords.
+ * When non-null, only articles whose title or description contains at least
+ * one keyword (case-insensitive, substring) are persisted.
+ * A {@code null} value disables filtering – every article is accepted.</p>
  */
 @Entity
 @Table(name = "rss_feed_sources")
@@ -29,9 +34,24 @@ public class RssFeedSource {
     /** Human-readable name shown in the UI. */
     private String name;
 
-    /** Full URL of the RSS/Atom feed. */
+    /** Full URL of the RSS/Atom feed or the HTML news page. */
     @Column(name = "feed_url", nullable = false, length = 2048)
     private String feedUrl;
+
+    /**
+     * Determines how this source is fetched and parsed.
+     * Defaults to {@link FetchType#RSS}.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "fetch_type", nullable = false, length = 10)
+    private FetchType fetchType = FetchType.RSS;
+
+    /**
+     * Comma-separated keyword list for inclusion filtering.
+     * {@code null} means accept every article (no filtering).
+     */
+    @Column(name = "keywords", columnDefinition = "TEXT")
+    private String keywords;
 
     /**
      * Timestamp of the most-recently seen article in this feed.
@@ -44,10 +64,17 @@ public class RssFeedSource {
     @Column(nullable = false)
     private boolean enabled = true;
 
+    /** Full constructor used when seeding default sources. */
+    public RssFeedSource(String key, String name, String feedUrl, FetchType fetchType, String keywords) {
+        this.key       = key;
+        this.name      = name;
+        this.feedUrl   = feedUrl;
+        this.fetchType = fetchType;
+        this.keywords  = keywords;
+    }
+
+    /** Backwards-compatible convenience constructor (RSS, no keyword filter). */
     public RssFeedSource(String key, String name, String feedUrl) {
-        this.key     = key;
-        this.name    = name;
-        this.feedUrl = feedUrl;
+        this(key, name, feedUrl, FetchType.RSS, null);
     }
 }
-
