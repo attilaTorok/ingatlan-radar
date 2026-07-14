@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Fetches RSS/Atom feeds and stores new articles incrementally.
@@ -38,6 +39,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class RssFetchService {
 
+	private static final Set<String> KEY_WORDS = Set.of("állampapír", "ingatlan", "adó", "befektetés", "piac", "csökken", "nő", "erő",
+			"gyeng", "hitel", "csok", "babavaro", "otthon");
+
     private final RssFeedSourceRepository sourceRepo;
     private final RssArticleRepository    articleRepo;
 
@@ -50,9 +54,12 @@ public class RssFetchService {
             new RssFeedSource("portfolio_gazdasag",
                     "Portfolio.hu – Befektetés hírek",
                     "https://www.portfolio.hu/rss/befektetes.xml"),
-            new RssFeedSource("mno_ingatlan",
-                    "Magyar Nemzet – Ingatlan",
-                    "https://magyarnemzet.hu/feed/")
+            new RssFeedSource("telex_gazdasag",
+                    "Telex - Gazdaság",
+                    "https://telex.hu/rss/archivum?filters=%7B%22superTagSlugs%22%3A%5B%22gazdasag%22%5D%2C%22parentId%22%3A%5B%22null%22%5D%7D&oldal=1&perPage=100"),
+            new RssFeedSource("allampapir",
+                    "Állampapír",
+                    "https://allampapirkalkulator.hu/rss")
     );
 
     // ── Lifecycle hooks ───────────────────────────────────────────────────────

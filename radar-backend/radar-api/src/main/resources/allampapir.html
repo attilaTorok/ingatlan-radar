@@ -1,0 +1,1330 @@
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Magyar Állampapír Kalkulátor – Pénzügyi hírek – RSS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Inter',system-ui,-apple-system,sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+            line-height: 1.6
+        }
+
+        .wrap {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 24px 16px
+        }
+
+        .head {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 24px
+        }
+
+        .head-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px
+        }
+
+        .head-logo img {
+            height: 32px;
+            width: auto
+        }
+
+        .head-logo span {
+            font-size: .8em;
+            color: #6b7280;
+            background: #f0f7ff;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 500
+        }
+
+        .head h1 {
+            font-size: 1.35em;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 6px
+        }
+
+        .head p {
+            font-size: .92em;
+            color: #6b7280
+        }
+
+        .notice {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            font-size: .85em;
+            color: #1e40af;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start
+        }
+
+        .notice svg {
+            flex-shrink: 0;
+            margin-top: 2px
+        }
+
+        .notice a {
+            color: #1d4ed8;
+            font-weight: 600;
+            text-decoration: none
+        }
+
+        .notice a:hover {
+            text-decoration: underline
+        }
+
+        .item {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 14px;
+            transition: border-color .2s
+        }
+
+        .item:hover {
+            border-color: #93c5fd
+        }
+
+        .item-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: .8em
+        }
+
+        .item-date {
+            color: #6b7280
+        }
+
+        .item-cat {
+            color: #2563eb;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .3px
+        }
+
+        .item-sep {
+            color: #d1d5db
+        }
+
+        .item h2 {
+            font-size: 1.05em;
+            font-weight: 600;
+            margin-bottom: 6px
+        }
+
+        .item h2 a {
+            color: #111827;
+            text-decoration: none
+        }
+
+        .item h2 a:hover {
+            color: #2563eb
+        }
+
+        .item-desc {
+            font-size: .88em;
+            color: #6b7280;
+            line-height: 1.55
+        }
+
+        .foot {
+            text-align: center;
+            padding: 20px 0;
+            font-size: .8em;
+            color: #9ca3af
+        }
+
+        .foot a {
+            color: #6b7280;
+            text-decoration: none
+        }
+
+        .foot a:hover {
+            color: #2563eb
+        }
+
+        @media(max-width: 600px) {
+            .wrap {
+                padding:16px 12px
+            }
+
+            .head {
+                padding: 20px
+            }
+
+            .item {
+                padding: 16px
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="head">
+        <div class="head-logo">
+            <img src="/magyar_allampapir_kalkulator_logo.svg" alt="">
+            <span>RSS feed</span>
+        </div>
+        <h1>Magyar Állampapír Kalkulátor – Pénzügyi hírek</h1>
+        <p>Rendszeresen frissülő pénzügyi hírek, elemzések és útmutatók: állampapírok, ETF-ek, tőzsde, infláció, megtakarítás és a magyar gazdaság aktuális kérdései.</p>
+    </div>
+    <div class="notice">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M12 16v-4"></path>
+            <path d="M12 8h.01"></path>
+        </svg>
+        <div>
+            Ez az oldal RSS feed formátumban jeleníti meg a legfrissebb cikkeket.
+            Az RSS-sel automatikusan értesülhetsz az új tartalmakról – másold ki az URL-t és add hozzá az RSS olvasódhoz (pl. <a href="https://feedly.com" target="_blank" rel="noopener">Feedly</a>
+            ), vagy kattints ide:
+            <a href="/hirek">cikkek böngészése a weboldalon</a>
+            .
+
+        </div>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 14 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/uj-allampapir-sorozatok-lecsereljem-a-bmap-pmap-stb-papiromat-493" target="_blank" rel="noopener">Új állampapír-sorozatok: lecseréljem a BMÁP, PMÁP stb. papíromat?</a>
+        </h2>
+        <p class="item-desc">Fordult a kocka, és sokan még nem vették észre. A tegnap bejelentett új Fix Magyar Állampapír évi 5,50%-ot fizet. A BMÁP ma 5,87%-ot. Vagyis aki most cserélne, egy magasabb kamatú papírt adna el egy alacsonyabb kamatúért, és fizetne érte 1% eladási díjat. Hónapokig arról szólt mi…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 13 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/az-uj-akk-vezer-elso-huzasa-rovidebb-es-alacsonyabb-kamatu-fixmap-map-es-egy-csendben-visszahozott-10-eves-papir-492" target="_blank" rel="noopener">Az új ÁKK-vezér első húzása: rövidebb és alacsonyabb kamatú FixMÁP, MÁP+ és egy csendben visszahozott 10 éves papír</a>
+        </h2>
+        <p class="item-desc">Ma délután az ÁKK egyszerre három nyilvános ajánlattételt tett közzé, és pénteken, július 17-én mindhárom új lakossági állampapír-sorozat el is indul. A csomagban van egy 3 évesre rövidített FixMÁP 5,50%-os kamattal, egy 5,00%-ról induló MÁP+, és van egy meglepetés is: tavaly ősz…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 13 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-vilag-leghiresebb-penzugyi-tesztje-3-kerdes-es-a-diplomasok-tobbsege-is-elbukik-rajta-te-kitoltod-491" target="_blank" rel="noopener">A világ leghíresebb pénzügyi tesztje 3 kérdés, és a diplomások többsége is elbukik rajta — te kitöltöd?</a>
+        </h2>
+        <p class="item-desc">Hoztam egy tesztet. Nyugalom, összesen öt kérdés, nem kell hozzá számológép, és senki nem látja az eredményed. Az első három a világ legtöbbet használt pénzügyi tesztkérdése: két közgazdász, Annamaria Lusardi és Olivia Mitchell állította össze 2004-ben, azóta országok tucatjaiban…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sun, 12 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mekkora-megtakaritasnal-mondhatnal-fel-kiszamoltam-itt-a-friss-magyar-matek-490" target="_blank" rel="noopener">Mekkora megtakarításnál mondhatnál fel? Kiszámoltam, itt a friss magyar matek </a>
+        </h2>
+        <p class="item-desc">Vasárnap reggel van, holnap hétfő. Mielőtt bárki elrontaná a napodat az e-mailekkel, hoztam a kávé mellé egy számot. Egyetlen szorzás, és megtudod, mekkora megtakarításnál mondhatnál fel akár holnap, vagyis pontosan milyen messze vagy attól a ponttól, ahol a munka már nem köteles…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sat, 11 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mindenki-lakast-venne-a-befektetok-meg-eladjak-a-sajatjukat-megneztem-mit-latnak-ok-488" target="_blank" rel="noopener">Mindenki lakást venne, a befektetők meg eladják a sajátjukat - megnéztem, mit látnak ők</a>
+        </h2>
+        <p class="item-desc">Van egy sor a jegybank friss lakáspiaci jelentésében, amin megakadt a szemem, és amiről feltűnően kevés szó esik. Miközben rekordokat dönt a lakáspiac, és a fél ország azt számolgatja, hogyan vegyen lakást, a befektetők tavaly ősz óta a piac eladói oldalán állnak. Vagyis azok, ak…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 10 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-fizetesed-elso-het-napja-az-etele-megmutatom-hova-megy-a-tobbi-23-napra-pontosan-489" target="_blank" rel="noopener">A fizetésed első hét napja az ételé - megmutatom, hova megy a többi 23, napra pontosan</a>
+        </h2>
+        <p class="item-desc">Ma volt az a nap, ameddig a törvény szerint minden júniusi munkabérnek meg kellett érkeznie a számlákra. Fizetésnap. Jó érzés, nagyjából két napig, aztán a pénz elkezd szép csendben szétfolyni, és a hónap végén megint nem tudod, hova lett. Ezért ma este játsszunk el egy gondolatt…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 09 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-penz-ami-fel-ev-mulva-kell-a-legtobben-a-ket-leheto-legrosszabb-helyen-tartjak-487" target="_blank" rel="noopener">A pénz, ami fél év múlva kell: a legtöbben a két lehető legrosszabb helyen tartják</a>
+        </h2>
+        <p class="item-desc">Van az a pénz, amiről szinte senki nem gondolkodik rendesen. Nem a nyugdíjra félretett, nem a hosszú távú befektetés (mert ezekkel azért egyre többen foglalkoznak), hanem az, ami néhány hónap múlva kell: a nyári útra, az őszi adóra/biztosításra, a tervezett felújításra, vagy egys…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 09 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/pont-a-nyaralas-elott-gyengul-a-forint-varjunk-vagy-vegyunk-gyorsan-devizat-486" target="_blank" rel="noopener">Pont a nyaralás előtt gyengül a forint, várjunk vagy vegyünk gyorsan devizát?</a>
+        </h2>
+        <p class="item-desc">Egy hete még arról írtam volna, milyen jól jársz idén a nyaralással, mert a forint évek óta a legerősebb. Aztán az elmúlt napokban fordult a kocka: a forint gyengülni kezdett, épp amikor sokan váltanának a nyári útra (megnyugtatásként: még mindig jó az árfolyam, nem összeomlás tö…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 08 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/rekordon-a-magyar-vagyon-megis-evi-800-milliardot-egetunk-el-lathatatlanul-485" target="_blank" rel="noopener">Rekordon a magyar vagyon, mégis évi 800 milliárdot égetünk el láthatatlanul</a>
+        </h2>
+        <p class="item-desc">Néhány hete jött ki a hír, hogy rekordon a magyar háztartások vagyona: 2025 végére 118 616 milliárd forintra hízott, közel 9%-kal többre, mint egy éve. A cím szép, a valóság mögötte viszont ennél kényelmetlenebb. Ebben a rekordban ugyanis benne ül egy láthatatlan, évente több szá…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 08 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/kiszamoltam-mennyi-ado-van-egy-liter-benzinben-miert-nem-erzed-ha-esik-az-olaj-484" target="_blank" rel="noopener">Kiszámoltam, mennyi adó van egy liter benzinben - miért nem érzed, ha esik az olaj?</a>
+        </h2>
+        <p class="item-desc">Ma reggel megint dráguló ártáblákkal indult a nap a benzinkutakon: a 95-ös benzin országos átlagára 588 forint körül jár, a gázolaj már a 600-at súrolja. Közben a kőolaj világpiaci ára a tavaszi csúcshoz képest jóval lejjebb csúszott. Ha téged is idegesít, hogy a tankolás valahog…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 08 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/penzugyi-onfejleszto-klub-nyilt-kinek-eri-meg-kinek-nem-es-mire-figyelj-483" target="_blank" rel="noopener">Pénzügyi önfejlesztő klub nyílt: kinek éri meg, kinek nem (és mire figyelj)</a>
+        </h2>
+        <p class="item-desc">Ezen az oldalon jellemzően állampapírról, kamatról és megtakarításról írok. Most viszont valami másról lesz szó, ami mégis szorosan idetartozik: a pénzügyi tudásról. Egyszerűen azért, mert a jó megtakarítási döntés mögött mindig ugyanaz áll, hogy érted, mibe teszed a pénzed.
+            Az …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 07 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/rekordot-dontott-a-lakossag-allampapir-vasarlasa-7-eve-nem-volt-ilyen-482" target="_blank" rel="noopener">Rekordot döntött a lakosság állampapír-vásárlása – 7 éve nem volt ilyen</a>
+        </h2>
+        <p class="item-desc">Május végére 32 100 milliárd forintra hízott a lakosság értékpapírvagyona, és egyetlen hónap alatt nettó 410 milliárd forint ömlött az állampapírokba. Hét éve nem láttunk ilyet. Csakhogy a rekord mögött nem valami hirtelen felfedezés áll: egyetlen záruló ablak elé tolongtak a meg…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 07 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Infláció</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/1-7-ra-lassult-az-inflacio-ez-meghatarozza-az-allampapirok-jovojet-481" target="_blank" rel="noopener">1,7%-ra lassult az infláció, ez meghatározza az állampapírok jövőjét</a>
+        </h2>
+        <p class="item-desc">Reggel megjött a KSH júniusi gyorsjelentése: 1,7% az éves infláció, havi szinten pedig alig mozdult. A hírekben ez "jó adat", és tényleg az. Az állampapírok szempontjából viszont árnyaltabb a kép.
+            Kezdjük ott, hogy az adatok valóban kedvezőek. Júniusban 1,7%-kal voltak magasabba…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 07 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/athozhatod-a-tbsz-edet-a-lightyearhez-elindult-a-varolista-480" target="_blank" rel="noopener">Áthozhatod a TBSZ-edet a Lightyearhez - elindult a várólista</a>
+        </h2>
+        <p class="item-desc">Évek óta gyakori kérdés a Lightyearrel kapcsolatban, hogy át lehet-e hozni hozzájuk mástól a Tartós Befektetési Számlát (TBSZ). A cég válasza régóta az, hogy dolgoznak a lehetőségen, de most végre kézzelfogható távolságba kerül a bevezetés, mivel elindult a TBSZ-áthelyezések váró…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 06 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mi-segit-befekteteseidet-osszeallitani-a-lightyearnel-479" target="_blank" rel="noopener">MI segít befektetéseidet összeállítani a Lightyearnél!</a>
+        </h2>
+        <p class="item-desc">A Lightyear befektetési szolgáltató új funkciója első ránézésre egyszerű: létrehozol egy Mixet (egy saját befektetési kosarat), elmondod hétköznapi nyelven, nagyjából mibe szeretnél fektetni (pl. "jól diverzifikált ETF-portfóliót szeretnék, olyan húzóágazatokkal kiegészítve, amel…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 06 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/emlekszel-a-20-os-allampapirra-realerteken-most-jarsz-jobban-itt-a-matek-478" target="_blank" rel="noopener">Emlékszel a 20%-os állampapírra? Reálértéken most jársz jobban, itt a matek!</a>
+        </h2>
+        <p class="item-desc">A FixMÁP ma 6%-ot fizet, a MÁP+ ötéves átlagban szintén 6% körül jár. Ez európai összevetésben nagyon magas kamat, az egyik legmagasabb (ha nem a legmagasabb) a kontinensen. és sokan legyintenek rá: „ugyan, pár éve 20% volt!" Ismerem ezt az érzést, magam is beleestem. A kivonaton…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sun, 05 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/hat-fontos-datum-ami-hatassal-lesz-a-penzugyeidre-2026-masodik-feleben-477" target="_blank" rel="noopener">Hat fontos dátum, ami hatással lesz a pénzügyeidre 2026 második felében</a>
+        </h2>
+        <p class="item-desc">Elővettem a pénzügyi naptáramat, és megosztom veletek azt a hat dátumot, amelyek sokakat érintenek, és alapvető hatással lesznek a pénzügyeinkre az év hátralévő felében. Például szeptember 30-án lejár a kamatstop, ami egy 10 millió forintos hitelnél havi 15-19 ezer forinttal növe…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sun, 05 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/nulla-havidij-magyar-szamlaszam-ennyibe-kerul-valojaban-ha-a-revolut-a-foszamlad-476" target="_blank" rel="noopener">Nulla havidíj, magyar számlaszám: ennyibe kerül valójában, ha a Revolut a főszámlád</a>
+        </h2>
+        <p class="item-desc">A minapi, banki díjemelésekről szóló cikkem alatt egy hozzászóló vetette fel: neki a Revolut ingyenes csomagja is elég lenne, egy egyszeri kártyadíjjal megúszná az egészet, és erősen gondolkodik a váltáson. A kérdés időzítése nem véletlen: a Revolut július 2-án jelentette be, hog…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sat, 04 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/nem-4-4-szazalek-kiszamoltam-mennyivel-dragult-valojaban-a-bankolas-2022-ota-475" target="_blank" rel="noopener">Nem 4,4 százalék: kiszámoltam, mennyivel drágult valójában a bankolás 2022 óta</a>
+        </h2>
+        <p class="item-desc">Július elsején lejárt a lakossági bankszámlákra vállalt másfél éves önkéntes díjstop, és a bankok többsége azonnal megemelte a számlák díjait: a legtöbb ügyfélnél 4,4 százalékkal, a CIB-nél egyes költségel 8,1%-kal drágultak. A drágulást először az augusztusban érkező kivonaton l…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 03 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/1-millio-forintod-fel-ev-alatt-260-ezer-a-magyar-tozsden-474" target="_blank" rel="noopener">1 millió forintod fél év alatt: +260 ezer a magyar tőzsdén</a>
+        </h2>
+        <p class="item-desc">Fogtam egymillió gondolatbeli forintot, és papíron elhelyeztem tíz különböző helyen, a magyar tőzsdétől az S &amp;amp;P 500-on és a FixMÁP-on át az euróig - 2025. december 31-én, majd megnéztem, mennyit ér ugyanez a pénz 2026. június 30-án. Az apropót a naptár mellett a piac adta: csü…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 03 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/az-akk-biztositast-vasarolt-a-lakossagtol-igy-809-milliard-forint-menekult-a-pmap-bol-473" target="_blank" rel="noopener">Az ÁKK biztosítást vásárolt a lakosságtól, így 809 milliárd forint menekült a PMÁP-ból</a>
+        </h2>
+        <p class="item-desc">Tegnap délelőtt megjött az ÁKK féléves értékelése, és van benne egy szám, ami mellett nem lehet szó nélkül elmenni: 809 milliárd forint hagyta el a Prémium Magyar Állampapírt az év első hat hónapjában. Közben a FixMÁP állománya 1352 milliárddal nőtt, vagyis a teljes lakossági pia…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 01 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mi-ez-az-oldal-es-hogyan-segitheted-a-fennmaradasat-472" target="_blank" rel="noopener">Mi ez az oldal, és hogyan segítheted a fennmaradását?</a>
+        </h2>
+        <p class="item-desc">Amikor 2020-ban összeraktam ennek az oldalnak az első verzióját, egyetlen célom volt: legyen egy hely, ahol bárki gyorsan és pontosan kiszámolhatja, mennyit hoz egy állampapír. Az a kezdetleges kis kalkulátor azóta sok irányba növekedett, erre annak idején egyáltalán nem számítot…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 01 Jul 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/nem-a-magyar-nem-fel-a-befektetestol-a-rendszer-a-gond-471" target="_blank" rel="noopener">Nem, a magyar nem fél a befektetéstől, a rendszer a gond</a>
+        </h2>
+        <p class="item-desc">Megint kijött egy kutatás a magyarok pénzügyi félelmeiről. A friss, országos reprezentatív felmérést az XTB megbízásából az Ipsos készítette (1000 fős mintán), és a sajtó jellemzően ilyen címekkel szemlézte: „ettől retteg a legtöbb magyar, ha a pénzéről van szó". A számok elsőre …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 30 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/tiszas-vagy-fideszes-vagyok-a-kampany-ami-nem-akar-veget-erni-470" target="_blank" rel="noopener">Tiszás vagy Fideszes vagyok? A kampány, ami nem akar véget érni</a>
+        </h2>
+        <p class="item-desc">Van egy visszatérő jelenség ezen az oldalon (is). Mindegy, miről írok - államkötvény-hozamról, inflációról, egy unit-linked biztosítás költségéről, szóval teljesen politikamentes pénzügyekről -, előbb-utóbb megjelenik valaki, és beskatulyáz. Az egyik oldalról megkapom, hogy kormá…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 29 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/valoban-mindenki-allampapirt-akar-most-venni-469" target="_blank" rel="noopener">Valóban mindenki állampapírt akar most venni?</a>
+        </h2>
+        <p class="item-desc">Tele van vele a sajtó: a forint júniusban négy és fél éves csúcsra, 350 körülre erősödött az euróval szemben, az állampapír-aukciókon sorra dőlnek a túljegyzési rekordok, a külföldi befektetők pedig úgy állnak sorba a magyar kötvényekért, a Portfólió pedig egyenesen úgy fogalmaz,…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sun, 28 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/tenyleg-tobbet-koltunk-a-hosegben-468" target="_blank" rel="noopener">Tényleg többet költünk a hőségben?</a>
+        </h2>
+        <p class="item-desc">Biztosan találkoztatok már olyan cikkekkel, amelyek arról szólnak, hogy hőségben többet költünk. Bemenekülünk a klímás plázába a forróság elől, és kijövünk egy szatyor olyasmivel, amit reggel eszünk ágában sem volt megvenni. A magyarázat is ott van rögtön: a meleg elveszi az eszü…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sun, 28 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/devizavaltas-nyaralas-elott-2026-atm-penzvalto-vagy-wise-revolut-467" target="_blank" rel="noopener">Devizaváltás nyaralás előtt 2026: ATM, pénzváltó vagy Wise/Revolut?</a>
+        </h2>
+        <p class="item-desc">Nyaralás előtt a legtöbben felteszik a kérdéseket: vigyek-e készpénzt, és mennyit, vagy elég a kártya? Itthon váltsak, vagy kint vegyek ki az automatából? Ahová megyek, oda kell a készpénz, vagy mindenhol lehet kártyával fizetni? A legegyszerűbb nem dönteni és lesz ahogy lesz, de…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sat, 27 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mennyibe-kerul-valojaban-egy-nap-klimazas-2026-ban-466" target="_blank" rel="noopener">Mennyibe kerül valójában egy nap klímázás 2026-ban?</a>
+        </h2>
+        <p class="item-desc">Napok óta tele van a sajtó két klímás, áramfogyasztós témával, én pedig gondoltam, szakszerűen körüljárom a kérdést.
+            Ugye az egyik itthon volt. Kapitány István energiaügyi miniszter arra kérte a háztartásokat, hogy este 6 és 9 között vegyék vissza a klímát, és inkább éjjel hűtse…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 26 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/az-ai-val-tenyleg-lehet-tobbet-keresni-de-hogyan-465" target="_blank" rel="noopener">Az AI-val tényleg lehet többet keresni... de hogyan?</a>
+        </h2>
+        <p class="item-desc">Ez a korábbi cikkem folytatása: ott arról írtam, hogy az AI nem pénznyomda, hanem erősítő. Időközben kijött Szendrei Ádám ingyenes sorozatának első része, úgyhogy most egy réteggel mélyebbre ásunk. (Partneri tartalom; a sorozatra mutató link affiliate-link.)
+            A legutóbbi cikkben …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 26 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/egy-penzugyes-oktato-kerese-az-uj-kormanyhoz-464" target="_blank" rel="noopener">Egy pénzügyes oktató kérése az új kormányhoz</a>
+        </h2>
+        <p class="item-desc">Engedjenek meg egy kérést valakitől, aki nap mint nap azzal foglalkozik, hogyan tehetik az emberek értékállóbbá a megtakarításukat, hogyan növelhetik annak értékét. Nem tiltakozni jöttem, hanem kérni, és előbb hadd mondjam el, mit fogadok el fenntartás nélkül. Megértem, ha az új …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 25 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Infláció</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/elindult-a-szemelyes-inflacio-kalkulator-valos-bolti-arakbol-nem-orszagos-atlagbol-463" target="_blank" rel="noopener">Elindult a Személyes infláció kalkulátor: valós bolti árakból, nem országos átlagból</a>
+        </h2>
+        <p class="item-desc">Ma végre elindult egy olyan új funkció a Magyar Állampapír Kalkulátoron, amely egyedülálló az egész piacon: személyes infláció kalkulátor kvázi valós idejű, valódi, a boltok polcain megjelenő árcédulák alapján. Mondhatni, hogy ez egy alternatív inflációszámító oldal a fogyasztási…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 24 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-spacex-csak-a-kezdet-igy-erinti-a-4-etf-emet-az-uj-indexszabaly-462" target="_blank" rel="noopener">A SpaceX csak a kezdet - így érinti a 4 ETF-emet az új indexszabály</a>
+        </h2>
+        <p class="item-desc">Az ETF-ek egyik nagy ígérete, hogy "nem kell semmit csinálni", az alapot követő index majd eldönti, mi kerüljön bele. Most viszont valami rendkívüli zajlik ezen a téren: a SpaceX rekordméretű tőzsdei bevezetése és a soron következő AI-óriások (OpenAI, Anthropic) bevezetése miatt …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 24 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/ma-lep-eletbe-a-kamatvagas-6-szazalek-az-alapkamat-es-ez-meg-nem-a-vege-461" target="_blank" rel="noopener">Ma lép életbe a kamatvágás: 6 százalék az alapkamat, és ez még nem a vége</a>
+        </h2>
+        <p class="item-desc">Mai naptól, 2026. június 24-től már 6 százalék a jegybanki alapkamat. A Magyar Nemzeti Bank tegnap 25 bázisponttal vágott, és négy ülésnyi kivárás után újra elindította lefelé a kamatcsökkentési ciklust. A reggeli kép viszont árnyaltabb a vártnál: a forint a döntés után gyengülni…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 23 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/igy-fektetek-be-en-30-88-ot-hozott-a-legkisebb-etf-em-a-portfoliom-17-4-on-6-resz-460" target="_blank" rel="noopener">Így fektetek be én – +30,88%-ot hozott a legkisebb ETF-em, a portfólióm +17,4%-on (6. rész)</a>
+        </h2>
+        <p class="item-desc">Nyolc hónapja közlöm nyilvánosan, valós számokkal és képernyőképekkel a saját ETF-portfólióm teljesítményét, és most először történt meg, hogy egyszerre emelkedett mind a négy ETF-em. A legtöbbet ráadásul épp a legkisebb tételem hozta: a 15%-os súlyú feltörekvő piaci ETF-em +17,5…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 23 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/60-000-milliard-ft-ami-allitolag-eltunt-allampapiros-befektetoi-szemmel-459" target="_blank" rel="noopener">60 000 milliárd Ft, ami állítólag eltűnt - állampapíros, befektetői szemmel</a>
+        </h2>
+        <p class="item-desc">Hatvanezer milliárd forint. Ennyi közvagyon vándorolhatott jogtalanul magánkézbe az elmúlt húsz évben... legalábbis ez a szám áll annak a törvénytervezetnek a felütésében, amelyet a kormány június 22-én bocsátott társadalmi egyeztetésre a Nemzeti Vagyonvisszaszerzési és Védelmi H…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 23 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/hogyan-keress-penzt-az-ai-val-itt-egy-videosorozat-errol-458" target="_blank" rel="noopener">Hogyan keress pénzt az AI-val? Itt egy videósorozat erről!</a>
+        </h2>
+        <p class="item-desc">Partneri tartalom.
+            Vegyünk valakit, aki havi ötvenezer forintot félre tud tenni. Egy év alatt ez hatszázezer forint. Ha jó helyre kerül, mondjuk egy 6%-os állampapírba, a kamat néhány tízezer forintot tesz hozzá. A nagyságrend tehát elég beszédes: amit beletesz, az sokszorosa an…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 23 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/uj-ember-felel-az-allampapirokert-az-akk-elen-feladata-a-kamatkoltsegek-leszoritasa-457" target="_blank" rel="noopener">Új ember felel az állampapírokért az ÁKK élén: feladata a kamatköltségek leszorítása</a>
+        </h2>
+        <p class="item-desc">Új kéz irányítja mostantól a magyar állampapírok kibocsátását: Kármán András pénzügyminiszter vasárnap délután bejelentette, hogy 2026. június 22-től Tardos Gergely veszi át az Államadósság Kezelő Központ (ÁKK) vezetését. Egy vezetőváltás önmagában kétsoros hír lenne, csakhogy a …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 22 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/ingyenes-wise-bankszamla-magyar-szamlaszam-olcso-devizavaltas-kezdoknek-lepesrol-lepesre-456" target="_blank" rel="noopener">Ingyenes Wise bankszámla: magyar számlaszám, olcsó devizaváltás - kezdőknek lépésről lépésre</a>
+        </h2>
+        <p class="item-desc">A Wise egy nemzetközi pénzügyi szolgáltató, amellyel ingyen nyithatsz többdevizás bankszámlát, kapsz magyar forint számlaszámot, és a banki árfolyamoknál jellemzően sokkal jobban, nagyjából piaci középárfolyamon válthatsz pénzt. Ezt a cikket kifejezetten azoknak készítettem, akik…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 19 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/babakotveny-a-banknal-alig-kamatozik-de-a-kincstarinal-inflacio-3-jar-455" target="_blank" rel="noopener">Babakötvény a banknál: alig kamatozik, de a kincstárinál infláció + 3% jár</a>
+        </h2>
+        <p class="item-desc">Ha a gyereked Babakötvénye egy banknál van, lehet, hogy alig kamatozik, miközben a Magyar Államkincstárnál vezetett, igazi Babakötvény az infláció fölött 3%-ot fizet. Ez a különbség 18 év alatt akár több millió forint is lehet a gyermeked kárára.
+            Sokan nincsenek ezzel tisztában.…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 18 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/onkentes-nyugdijpenztari-trukk-extra-hozam-nehany-kattintassal-454" target="_blank" rel="noopener">Önkéntes nyugdíjpénztári trükk: extra hozam néhány kattintással</a>
+        </h2>
+        <p class="item-desc">Az önkéntes nyugdíjpénztári hozam a belépéstől számított 10. év után adómentesen felvehető, és onnantól kezdve 3 évente megismételhető. A visszaforgatott összeg ráadásul új befizetésnek számít, amire jár a 20 százalékos adójóváírás, évi 150 ezer forintos plafonig. A trükk működik…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 17 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/aki-iden-nyaral-automatikusan-fizetesemelest-kap-szamszeruen-ennyit-jelent-az-eros-forint-453" target="_blank" rel="noopener">Aki idén nyaral, automatikusan fizetésemelést kap! Számszerűen ennyit jelent az erős forint</a>
+        </h2>
+        <p class="item-desc">Idén nyáron sokan kapnak fizetésemelést azok, akik forintban kapják a bérüket és elmennek nyaralni külföldre. Csak épp nem a bérpapíron, és nem a munkáltatójuktól. Az erős forint adja: 2026. június 17-én az MNB hivatalos középárfolyama 349 forint volt egy euróért, miközben tavaly…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 16 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/ennyi-kamatot-fizetnek-mashol-az-allampapirra-2026-junius-452" target="_blank" rel="noopener">Ennyi kamatot fizetnek máshol az állampapírra! - 2026. június</a>
+        </h2>
+        <p class="item-desc">Mennyit fizetnek ma az európai államok a polgáraiknak, ha kölcsönadnak nekik? A válasz első ránézésre meglepő: a román 7%-tól az ír 2%-ig minden van. De a nyers kamatszám önmagában szinte semmit nem árul el. Ez a cikk országról országra végigveszi a tényleges, 2026 júniusi adatok…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sun, 14 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/minden-idok-legnagyobb-tozsdei-bevezetese-lett-a-spacex-musk-az-elso-ezermilliardos-451" target="_blank" rel="noopener">Minden idők legnagyobb tőzsdei bevezetése lett a SpaceX, Musk az első ezermilliárdos</a>
+        </h2>
+        <p class="item-desc">A SpaceX űrkutatási vállalat pénteken 19 százalékos pluszban, 160,95 dolláron zárta első tőzsdei napját, így ez lett a Nasdaq tőzsde valaha volt legnagyobb bevezetése, a tulajdonos Elon Musk pedig ezermilliárdos lett, vagyis a világ első dollárbilliárdos embere. A hír hallatán so…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 12 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/kiszamoltam-ekkora-torlesztougras-johet-a-kamatstop-szeptemberi-kivezetese-utan-450" target="_blank" rel="noopener">Kiszámoltam: ekkora törlesztőugrás jöhet a kamatstop szeptemberi kivezetése után</a>
+        </h2>
+        <p class="item-desc">A kormány törvényjavaslata szerint szeptember 30-án, négy és fél év után megszűnik a jelzáloghitelek kamatstopja, amely ma 216 ezer szerződést véd. Saját számításom szerint egy 10 millió forintos, tipikus hitelnél a havi teher 15-19 ezer forinttal nőhet a mai piaci kamatokon, de …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 11 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/lonek-az-arany-megis-zuhan-tavaly-november-ota-nem-volt-ilyen-olcso-a-nagy-menedek-449" target="_blank" rel="noopener">Lőnek, az arany mégis zuhan: tavaly november óta nem volt ilyen olcsó a nagy menedék</a>
+        </h2>
+        <p class="item-desc">Van az a tankönyvi szabály, hogy ha a világban lőnek, az arany drágul. Most lőnek: az Egyesült Államok a héten már második napja mér csapásokat Iránra, a Hormuzi-szoros pedig a Trading Economics csütörtöki piaci összefoglalója szerint gyakorlatilag le van zárva. Az arany erre még…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 10 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/ezert-buksz-penzt-ha-mindig-neked-van-igazad-448" target="_blank" rel="noopener">Ezért buksz pénzt, ha mindig Neked van igazad</a>
+        </h2>
+        <p class="item-desc">A legfontosabb, hogy van egy négyszavas kérdés, ami a kutatások szerint többet javíthat a pénzügyi döntéseiden, mint bármennyi plusz adat, hírlevél vagy elemzés: "Mi van, ha tévedek?" (Pont, mint a Z világháború c. filmben is emlegetett "tizedik ember szabálya": ha kilencen egyet…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 09 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/meglepetes-ujra-csokken-az-allampapirok-kamata-mar-a-bmap-ot-is-elerte-a-kamatcsokkentes-447" target="_blank" rel="noopener">Meglepetés: újra csökken az állampapírok kamata, már a BMÁP-ot is elérte a kamatcsökkentés!</a>
+        </h2>
+        <p class="item-desc">Nem kellett sokáig várni a folytatásra. Alig néhány héttel a májusi kamatvágás után az Államadósság Kezelő Központ (ÁKK) 2026. június 9-én ismét lépett: egységesen újabb 0,5 százalékponttal csökkenti a fix kamatozású lakossági állampapírok kamatát, és lezárja a jelenleg futó soro…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 09 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Infláció</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/1-8-az-inflacio-most-fizetnek-igazan-jol-a-fix-allampapirok-446" target="_blank" rel="noopener">1,8% az infláció: most fizetnek igazán jól a fix állampapírok!</a>
+        </h2>
+        <p class="item-desc">A KSH ma reggel tette közzé a friss adatot: májusban 1,8 százalékra lassult az infláció, miközben az elemzők inkább gyorsulásra, 2,2 százalékra számítottak. Az árak havi szinten meg sem mozdultak, így a drágulás visszacsúszott az MNB 2-4 százalékos célsávjának aljára, méghozzá po…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 08 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-kerekpartarolo-szine-miert-a-boritokepbe-kotnek-bele-es-mit-arul-el-ez-a-befektetoi-donteseinkrol-445" target="_blank" rel="noopener">A kerékpártároló színe: miért a borítóképbe kötnek bele, és mit árul el ez a befektetői döntéseinkről?</a>
+        </h2>
+        <p class="item-desc">Néhány napja egy befektetési portfólió felépítését azzal a mémmé vált fotóval illusztráltam, amelyen Szoboszlai abban a bizonyos egyedi szerelésében feszít. Pár perccel a megjelenés után érkezett az első komment: „Ez mi? Ne romboljuk már le a felépített hitelességet! Bocs az őszi…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 08 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/14-ev-utan-eloszor-csokkent-a-lakossagi-allampapirvagyon-de-nem-az-tortent-amire-elsore-gondolnal-444" target="_blank" rel="noopener">14 év után először csökkent a lakossági állampapírvagyon – de nem az történt, amire elsőre gondolnál</a>
+        </h2>
+        <p class="item-desc">A magyar sajtón "itt a vége az állampapíroknak" típusú címekkel futott végig az MNB friss adata. A jegybank Megtakarítási jelentése - amely 2026. április 29-én jelent meg, és a 2026. április 1-jéig tartó időszak adatait dolgozza fel - tényleg tartalmaz egy figyelemre méltó megáll…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 04 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/parlagon-hever-a-penzed-lepesek-amelyeket-a-mostani-eros-forint-mellett-erdemes-megtenni-443" target="_blank" rel="noopener">Parlagon hever a pénzed? Lépések, amelyeket a mostani erős forint mellett érdemes megtenni</a>
+        </h2>
+        <p class="item-desc">Tedd fel magadnak a kérdést: mennyi pénzed áll most tétlenül a bankszámládon vagy egy befektetési termékben, amiről nem is tudod, hogy pontosan mennyire jó számodra? Nekem naponta tucatnyi levélváltásom van a Kalkulátor olvasóival, így mondhatom, hogy már "mindent" láttam, sokan …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 04 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mibe-fektessem-az-elso-milliomat-442" target="_blank" rel="noopener">Mibe fektessem az első milliómat?</a>
+        </h2>
+        <p class="item-desc">Valaki eladott egy autót, valaki örökölt egy lakást, valakinek kifutott egy befektetése, valaki évekig gyűjtött. Ezek közös pontja sokszor az, hogy először jut valaki hozzá egy komolyabb összeghez, és fél, hogy elrontja. Ez a félelem teljesen normális, és azt szeretném megmutatni…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 03 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/elonyben-reszesitett-forrasok-a-google-ben-vegre-te-dontod-el-kit-olvasol-441" target="_blank" rel="noopener">Előnyben részesített források a Google-ben: végre te döntöd el, kit olvasol!</a>
+        </h2>
+        <p class="item-desc">Évek óta jórészt a Google algoritmusa döntötte el, melyik hírportál cikkét látod meg először, amikor rákeresel egy témára. A friss hírek kiemelt blokkjában (ezt a Google a találatok tetején Vezető hírek néven mutatja [angolul "Top Stories"]) az került előre, amit a rendszer relev…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 03 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/lejar-az-allampapirod-most-mibe-a-leggyakoribb-kerdesek-440" target="_blank" rel="noopener">Lejár az állampapírod, most mibe? A leggyakoribb kérdések</a>
+        </h2>
+        <p class="item-desc">Partneri együttműködés.
+            A múlt heti, Szendrei Ádám pénzügyi alapozó tréningjéről szóló cikkem óta többen írtatok nekem privát üzenetet, amelyben kértétek, hogy ajánljak konkrét termékeket, amelyekkel az említett kamatos kamat hatás jól érvényesül. Mindig el szoktam mondani, hogy…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 02 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mennyit-hozott-valojaban-a-portfoliod-nagyot-fejlodott-a-lightyear-teljesitmenykimutatasa-439" target="_blank" rel="noopener">Mennyit hozott valójában a portfóliód? Nagyot fejlődött a Lightyear teljesítménykimutatása</a>
+        </h2>
+        <p class="item-desc">Van egy szám, ami minden befektetőt érdekel, mégis meglepően nehéz pontosan kiolvasni: mennyit hozott valójában a portfólióm? Nem az, hogy mennyi pénz van a számlán – hiszen abban benne vannak a befizetéseid is –, hanem hogy maguk a befektetéseid mennyit termeltek vagy buktak.
+            A…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 01 Jun 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mindenki-a-fixmap-ot-vette-a-kamatvagas-elott-kiszamoltam-kinek-erte-meg-es-kinek-nem-438" target="_blank" rel="noopener">Mindenki a FixMÁP-ot vette a kamatvágás előtt – kiszámoltam, kinek érte meg és kinek nem</a>
+        </h2>
+        <p class="item-desc">Egyetlen hét alatt közel 370 milliárd forintért vásároltak lakossági állampapírt a magyarok a kamatcsökkentés előtti utolsó napokban, több mint négyszer annyit, mint egy héttel korábban. Az összeg túlnyomó része, nagyjából 280 milliárd forint, egyetlen papírba, a FixMÁP-ba ömlött…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 29 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-magyarok-fele-rosszul-szamolja-a-kamatos-kamatot-online-penzugyi-alapozo-trening-3-990-ft-ert-437" target="_blank" rel="noopener">A magyarok fele rosszul számolja a kamatos kamatot - online pénzügyi alapozó tréning 3 990 Ft-ért</a>
+        </h2>
+        <p class="item-desc">Partneri tartalom.
+            Az OECD nemzetközi pénzügyi műveltségi felmérése szerint a magyar felnőttek mindössze 33%-a tudja kiszámolni egy pénzügyi termék kamatos kamatját. Magyarország a 26 vizsgált országból a 14. lett a pénzügyi műveltségi teszten. Ez nem jó, de nem is tragikus, ha …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 26 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/realhozam-nulla-kockazat-nulla-ado-mutass-ennel-jobbat-436" target="_blank" rel="noopener">Reálhozam, nulla kockázat, nulla adó. Mutass ennél jobbat.</a>
+        </h2>
+        <p class="item-desc">A héten az ÁKK 7%-ról 6,5%-ra csökkentette a FixMÁP kamatát, és a MÁP+ is 50 bázisponttal lejjebb ment. Sokan kérdezitek, hogy „akkor most már nem éri meg?". Röviden: de, megéri. Számoljuk végig: 6,5% adómentesen, 3,2% reálhozam az infláció felett, negyedéves kamatfizetés, állami…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 22 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Infláció</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/86-ft-a-kenyer-64-a-tej-ilyen-arak-voltak-1996-ban-mennyit-er-ma-a-penzed-434" target="_blank" rel="noopener">86 Ft a kenyér, 64 a tej: ilyen árak voltak 1996-ban, mennyit ér ma a pénzed?</a>
+        </h2>
+        <p class="item-desc">1996-ban 8 forint volt egy zsemle. Egy liter tej 64 forint. Egy tojás 13 forint. Egy kiló fehér kenyér 86 forint. Egy kiló csirkecomb 420 forint. Az átlagfizetés 57 ezer forint. Ma mennyi? Most azt mutatom meg, mit csinált a forint vásárlóerejével az elmúlt 30 év inflációja, mit …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 21 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/uj-allampapir-sorozatok-majustol-a-kalkulator-mar-az-uj-kamatokkal-szamol-435" target="_blank" rel="noopener">Új állampapír-sorozatok májustól – a kalkulátor már az új kamatokkal számol</a>
+        </h2>
+        <p class="item-desc">Az Államadósság Kezelő Központ (ÁKK) 2026. május 18-án új FixMÁP, MÁP+, nyomdai MÁP+, valamint Kincstári Takarékjegy I. és II. sorozatokat hirdetett. Az új papírok 2026. május 21. 16:00-tól vásárolhatók, és gyakorlatilag minden fix kamatozású lakossági állampapír kamata egységese…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 20 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/igy-fektetek-be-en-eloszor-esett-vissza-europai-etf-em-megis-11-6-on-allok-5-resz-433" target="_blank" rel="noopener">Így fektetek be én - először esett vissza európai ETF-em, mégis +11,6%-on állok (5. rész)</a>
+        </h2>
+        <p class="item-desc">Hetedik hónapja teszem közzé rendszeresen, nyilvánosan, hogyan teljesít a saját ETF-portfólióm, valós számokkal, képernyőképekkel. Az előző, áprilisi részben a portfólió euróban mért hozama +7,7% volt. A két korábban mínuszos ETF (S &amp;amp;P 500 és Nasdaq) épp csak visszajött nulláb…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 18 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/vege-a-7-nak-az-akk-uj-fixmap-es-map-sorozatot-indit-alacsonyabb-kamattal-432" target="_blank" rel="noopener">Vége a 7%-nak: az ÁKK új FixMÁP és MÁP+ sorozatot indít, alacsonyabb kamattal</a>
+        </h2>
+        <p class="item-desc">Az ÁKK ma délután négy dokumentumot tett közzé egyszerre: lezárja a FixMÁP és a MÁP+ aktuális sorozatát is, és május 21-től mindkettőből újat indít, 50 bázisponttal alacsonyabb kamattal. A FixMÁP kamata 7%-ról 6,50%-ra, a MÁP+ induló kamata 6,50%-ról 6,00%-ra csökken. A régi felt…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 14 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-lightyear-elinditotta-a-kriptokereskedest-az-eu-ban-magyarorszag-kimaradt-de-van-megoldas-431" target="_blank" rel="noopener">A Lightyear elindította a kriptokereskedést az EU-ban. Magyarország kimaradt, de van megoldás</a>
+        </h2>
+        <p class="item-desc">A Magyarországon egyik leggyorsabb ütemben piacot szerző Lightyear befektetési szolgáltató ezen a héten elindította a közvetlen kriptokereskedést a legtöbb EU-s piacon: 12 kriptovaluta, köztük a Bitcoin, Ethereum és Solana érhető el 0,45%-os megbízási díjjal, a Kraken infrastrukt…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 14 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/miert-finanszirozzak-a-befektetok-ugyanannyiert-a-magyar-adossagot-mint-a-lengyelt-430" target="_blank" rel="noopener">Miért finanszírozzák a befektetők ugyanannyiért a magyar adósságot, mint a lengyelt?</a>
+        </h2>
+        <p class="item-desc">A tízéves magyar állampapír hozama szerdán 5,71 százalékra csökkent, ami gyakorlatilag megegyezik a lengyel hozamszinttel (5,79%). Ez azért szokatlan, mert a kötvénypiacon a hitelminősítés az egyik legfontosabb tényező, ami befolyásolja a befektetők hozamelvárását: a rosszabb bes…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 13 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/euro-arany-olaj-bitcoin-egy-helyen-eloben-miert-szamit-a-megtakaritasodnal-429" target="_blank" rel="noopener">Euró, arany, olaj, bitcoin: egy helyen, élőben - miért számít a megtakarításodnál?</a>
+        </h2>
+        <p class="item-desc">Az oldalon eddig is futottak az élő árfolyamok a képernyő tetején, de mostantól mindegyik kattintható: az euró, a dollár, a frank, a font, az arany és a bitcoin is saját adatlapra vezet, grafikonnal, statisztikával, átváltó kalkulátorral és egy olyan elemzéssel, ami máshol nem sz…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 11 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/megadoztathatjak-e-a-meglevo-allampapirok-hozamat-jogaszi-allasfoglalas-428" target="_blank" rel="noopener">Megadóztathatják-e a meglévő állampapírok hozamát? Jogászi állásfoglalás</a>
+        </h2>
+        <p class="item-desc">Az elmúlt hetekben rengeteg kérdést kaptam arról, hogy a kormányváltás után megszüntetheti-e az új kormány az állampapírok adómentességét, és ha igen, az érintené-e a már meglévő, korábban megvásárolt papírokat is. A kérdés jogos, hiszen az állampapírok választás utáni helyzetérő…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sat, 09 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/allamadossag-finanszirozas-a-lakossag-megelozte-a-bankokat-427" target="_blank" rel="noopener">Államadósság-finanszírozás: a lakosság megelőzte a bankokat!</a>
+        </h2>
+        <p class="item-desc">A magyar háztartások állampapír-állománya márciusban átlépte a 14 ezer milliárd forintot. Ezzel gyakorlatilag utolérték a bankokat: a pénzintézetek 14 172, a lakosság 14 067 milliárd forinttal finanszírozza az államadósságot. Ez egy jelentős mérföldkő. Az ÁKK közben keretet emelt…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 08 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/olcsobban-vehetsz-kulfoldi-etf-et-mint-barmikor-2022-ota-negyeves-csucson-a-forint-425" target="_blank" rel="noopener">Olcsóbban vehetsz külföldi ETF-et, mint bármikor 2022 óta - négyéves csúcson a forint</a>
+        </h2>
+        <p class="item-desc">Ma reggel 356 forintot ér egy euró, 304 forintot egy dollár. Az eurót utoljára 2022 februárjában lehetett ennyiért venni, a dollárt pedig 2021 szeptembere óta nem. Aki eurós vagy dolláros ETF-eket vásárol, annak ez a szint azt jelenti, hogy minden forintjáért több külföldi részvé…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 06 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/ugyanaz-az-etf-lehet-hogy-sokkal-tobbet-hozhatna-es-eszre-sem-veszed-424" target="_blank" rel="noopener">Ugyanaz az ETF? Lehet, hogy sokkal többet hozhatna, és észre sem veszed</a>
+        </h2>
+        <p class="item-desc">A nyugat-európai megtakarítók egy jelenős része ma már havi rendszerességgel, automatikus megbízás formájában fektet tőzsdén kereskedett alapokba. Iparági becslések alapján jelenleg több mint 15 millió ilyen rendszeres ETF-megtakarítás (ETF savings plan) fut a régióban, és a szám…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 05 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/meglodult-a-fixmap-mire-szamitanak-az-emberek-423" target="_blank" rel="noopener">Meglódult a FixMÁP, mire számítanak az emberek?</a>
+        </h2>
+        <p class="item-desc">Egyetlen hét alatt 78 milliárd forintot tettek a magyarok a 7 százalékos Fix Magyar Állampapírba. Összesen 120 milliárdnyi lakossági papír kelt el, de a szám mögött sokkal érdekesebb kérdések vannak: honnan jött ennyi pénz, miért pont most, és érdemes-e követni a befektetők példá…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 04 May 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/kellemes-meglepetes-a-gdp-ben-mi-lesz-most-a-megtakaritasainkkal-422" target="_blank" rel="noopener">Kellemes meglepetés a GDP-ben: mi lesz most a megtakarításainkkal?</a>
+        </h2>
+        <p class="item-desc">Múlt héten közölte a KSH az idei első negyedéves GDP-adatot: a magyar gazdaság 0,8 százalékkal bővült az előző negyedévhez képest, éves alapon pedig 1,7 százalékkal. Az elemzők 0,5 százalékot vártak negyedéves alapon, tehát az adat pozitív meglepetés. De mielőtt messzemenő követk…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 27 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/tanulsagos-miert-vett-trump-51-millio-dollarert-kotvenyt-marciusban-421" target="_blank" rel="noopener">Tanulságos: miért vett Trump 51 millió dollárért kötvényt márciusban?</a>
+        </h2>
+        <p class="item-desc">Donald Trump amerikai elnök márciusban legalább 51 millió dollár értékben vásárolt kötvényeket, szombaton hozták nyilvánosságra a vagyonnyilatkozatát. Önmagában is érdekes végigpörgetni a listát, de sokkal fontosabb kérdés, hogy miért pont kötvényeket vesz, miért pont ezeket, és …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 24 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/allampapir-cegeknek-tarsashazaknak-alapitvanyoknak-egyesuleteknek-intezmenyeknek-420" target="_blank" rel="noopener">Állampapír cégeknek, társasházaknak, alapítványoknak, egyesületeknek, intézményeknek</a>
+        </h2>
+        <p class="item-desc">Ha te kezeled egy cég, társasház, alapítvány vagy egyesület pénzügyeit, és a szervezet bankszámláján ott pihen a pénz évi 0-1 százalékos kamattal, ez a cikk neked szól. A magyar szervezetek túlnyomó többségének megtakarításai a bankszámlán állnak, miközben az Államkincstárnál ing…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 23 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-valasztas-utani-het-a-fixmap-letarolta-az-allampapirpiacot-419" target="_blank" rel="noopener">A választás utáni hét: a FixMÁP letarolta az állampapírpiacot</a>
+        </h2>
+        <p class="item-desc">A választás utáni első teljes hét (április 13-19.) adatai megérkeztek az ÁKK-tól, és a kép egyértelmű: a magyar lakossági befektetők nem pánikoltak, nem menekültek, hanem bevásároltak. Az összforgalom 59 milliárd forintra ugrott az előző heti 51,65 milliárdról, és ami igazán besz…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 21 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/mit-tennek-a-kormany-helyeben-hogy-gazdagabbak-legyenek-a-magyarok-418" target="_blank" rel="noopener">Mit tennék a kormány helyében, hogy gazdagabbak legyenek a magyarok?</a>
+        </h2>
+        <p class="item-desc">Nem szokásom arról írni, mit kellene csinálnia a kormánynak. De most, hogy kormányváltás van, és a gazdaságpolitika amúgy is újraíródik, talán érdemes végigmenni azon, milyen konkrét lépésekkel lehetne azt elérni, hogy a magyarok megtakarításai ne csak megőrizzék, hanem növeljék …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 20 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/egy-penzugyi-tiktok-nem-befektetesi-tanacs-hogyan-tajekozodj-tudatosan-416" target="_blank" rel="noopener">Egy pénzügyi TikTok nem befektetési tanács - hogyan tájékozódj tudatosan?</a>
+        </h2>
+        <p class="item-desc">Múlt héten egy ismerősöm hívott, hogy a TikTokon látott egy videót arról, hogy „az állampapír most nem éri meg, tedd inkább kriptóba". Fél perc volt az egész. Döntést hozott belőle. Mire megkérdeztem, hogy megnézte-e a tényleges hozamokat, kiderült: nem. Megnézte viszont a videót…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 20 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/esnek-az-allampapirhozamok-a-valasztas-utan-de-ez-most-jo-hir-417" target="_blank" rel="noopener">Esnek az állampapírhozamok a választás után, de ez most jó hír</a>
+        </h2>
+        <p class="item-desc">A választás óta eltelt egy hét, és az intézményi állampapírpiacon nagyon érdekes és beszédes dolgok történtek. A hozamok egyetlen nap alatt 0,3 százalékpontot zuhantak, a forint négyéves csúcsra erősödött, és a befektetési szakemberek további esésre számítanak. Ha most azon kapod…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sat, 18 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/igy-fektetek-be-en-mara-7-7-lett-fel-ev-alatt-a-turelem-megterult-4-resz-415" target="_blank" rel="noopener">Így fektetek be én – mára +7,7% lett fél év alatt: a türelem megtérült (4. rész)</a>
+        </h2>
+        <p class="item-desc">Tavaly októberben elkezdtem nyilvánosan, rendszeresen közzétenni a saját ETF befektetési portfólióm teljesítményét valós számokkal, képernyőképekkel. Tettem ezt azért, mert szerettem volna átláthatóan megmutatni, hogyan néz ki egy hosszú távú befektetési számla belülről, a jó és …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 17 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/az-osszes-allampapir-lejarati-datuma-egy-helyen-es-amit-lejaratkor-tenned-kell-414" target="_blank" rel="noopener">Az összes állampapír lejárati dátuma egy helyen – és amit lejáratkor tenned kell</a>
+        </h2>
+        <p class="item-desc">Április 22-én, öt nap múlva lejár a MÁK 2026/E sorozat. 2026-ban összesen 70 sorozat ér véget, döntően MÁP+, hetente egymás után. Lejáratkor a tőke és az utolsó kamat automatikusan rákerül a számlára, de onnantól nem kamatozik. Hogy ne érjen váratlanul, elkészítettem a Magyar Áll…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 16 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/euro-magyarorszagon-mikor-johet-realisan-mit-jelent-a-forintos-allampapiroknal-413" target="_blank" rel="noopener">Euró Magyarországon: mikor jöhet reálisan, mit jelent a forintos állampapíroknál?</a>
+        </h2>
+        <p class="item-desc">Felmerült egy előzetes céldátum az euró magyarországi bevezetésére: 2031. Ha feltételezzük, hogy 2031 körül valóban megtörténik a bevezetés, az egyúttal azt is jelenti, hogy a most megvásárolt hosszú forintos állampapírok hozama várhatóan jóval a lejárat előtt, már 2028-2029-re a…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 15 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/allampapirok-kereslete-a-valasztas-elotti-heten-412" target="_blank" rel="noopener">Állampapírok kereslete a választás előtti héten</a>
+        </h2>
+        <p class="item-desc">Április 6-tól 12-ig tartott a 15. naptári hét. Utolsó napján, vasárnap volt a 2026-os országgyűlési választás. Ha valaki pénzügyi szemüvegen át nézte ezt a hetet, jogos a kérdés: mit csináltak a lakossági állampapír-befektetők ebben a bizonytalan, feszült időszakban? Bevásároltak…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 15 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/allampapirok-adozasa-mikor-kell-adoznod-es-mikor-nem-411" target="_blank" rel="noopener">Állampapírok adózása: mikor kell adóznod, és mikor nem?</a>
+        </h2>
+        <p class="item-desc">Az elmúlt napokban elkezdett nagyon sokakat foglalkoztatni az állampapírok adózásával kapcsolatos kérdés, a közel 1,5 millió megtekintést és több, mint 2500 közvetlen aktivitást kiváltó állampapírok jövőjével foglalkozó Facebook-bejegyzésem alatt a hozzászólások egy jelentős rész…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 14 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/csatlakozz-a-klubhoz-penzugyi-segedletek-vezetett-haladas-a-penzugyeidben-410" target="_blank" rel="noopener">Csatlakozz a Klubhoz: pénzügyi segédletek, vezetett haladás a pénzügyeidben</a>
+        </h2>
+        <p class="item-desc">Ha régóta tologatsz magad előtt egy befektetési döntést, de nem tudod hol kezdd, akkor csatlakozhatsz egy olyan közösséghez, ahol ezt rendszerben tanítják meg. A Tudástár Klub egy 4×12 hetes vezetett program: minden héten kapsz tananyagot, elvégzendő feladatot, és szerdánként élő…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 13 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/eladjam-az-allampapirom-ha-igen-mi-legyen-a-penzzel-409" target="_blank" rel="noopener">Eladjam az állampapírom? Ha igen, mi legyen a pénzzel?</a>
+        </h2>
+        <p class="item-desc">Tegnap reggel óta a rekord olvasottságot elért választás utáni állampapír-cikkem alatt és privát üzenetben is rengetegen jelezték, hogy eladják az állampapírjukat. Több olvasó konkrétan azt írta, hogy "inkább párnacihába teszem". Ezt szakmailag nem tudom szó nélkül hagyni, mert e…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 13 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/valasztottunk-mi-lesz-most-az-allampapirokkal-408" target="_blank" rel="noopener">Választottunk, mi lesz most az állampapírokkal?</a>
+        </h2>
+        <p class="item-desc">Ma reggel, a választás másnapján úgy éreztem, mindenképpen meg kell írjam ezt a cikket, hiszen 16 év után olyan változások várhatók a gazdaságban, a pénzügyeinkben, amelyek kapcsán rengetegen kérdezitek már hónapok óta tőlem: mi lesz az állampapírokkal? A Tisza tegnap este kéthar…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 10 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/bal-es-jobboldal-objektiven-pusztan-penzugyi-oldalrol-407" target="_blank" rel="noopener">Bal- és jobboldal objektíven, pusztán pénzügyi oldalról!</a>
+        </h2>
+        <p class="item-desc">Mindenki beszél bal- és jobboldalról, de kevesen tudják, mit jelent az konkrétan, ha egy párt ilyen vagy olyan szemléletű. Mit jelent a gazdaságra, a bérekre, a megtakarításokra vagy épp a nyugdíjakra nézve? Megpróbálom politizálás-mentesen, tisztán a pénz szemszögéből körüljárni…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Thu, 09 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/befektetes-rendszerben-heti-haladas-elo-segitseg-jatekositott-tanulas-406" target="_blank" rel="noopener">Befektetés rendszerben: heti haladás, élő segítség, játékosított tanulás</a>
+        </h2>
+        <p class="item-desc">A Tudástár Klub egy interaktív felület, ahol úgy adnak át pénzügyi ismereteket, hogy végig fogják a kezed. Idén teljesen megújult, egy olyan haladási rendszer épült ki, amilyet a magyar piacon máshol nem találni.
+
+            Elindult az új, "szezonos" működés, amelynek lényege, hogy 12 hé…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 08 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Infláció</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/marciusi-inflacio-a-szamok-jok-mit-jelent-ez-az-allampapirokra-nezve-405" target="_blank" rel="noopener">Márciusi infláció: a számok jók, mit jelent ez az állampapírokra nézve?</a>
+        </h2>
+        <p class="item-desc">A KSH szerdán reggel közzétett statisztikája kellemesebb meglepetést hozott, mint amire az elemzők számítottak, és ez nem mindegy azoknak sem, akik állampapírban tartják a megtakarításaikat.
+
+            Éves alapon 1,8%-kal emelkedtek az árak márciusban. Ez magasabb, mint a februári 1,4%,…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Wed, 08 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/kesz-mixek-a-lightyearen-a-befektetes-amihez-nem-kell-erteni-a-befekteteshez-404" target="_blank" rel="noopener">Kész Mixek a Lightyearen: a befektetés, amihez nem kell érteni a befektetéshez</a>
+        </h2>
+        <p class="item-desc">A legtöbben állampapírba és bankbetétbe fektetnek. Amikor írok valami más lehetőségről, pl. ETF-ekről, és leírom, hogy szerintem az ETF az állampapír utáni következő lépcsőfok, hiszen nem bonyolult és a múltbeli adatok szerint hosszú távon historikusan magasabb hozamot ért el, ak…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 07 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/babakotveny-2026-megeri-e-ha-18-ev-mulva-az-5-5-millio-csak-2-5-ot-er-400" target="_blank" rel="noopener">Babakötvény 2026: megéri-e, ha 18 év múlva az 5,5 millió csak 2,5-öt ér?</a>
+        </h2>
+        <p class="item-desc">Havi 10 000 forint befizetéssel (évente az inflációval növelve), 18 éven át, a 2026-os feltételek mellett a gyermeked Start-számláján nagyjából 5,5 millió forint gyűlhet össze a nagykorúságára. Ez mai értéken körülbelül 2,7-3,0 millió forintnak felel majd meg, ha az infláció a hi…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 07 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/szamlanyitas-tbsz-etf-miert-erzi-mindenki-hogy-valamit-elront-403" target="_blank" rel="noopener">Számlanyitás, TBSZ, ETF: miért érzi mindenki, hogy valamit elront?</a>
+        </h2>
+        <p class="item-desc">Az állampapírok kamata normalizálódik, a piac változik, és egyre több olvasó kezd el komolyabban gondolkodni azon, hogy érdemes-e más befektetésekbe, pl. ETF-ekbe belekóstolni. A kérdések rendszeresen érkeznek, és szinte mindegyikben felismerhető ugyanaz a pont, ahol az emberek m…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 06 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/emap-2026-mikor-eri-meg-euros-allampapirba-tenni-a-penzedet-402" target="_blank" rel="noopener">EMÁP 2026: mikor éri meg eurós állampapírba tenni a pénzedet?</a>
+        </h2>
+        <p class="item-desc">A jelenleg elérhető Euró Magyar Állampapír (EMÁP) aktuális éves kamata 2,027% (allampapirkalkulator.hu/emap, 2026. április 6.), változó kamatozással, a 3 havi EURIBOR alapján. Ez a szám önmagában nem sokat mond, amíg nem tesszük mellé az árfolyamot: az EUR/HUF március elején 394 …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sun, 05 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Befektetés és megtakarítás</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/a-halogatas-ara-a-befektetesben-igy-vagj-bele-kaosz-es-stressz-nelkul-401" target="_blank" rel="noopener">A halogatás ára a befektetésben: így vágj bele káosz és stressz nélkül</a>
+        </h2>
+        <p class="item-desc">„Tudom, hogy el kellene kezdenem befektetni, de egyszerűen még nem jött el a megfelelő pillanat.” Ez a mondat valamilyen formában időről időre elhangzik a cikkeim alatti hozzászólás szekcióban, vagy ha valakivel külön beszélek pénzügyekről. És tudjátok, mi a közös ezeknél az eset…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 03 Apr 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Gazdaság, pénzügy</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/allampapir-etf-befektetes-gazdasag-igy-lett-penzugyi-hirportal-a-kalkulatorbol-399" target="_blank" rel="noopener">Állampapír, ETF, befektetés, gazdaság - így lett pénzügyi hírportál a Kalkulátorból</a>
+        </h2>
+        <p class="item-desc">Aki régebb óta követi az oldalt, az láthatta a változást: ami kalkulátorként indult, az mára egy rendszeresen frissülő pénzügyi hírportállá nőtte ki magát. Állampapír-elemzések, ETF-útmutatók, inflációs előrejelzések, TBSZ-tanácsok, gazdasági helyzetképek - több száz cikk, ami se…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 31 Mar 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Infláció</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/csokinyul-2026-miert-draga-meg-ha-a-kakao-mar-olcso-398" target="_blank" rel="noopener">Csokinyúl 2026: miért drága még, ha a kakaó már olcsó?</a>
+        </h2>
+        <p class="item-desc">Idén húsvét előtt megnéztem, mennyibe kerül egy csokinyúl. A 2026 márciusában mért fogyasztói átlagár a Cashmap Kft. terepi árfigyelési adatai szerint 12 732 forint kilogrammonként. Ugyanez az ár 2024 márciusában még 9 781 forint volt.
+            Ami ennél is érdekesebb: a kakaó, amiből a …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Sat, 28 Mar 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/map-2026-megeri-e-tartani-ha-a-fixmap-is-7-ot-fizet-396" target="_blank" rel="noopener">MÁP+ 2026: megéri-e tartani, ha a FixMÁP is 7%-ot fizet?</a>
+        </h2>
+        <p class="item-desc">A Magyar Állampapír Plusz 5 éves, sávos kamatozású papír, amelynek átlagos éves hozama az 5 éves futamidőn ~7,0%. Az első évben 6,50%-ot fizet, az utolsóban 7,50%-ot, és a kamatos kamat hatás automatikusan érvényesül, mert az éves kamat nem kerül kifizetésre, hanem hozzáadódik a …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 27 Mar 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/uj-map-sorozat-2026-aprilis-7-39-os-elso-hozam-300-milliard-forintos-keret-minden-amit-tudni-kell-397" target="_blank" rel="noopener">Új MÁP+ sorozat 2026 április: 7,39%-os első hozam, 300 milliárd forintos keret - minden, amit tudni kell</a>
+        </h2>
+        <p class="item-desc">Az ÁKK 2026. március 27-én közzétette az új Magyar Állampapír Plusz sorozat - 2031/M2 - nyilvános ajánlattételét. Az értékesítés április 1-jétől indul (ez a gyakorlatban március 31. 16:00), és több szempontból is érdemes közelebbről megvizsgálni: az első kamatperiódus hosszabb a …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Fri, 27 Mar 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/pmap-2026-megeri-e-venni-ha-a-kamat-csak-4-5-395" target="_blank" rel="noopener">PMÁP 2026: megéri-e venni, ha a kamat csak 4,5%?</a>
+        </h2>
+        <p class="item-desc">A 2025. évi átlagos infláció 4,4% volt (KSH), és ez adja a jelenleg vásárolható PMÁP-sorozat, a 2035/I2 idei kamatbázisát. A sorozat prémiuma 0,10%, tehát az első kamatforduló után, 2026. május 23-tól a kamat 4,5% lesz. Az, hogy ez jó-e vagy sem, attól függ, mihez képest nézzük, …</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Tue, 24 Mar 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/az-osszes-allampapir-kamatfizetesi-napja-egy-helyen-394" target="_blank" rel="noopener">Az összes állampapír kamatfizetési napja egy helyen!</a>
+        </h2>
+        <p class="item-desc">A mai napon élesben is elindult a Magyar Állampapír Kalkulátor új funkciója: az összes forgalomban lévő állampapír-sorozat kamatfizetési dátuma (287 db sorozat, 1240 forduló) mostantól egy helyen megtekinthető egészen 2051-ig. Az új oldal nemcsak a kamatfizetési napokat jelzi, ha…</p>
+    </div>
+    <div class="item">
+        <div class="item-meta">
+            <span class="item-date">Mon, 23 Mar 2026</span>
+            <span class="item-sep">·</span>
+            <span class="item-cat">Állampapír</span>
+        </div>
+        <h2>
+            <a href="https://allampapirkalkulator.hu/hirek/bmap-kamatcsokkentes-erdemes-e-meg-tartani-393" target="_blank" rel="noopener">BMÁP kamatcsökkentés: érdemes-e még tartani?</a>
+        </h2>
+        <p class="item-desc">Szerdától, március 25-től megváltozik a Bónusz Magyar Állampapír (BMÁP) jelenleg forgalomban lévő sorozatának kamata. A 2031/R2 jelű kötvény eddigi 6,94 százalékos éves kamata 6,88 százalékra mérséklődik, ez hat bázispontos csökkenés.
+
+            A BMÁP változó kamatozású állampapír: a ka…</p>
+    </div>
+    <div class="foot">
+        <a href="https://allampapirkalkulator.hu">allampapirkalkulator.hu</a>
+        · © 2026 Magyar Állampapír Kalkulátor
+    </div>
+</div>
+</body>
+</html>
