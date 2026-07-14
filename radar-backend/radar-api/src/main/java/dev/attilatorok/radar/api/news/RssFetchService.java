@@ -45,17 +45,14 @@ public class RssFetchService {
 
     private static final List<RssFeedSource> DEFAULT_SOURCES = List.of(
             new RssFeedSource("portfolio_ingatlan",
-                    "Portfolio.hu – Ingatlan",
-                    "https://www.portfolio.hu/xml/rss_ingatlan.xml"),
+                    "Portfolio.hu – Ingatlan hírek",
+                    "https://www.portfolio.hu/rss/ingatlan.xml"),
             new RssFeedSource("portfolio_gazdasag",
-                    "Portfolio.hu – Gazdaság",
-                    "https://www.portfolio.hu/xml/rss_economy.xml"),
+                    "Portfolio.hu – Befektetés hírek",
+                    "https://www.portfolio.hu/rss/befektetes.xml"),
             new RssFeedSource("mno_ingatlan",
                     "Magyar Nemzet – Ingatlan",
-                    "https://magyarnemzet.hu/feed/"),
-            new RssFeedSource("index_gazdasag",
-                    "Index.hu – Gazdaság",
-                    "https://index.hu/24ora/rss/")
+                    "https://magyarnemzet.hu/feed/")
     );
 
     // ── Lifecycle hooks ───────────────────────────────────────────────────────

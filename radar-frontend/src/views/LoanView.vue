@@ -1,45 +1,45 @@
 <template>
   <div class="space-y-6">
-    <h2 class="text-xl font-bold text-slate-700">🏦 Loan Calculator</h2>
+    <h2 class="text-xl font-bold text-slate-700">🏦 Hiteltervező</h2>
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
 
-      <!-- ── LEFT / MAIN COLUMN ───────────────────────────────────────────── -->
+      <!-- ── BAL OSZLOP ────────────────────────────────────────────────────── -->
       <div class="xl:col-span-2 space-y-6">
 
-        <!-- Scenario-level inputs -->
+        <!-- Forgatókönyv alapadatai -->
         <div class="bg-white rounded-2xl shadow p-6">
-          <h3 class="font-semibold text-slate-600 mb-4">Scenario details</h3>
+          <h3 class="font-semibold text-slate-600 mb-4">Forgatókönyv részletei</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-              <Field label="Scenario name" v-model="form.name" type="text" />
+              <Field label="Megnevezés" v-model="form.name" type="text" />
             </div>
-            <Field label="Property price (HUF)"     v-model.number="form.propertyPrice"    type="number" :format="true" />
-            <Field label="Own contribution (HUF)"   v-model.number="form.ownContribution"  type="number" :format="true" />
-            <Field label="Net monthly income (HUF)" v-model.number="form.netMonthlyIncome" type="number" :format="true" />
-            <Field label="Notes (optional)"         v-model="form.notes"                   type="text" />
+            <Field label="Ingatlan ára (Ft)"             v-model.number="form.propertyPrice"    type="number" :format="true" />
+            <Field label="Önerő (Ft)"                    v-model.number="form.ownContribution"  type="number" :format="true" />
+            <Field label="Havi nettó jövedelem (Ft)"     v-model.number="form.netMonthlyIncome" type="number" :format="true" />
+            <Field label="Megjegyzés (opcionális)"        v-model="form.notes"                   type="text" />
           </div>
 
-          <!-- Renovation toggle -->
+          <!-- Felújítási költség -->
           <label class="flex items-start gap-3 cursor-pointer select-none mt-5 pt-5 border-t border-slate-100">
             <input type="checkbox" v-model="form.includeRenovationCosts"
                    class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-700 cursor-pointer shrink-0" />
             <span class="text-sm text-slate-600">
-              <span class="font-medium">Include renovation &amp; acquisition costs</span>
+              <span class="font-medium">Felújítási és szerzési költségek beleszámítása</span>
               <span class="block text-xs text-slate-400 mt-0.5">
-                Adds <strong>10 % renovation reserve</strong> + <strong>4 % transfer tax (illeték)</strong>
-                on top of the property price&nbsp;— e.g. 80 M → 91.2 M total.
+                <strong>10% felújítási tartalék</strong> + <strong>4% vagyonszerzési illeték</strong>
+                az ingatlan árára — pl. 80 M → 91,2 M összköltség. A fedezetlen rész is ehhez igazodik.
               </span>
             </span>
           </label>
         </div>
 
-        <!-- Loan type cards -->
+        <!-- Hitelkonstrukciók -->
         <div>
-          <h3 class="font-semibold text-slate-600 mb-3">Select loan products</h3>
+          <h3 class="font-semibold text-slate-600 mb-3">Hitelkombináció kiválasztása</h3>
 
           <div v-if="loadingTypes" class="text-center text-slate-400 py-10 text-sm">
-            Loading loan types…
+            Hitelkonstrukciók betöltése…
           </div>
 
           <div v-else-if="typeError"
@@ -79,49 +79,49 @@
                      class="border-t border-slate-100 px-6 pt-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/60">
 
                   <Field :label="comp.maxAmount
-                                  ? `Amount (HUF, max ${fmtShort(comp.maxAmount)})`
-                                  : 'Amount (HUF)'"
+                                  ? `Összeg (Ft, max ${fmtShort(comp.maxAmount)})`
+                                  : 'Összeg (Ft)'"
                          v-model.number="comp.requestedAmount"
                          type="number" :format="true"
                          :placeholder="comp.maxAmount
-                                         ? `Leave blank for max (${fmtShort(comp.maxAmount)})`
-                                         : 'Enter amount'" />
+                                         ? `Üres → max (${fmtShort(comp.maxAmount)})`
+                                         : 'Adja meg az összeget'" />
 
-                  <Field :label="`Term (years, max ${comp.maxTermYears})`"
+                  <Field :label="`Futamidő (év, max ${comp.maxTermYears})`"
                          v-model.number="comp.termYears"
                          type="number"
-                         :placeholder="`Leave blank for max (${comp.maxTermYears})`" />
+                         :placeholder="`Üres → max (${comp.maxTermYears})`" />
 
-                  <!-- Piaci: user must supply rate -->
+                  <!-- Piaci: kötelező kamat megadása -->
                   <Field v-if="comp.requiresUserRate"
-                         label="Interest rate (%) — required"
+                         label="Kamatláb (%) – kötelező"
                          v-model.number="comp.interestRatePercent"
-                         type="number" step="0.1" placeholder="e.g. 7.0" />
+                         type="number" step="0.1" placeholder="pl. 7.0" />
 
-                  <!-- Child-event fields: BABAVARO + CSOK_PLUSZ -->
+                  <!-- Gyermek-mezők: BABAVARO + CSOK_PLUSZ -->
                   <template v-if="comp.hasChildEvents">
                     <Field v-if="comp.code === 'CSOK_PLUSZ'"
-                           label="Existing children"
+                           label="Meglévő gyermekek száma"
                            v-model.number="comp.childrenExisting"
                            type="number" placeholder="0" />
 
                     <Field :label="comp.code === 'BABAVARO'
-                                    ? 'Children committed to having'
-                                    : 'Total children (existing + committed)'"
+                                    ? 'Vállalt gyermekek'
+                                    : 'Összes gyermek (meglévő + vállalt)'"
                            v-model.number="comp.childrenUndertaken"
                            type="number" placeholder="0" />
 
-                    <Field label="Children born since application"
+                    <Field label="Igénylés óta született gyermekek"
                            v-model.number="comp.childrenBorn"
                            type="number" placeholder="0" />
 
-                    <!-- Babaváró penalty mode -->
+                    <!-- Babaváró büntetőkamat -->
                     <div v-if="comp.code === 'BABAVARO'" class="sm:col-span-2">
-                      <Field label="Penalty reference rate (%, default 12 %)"
+                      <Field label="Büntetőkamat referencia (%, alap: 12%)"
                              v-model.number="comp.penaltyReferenceRatePercent"
                              type="number" step="0.1" placeholder="12" />
                       <p class="text-xs text-slate-400 mt-1">
-                        Fill in only to model the "no child born within 5 years" penalty scenario.
+                        Csak az „5 éven belül nem született gyermek" forgatókönyvhöz töltse ki.
                       </p>
                     </div>
                   </template>
@@ -138,12 +138,12 @@
           <button @click="calculate" :disabled="calculating || !canCalculate"
                   class="flex-1 py-3 bg-slate-800 text-white rounded-xl text-sm font-semibold
                          hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-            {{ calculating ? '⏳ Calculating…' : '⚡ Calculate scenario' }}
+            {{ calculating ? '⏳ Számítás folyamatban…' : '⚡ Forgatókönyv kiszámítása' }}
           </button>
           <button @click="resetForm"
                   class="px-5 py-3 border border-slate-200 text-slate-500 rounded-xl text-sm
                          hover:bg-slate-50 transition-colors">
-            Reset
+            Törlés
           </button>
         </div>
 
@@ -156,47 +156,47 @@
       <!-- ── RIGHT COLUMN: results ─────────────────────────────────────────── -->
       <div class="xl:sticky xl:top-6 space-y-4">
         <div class="bg-white rounded-2xl shadow p-6">
-          <h3 class="font-semibold text-slate-600 mb-4">Results</h3>
+          <h3 class="font-semibold text-slate-600 mb-4">Eredmények</h3>
 
           <div v-if="!result" class="flex flex-col items-center justify-center py-12 text-center">
             <p class="text-3xl mb-2">🏗️</p>
             <p class="text-slate-400 text-sm">
-              Configure your scenario and click <strong>Calculate</strong>.
+              Adja meg a paramétereket, majd kattintson a <strong>Kiszámítása</strong> gombra.
             </p>
           </div>
 
           <div v-else class="space-y-5">
 
-            <!-- Aggregate stats -->
+            <!-- Összesítők -->
             <div class="space-y-3">
-              <Stat label="Total loan amount"         :value="fmt(result.totalLoanAmount)" big />
-              <Stat label="Monthly payment (Year 1)"  :value="fmt(result.totalMonthlyPaymentYear1)" />
-              <Stat label="Monthly payment (Year 2+)" :value="fmt(result.totalMonthlyPayment)" big accent />
-              <Stat label="Total effective repayment" :value="fmt(result.totalEffectiveRepayment)" />
+              <Stat label="Szükséges hitel összesen"   :value="fmt(result.totalLoanAmount)" big />
+              <Stat label="Havi törlesztő (1. év)"      :value="fmt(result.totalMonthlyPaymentYear1)" />
+              <Stat label="Havi törlesztő (2. évtől)"   :value="fmt(result.totalMonthlyPayment)" big accent />
+              <Stat label="Teljes visszafizetés"         :value="fmt(result.totalEffectiveRepayment)" />
               <Stat v-if="result.totalForgiven && result.totalForgiven !== '0'"
-                    label="Total principal forgiven"
+                    label="Elengedett tőke"
                     :value="fmt(result.totalForgiven)" />
             </div>
 
-            <!-- Funding gap banner -->
+            <!-- Fedezettség sáv -->
             <div class="rounded-xl px-4 py-3 text-sm font-medium"
                  :class="result.fundingGap > 0
                    ? 'bg-red-50 border border-red-200 text-red-700'
                    : 'bg-emerald-50 border border-emerald-200 text-emerald-700'">
               <span v-if="result.fundingGap > 0">
-                ⚠ Funding gap: {{ fmt(result.fundingGap) }} still needs to be covered
+                ⚠ Fedezetlen rész: {{ fmt(result.fundingGap) }}
               </span>
               <span v-else-if="result.fundingGap < 0">
-                ✅ Fully funded ({{ fmt(Math.abs(result.fundingGap)) }} surplus)
+                ✅ Teljesen fedezve ({{ fmt(Math.abs(result.fundingGap)) }} többlet)
               </span>
-              <span v-else>✅ Exactly funded — no gap</span>
+              <span v-else>✅ Pontosan fedezve – nincs fedezetlen rész</span>
             </div>
 
             <!-- JTM Affordability gauge -->
             <div class="space-y-2">
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">📊 JTM Affordability</p>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">📊 JTM Megfelelőség</p>
 
-              <!-- No income provided -->
+              <!-- Nincs jövedelem -->
               <div v-if="!jtmStats"
                    class="text-xs text-slate-400 italic bg-slate-50 rounded-lg px-3 py-2">
                 {{ result.jtmNote }}
@@ -245,90 +245,90 @@
                 <!-- Summary row -->
                 <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
                   <span class="text-slate-500">
-                    Monthly: <strong>{{ fmt(jtmStats.monthly) }}</strong>
+                    Havi törlesztő: <strong>{{ fmt(jtmStats.monthly) }}</strong>
                   </span>
                   <span class="text-slate-500">
-                    Limit: <strong>{{ fmt(jtmStats.limit) }}</strong>
+                    Korlát: <strong>{{ fmt(jtmStats.limit) }}</strong>
                   </span>
                 </div>
 
                 <!-- Exceeded warning -->
                 <div v-if="jtmStats.isExceeded"
                      class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-xs font-semibold">
-                  ⚠ Monthly payment exceeds your JTM limit by {{ fmt(jtmStats.monthly - jtmStats.limit) }}!
+                  ⚠ Havi törlesztő túllépi a JTM-korlátot {{ fmt(jtmStats.monthly - jtmStats.limit) }}-vel!
                 </div>
 
                 <!-- Near-limit warning -->
                 <div v-else-if="jtmStats.status === 'warning'"
                      class="bg-amber-50 border border-amber-200 text-amber-700 rounded-xl px-3 py-2 text-xs">
-                  ⚡ Close to the JTM limit — only {{ fmt(jtmStats.limit - jtmStats.monthly) }} headroom.
+                  ⚡ Közel a JTM-korláthoz – csak {{ fmt(jtmStats.limit - jtmStats.monthly) }} tartalék maradt.
                 </div>
               </template>
             </div>
 
-            <!-- Renovation / acquisition cost breakdown -->
+            <!-- Felújítási / szerzési költség -->
             <div v-if="result.renovationCosts != null"
                  class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm space-y-1">
-              <p class="font-semibold text-amber-800 mb-2">📐 Total acquisition cost</p>
+              <p class="font-semibold text-amber-800 mb-2">📐 Teljes szerzési költség</p>
               <div class="flex justify-between text-slate-600">
-                <span>Property price</span>
+                <span>Ingatlan ára</span>
                 <span class="font-medium">{{ fmt(result.propertyPrice) }}</span>
               </div>
               <div class="flex justify-between text-slate-600">
-                <span>Renovation reserve (10 %)</span>
+                <span>Felújítási tartalék (10%)</span>
                 <span class="font-medium text-amber-700">+ {{ fmt(result.renovationCosts) }}</span>
               </div>
               <div class="flex justify-between text-slate-600">
-                <span>Transfer tax / illeték (4 %)</span>
+                <span>Vagyonszerzési illeték (4%)</span>
                 <span class="font-medium text-amber-700">+ {{ fmt(result.transferTax) }}</span>
               </div>
               <div class="flex justify-between border-t border-amber-200 pt-2 mt-1 font-bold text-amber-900">
-                <span>All-in acquisition cost</span>
+                <span>Teljes szerzési összköltség</span>
                 <span>{{ fmt(result.totalAcquisitionCost) }}</span>
               </div>
             </div>
 
-            <!-- Per-component breakdown -->
+            <!-- Hitelenként -->
             <div v-if="result.components?.length" class="space-y-2">
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Per-loan breakdown</p>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Hitelenként</p>
               <div v-for="c in result.components" :key="c.loanType"
                    class="bg-slate-50 rounded-xl p-4 text-sm space-y-1.5">
                 <p class="font-semibold text-slate-700">{{ c.loanTypeName }}</p>
                 <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-500">
-                  <span>Approved</span>      <span class="text-right font-medium text-slate-700">{{ fmt(c.approvedAmount) }}</span>
-                  <span>Rate</span>          <span class="text-right">{{ c.interestRatePercent }} %</span>
-                  <span>Term</span>          <span class="text-right">{{ c.termYears }} yr</span>
-                  <span>Monthly (Y2+)</span> <span class="text-right font-medium text-emerald-700">{{ fmt(c.monthlyPaymentFromYear2) }}</span>
+                  <span>Jóváhagyott</span>    <span class="text-right font-medium text-slate-700">{{ fmt(c.approvedAmount) }}</span>
+                  <span>Kamat</span>           <span class="text-right">{{ c.interestRatePercent }} %</span>
+                  <span>Futamidő</span>        <span class="text-right">{{ c.termYears }} év</span>
+                  <span>Havi (2. évtől)</span> <span class="text-right font-medium text-emerald-700">{{ fmt(c.monthlyPaymentFromYear2) }}</span>
                   <template v-if="c.totalForgiven && c.totalForgiven !== '0'">
-                    <span>Forgiven</span>    <span class="text-right font-medium text-emerald-600">{{ fmt(c.totalForgiven) }}</span>
+                    <span>Elengedve</span>    <span class="text-right font-medium text-emerald-600">{{ fmt(c.totalForgiven) }}</span>
                   </template>
                   <template v-if="c.amountCapped">
-                    <span class="col-span-2 text-orange-500 font-medium">⚠ Amount capped to statutory max</span>
+                    <span class="col-span-2 text-orange-500 font-medium">⚠ Összeg törvényi maximumra korlátozva</span>
                   </template>
                 </div>
 
-                <!-- Child-birth events -->
+                <!-- Gyermek-kedvezmények -->
                 <div v-if="c.events?.length" class="mt-1 pt-2 border-t border-slate-200 space-y-1">
-                  <p class="text-xs font-medium text-slate-500">Child-birth events:</p>
+                  <p class="text-xs font-medium text-slate-500">Gyermek-kedvezmények:</p>
                   <p v-for="(ev, i) in c.events" :key="i" class="text-xs text-slate-400 leading-snug">
                     • {{ ev.description }}
                   </p>
                 </div>
 
-                <!-- ── Amortisation schedule ── -->
+                <!-- ── Törlesztési ütemterv ── -->
                 <div class="mt-1 pt-2 border-t border-slate-200">
                   <button @click="toggleSchedule(c.loanType)"
                           class="text-xs text-slate-500 hover:text-slate-700 font-medium flex items-center gap-1 transition-colors">
                     <span>{{ expandedSchedules[c.loanType] ? '▲' : '▼' }}</span>
-                    <span>{{ expandedSchedules[c.loanType] ? 'Hide' : 'Show' }} amortisation schedule</span>
+                    <span>{{ expandedSchedules[c.loanType] ? 'Törlesztési ütemterv elrejtése' : 'Törlesztési ütemterv megjelenítése' }}</span>
                   </button>
 
                   <div v-if="expandedSchedules[c.loanType]" class="mt-3 space-y-3">
 
-                    <!-- Balance-over-time chart -->
+                    <!-- Fennálló tőke grafikon -->
                     <div class="rounded-lg bg-white border border-slate-200 p-3">
                       <p class="text-[10px] text-slate-400 mb-2 font-medium uppercase tracking-wide">
-                        Remaining balance over time
+                        Fennálló tőke időben
                       </p>
                       <svg :viewBox="`0 0 ${SVG_W} ${SVG_H}`" class="w-full" preserveAspectRatio="none">
                         <defs>
@@ -350,27 +350,27 @@
                       </svg>
                       <div class="flex justify-between text-[9px] text-slate-400 mt-1 px-0.5">
                         <span>0</span>
-                        <span>year {{ Math.round(c.termYears / 2) }}</span>
-                        <span>year {{ c.termYears }}</span>
+                        <span>{{ Math.round(c.termYears / 2) }}. év</span>
+                        <span>{{ c.termYears }}. év</span>
                       </div>
                       <div class="flex items-center gap-3 mt-1.5 text-[9px] text-slate-400">
-                        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-500 inline-block rounded"/>Balance</span>
+                        <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-emerald-500 inline-block rounded"/>Fennálló tőke</span>
                         <span v-if="chartPathFor(c).eventPts.length" class="flex items-center gap-1">
-                          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"/>Forgiveness event
+                          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"/>Kedvezmény esemény
                         </span>
                       </div>
                     </div>
 
-                    <!-- Year-by-year table -->
+                    <!-- Éves ütemterv tábla -->
                     <div class="overflow-x-auto rounded-lg border border-slate-200">
                       <table class="w-full text-xs">
                         <thead class="bg-slate-100">
                           <tr>
-                            <th class="px-3 py-1.5 text-left  text-slate-500 font-medium">Yr</th>
-                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Paid</th>
-                            <th class="px-3 py-1.5 text-right text-red-400    font-medium">Interest</th>
-                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Principal</th>
-                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Balance</th>
+                            <th class="px-3 py-1.5 text-left  text-slate-500 font-medium">Év</th>
+                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Fizetett</th>
+                            <th class="px-3 py-1.5 text-right text-red-400    font-medium">Kamat</th>
+                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Tőke</th>
+                            <th class="px-3 py-1.5 text-right text-slate-500 font-medium">Fennmaradó</th>
                           </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -395,7 +395,7 @@
                       </table>
                     </div>
                     <p class="text-[10px] text-slate-400 italic">
-                      * Forgiveness events modelled at years 1 / 3 / 5. Pause months not shown in table.
+                      * Az esemény időzítése modellezett (1., 3., 5. év). A szünetelt hónapok nem láthatók a táblában.
                     </p>
 
                   </div>
@@ -409,7 +409,7 @@
               <button @click="saveToComparison"
                       class="w-full py-2 rounded-xl border-2 border-dashed border-slate-300 text-slate-500 text-xs
                              font-semibold hover:border-slate-500 hover:text-slate-700 transition-colors">
-                💾 Save to comparison table
+                💾 Mentés összehasonlítási táblázatba
               </button>
             </div>
 
@@ -419,16 +419,16 @@
 
     </div>
 
-    <!-- ── Scenario comparison table ──────────────────────────────────────── -->
+    <!-- ── Forgatókönyv összehasonlítás ───────────────────────────────────── -->
     <div v-if="savedScenarios.length" class="bg-white rounded-2xl shadow overflow-hidden">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
         <h3 class="font-semibold text-slate-600">
-          📋 Scenario Comparison
-          <span class="ml-2 text-xs font-normal text-slate-400">({{ savedScenarios.length }} saved · deltas vs. first)</span>
+          📋 Forgatókönyvek összehasonlítása
+          <span class="ml-2 text-xs font-normal text-slate-400">({{ savedScenarios.length }} mentve · delta az elsőhöz képest)</span>
         </h3>
         <button @click="savedScenarios = []"
                 class="text-xs text-red-400 hover:text-red-600 transition-colors">
-          Clear all
+          Összes törlése
         </button>
       </div>
 
@@ -436,11 +436,9 @@
         <table class="w-full text-sm">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-100">
-              <!-- Metric label column -->
               <th class="px-4 py-3 text-left text-xs text-slate-400 font-medium w-44 sticky left-0 bg-slate-50">
-                Metric
+                Jellemző
               </th>
-              <!-- One column per saved scenario -->
               <th v-for="(s, i) in savedScenarios" :key="s.id"
                   class="px-4 py-3 text-right text-xs min-w-[10rem]"
                   :class="i === 0 ? 'bg-slate-100/60' : ''">
@@ -450,7 +448,7 @@
                     {{ s.name }}
                     <span v-if="i === 0"
                           class="ml-1 text-[9px] bg-slate-300 text-slate-600 rounded px-1 align-middle">
-                      ref
+                      alap
                     </span>
                   </span>
                   <button @click="savedScenarios.splice(i, 1)"
@@ -588,7 +586,7 @@ onMounted(async () => {
       penaltyReferenceRatePercent: null,
     }))
   } catch {
-    typeError.value = 'Could not load loan types from the server. Is the backend running?'
+    typeError.value = 'Nem sikerült betölteni a hitelkonstrukciókat. Fut a backend?'
   } finally {
     loadingTypes.value = false
   }
@@ -629,7 +627,7 @@ function saveToComparison() {
   if (!r) return
   savedScenarios.value.push({
     id:                      Date.now(),
-    name:                    r.name || 'Untitled',
+    name:                    r.name || 'Névtelen',
     savedAt:                 new Date().toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }),
     products:                r.components?.map(c => c.loanTypeName).join(' + ') || '—',
     propertyPrice:           Number(r.propertyPrice)           || null,
@@ -650,17 +648,17 @@ function saveToComparison() {
  * dir: 'lower' = lower is better (green), 'higher' = higher is better, null = no delta colour.
  */
 const comparisonMetrics = [
-  { key: 'products',               label: 'Loan products',      fmt: v => v ?? '—',                      dir: null    },
-  { key: 'propertyPrice',          label: 'Property price',      fmt: v => fmtOrDash(v),                  dir: null    },
-  { key: 'ownContribution',        label: 'Own contribution',    fmt: v => fmtOrDash(v),                  dir: null    },
-  { key: 'totalLoanAmount',        label: 'Total loan',          fmt: v => fmtOrDash(v),                  dir: 'lower' },
-  { key: 'totalMonthlyPayment',    label: 'Monthly (Y2+) ★',    fmt: v => fmtOrDash(v),                  dir: 'lower' },
-  { key: 'totalMonthlyPaymentYear1', label: 'Monthly (Year 1)',  fmt: v => fmtOrDash(v),                  dir: 'lower' },
-  { key: 'totalEffectiveRepayment', label: 'Total repayment',   fmt: v => fmtOrDash(v),                  dir: 'lower' },
-  { key: 'totalForgiven',          label: 'Principal forgiven',  fmt: v => fmtOrDash(v),                  dir: 'higher'},
-  { key: 'fundingGap',             label: 'Funding gap',         fmt: v => v != null ? fmtOrDash(v) : '—', dir: 'lower' },
-  { key: 'jtmPct',                 label: 'JTM usage',           fmt: v => v != null ? v + ' %' : '—',   dir: 'lower' },
-  { key: 'totalAcquisitionCost',   label: 'Acquisition cost',    fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'products',               label: 'Hitelkombináció',          fmt: v => v ?? '—',                      dir: null    },
+  { key: 'propertyPrice',          label: 'Ingatlan ára',              fmt: v => fmtOrDash(v),                  dir: null    },
+  { key: 'ownContribution',        label: 'Önerő',                    fmt: v => fmtOrDash(v),                  dir: null    },
+  { key: 'totalLoanAmount',        label: 'Szükséges hitel összesen',  fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalMonthlyPayment',    label: 'Havi törlesztő (2. év) ★', fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalMonthlyPaymentYear1', label: 'Havi törlesztő (1. év)', fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalEffectiveRepayment', label: 'Teljes visszafizetés',    fmt: v => fmtOrDash(v),                  dir: 'lower' },
+  { key: 'totalForgiven',          label: 'Elengedett tőke',           fmt: v => fmtOrDash(v),                  dir: 'higher'},
+  { key: 'fundingGap',             label: 'Fedezetlen rész',           fmt: v => v != null ? fmtOrDash(v) : '—', dir: 'lower' },
+  { key: 'jtmPct',                 label: 'JTM kihasználtság',         fmt: v => v != null ? v + ' %' : '—',   dir: 'lower' },
+  { key: 'totalAcquisitionCost',   label: 'Teljes szerzési költség',   fmt: v => fmtOrDash(v),                  dir: 'lower' },
 ]
 
 /** Tailwind colour class for a delta cell. */
@@ -687,7 +685,7 @@ async function calculate() {  calcError.value = null
   calculating.value = true
   try {
     const payload = {
-      name:                   form.value.name || 'Untitled scenario',
+      name:                   form.value.name || 'Névtelen forgatókönyv',
       propertyPrice:          form.value.propertyPrice,
       ownContribution:        form.value.ownContribution,
       netMonthlyIncome:       form.value.netMonthlyIncome,
@@ -709,7 +707,7 @@ async function calculate() {  calcError.value = null
     const res = await loanApi.calculate(payload)
     result.value = res.data.data
   } catch (e) {
-    calcError.value = e?.response?.data?.message ?? 'Calculation failed — check the backend logs.'
+    calcError.value = e?.response?.data?.message ?? 'Számítás sikertelen – ellenőrizze a backend naplókat.'
   } finally {
     calculating.value = false
   }

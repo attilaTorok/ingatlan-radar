@@ -1,62 +1,62 @@
 <template>
   <div class="space-y-6">
     <div>
-      <h2 class="text-xl font-bold text-slate-700">📊 Property Affordability</h2>
+      <h2 class="text-xl font-bold text-slate-700">📊 Ingatlan megfizethetőség</h2>
       <p class="text-sm text-slate-400 mt-1">
-        Combines your projected savings at a future date with loan planning to show exactly what you can afford.
+        A tervezett megtakarítást és a hitelkombinációt egy helyen számítja ki: megmutatja, mire lesz elég egy adott célhónapra.
       </p>
     </div>
 
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
 
-      <!-- ── LEFT COLUMN: inputs ────────────────────────────────────────────── -->
+      <!-- ── BAL OSZLOP ────────────────────────────────────────────────────── -->
       <div class="xl:col-span-2 space-y-6">
 
-        <!-- Target parameters -->
+        <!-- Célparaméterek -->
         <div class="bg-white rounded-2xl shadow p-6">
-          <h3 class="font-semibold text-slate-600 mb-4">Target parameters</h3>
+          <h3 class="font-semibold text-slate-600 mb-4">Célparaméterek</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
-              <label class="block text-xs text-slate-500 mb-1 font-medium">Target month (when you plan to buy)</label>
+              <label class="block text-xs text-slate-500 mb-1 font-medium">Célhónap (mikor tervez vásárolni)</label>
               <input type="month" v-model="form.targetYearMonth"
                      class="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 w-full sm:w-auto" />
             </div>
-            <Field label="Property price (HUF)"      v-model.number="form.propertyPrice"    type="number" :format="true" />
-            <Field label="Net monthly income (HUF)"  v-model.number="form.netMonthlyIncome" type="number" :format="true" />
+            <Field label="Ingatlan ára (Ft)"             v-model.number="form.propertyPrice"    type="number" :format="true" />
+            <Field label="Havi nettó jövedelem (Ft)"     v-model.number="form.netMonthlyIncome" type="number" :format="true" />
           </div>
 
-          <!-- Bond + bonus options -->
+          <!-- Kötvény + bónusz beállítások -->
           <div class="mt-5 pt-5 border-t border-slate-100 space-y-2.5">
             <label class="flex items-center gap-2.5 cursor-pointer select-none text-sm text-slate-600">
               <input type="checkbox" v-model="form.includeBondInterest"
                      class="h-4 w-4 rounded border-slate-300 accent-slate-700" />
-              Include bond interest in projected savings
+              Kötvénykamat beleszámítása a vetített megtakarításba
             </label>
             <label class="flex items-center gap-2.5 cursor-pointer select-none text-sm text-slate-600">
               <input type="checkbox" v-model="form.ignoreBondFees"
                      class="h-4 w-4 rounded border-slate-300 accent-slate-700" />
-              Ignore early-redemption fees (assume fee-free exit)
+              Korai kiváltási díj figyelmen kívül (díjmentes visszaváltás)
             </label>
             <label class="flex items-center gap-2.5 cursor-pointer select-none text-sm text-slate-600">
               <input type="checkbox" v-model="form.applyEmployerBonus"
                      class="h-4 w-4 rounded border-slate-300 accent-slate-700" />
               <span>
-                Employer housing bonus
-                <span class="text-slate-400 text-xs ml-1">(1 M HUF/year deducted from total repayment)</span>
+                Munkáltatói lakáscélú támogatás
+                <span class="text-slate-400 text-xs ml-1">(1 M Ft/év levonva a visszafizetésből)</span>
               </span>
             </label>
           </div>
         </div>
 
-        <!-- Loan type cards -->
+        <!-- Hitelkonstrukciók -->
         <div>
-          <h3 class="font-semibold text-slate-600 mb-3">Select loan products</h3>
+          <h3 class="font-semibold text-slate-600 mb-3">Hitelkombináció kiválasztása</h3>
           <p class="text-xs text-slate-400 mb-3">
-            Loans are allocated automatically in priority order: Babaváró → CSOK Plusz → OtthonStart → Piaci.
-            Each covers as much of the remaining gap as possible up to its statutory cap.
+            A hiteleket automatikusan osztja el prioritási sorrendben: Babaváró → CSOK Plusz → OtthonStart → Piaci.
+            Minden hitel a fennmaradó részt fedezi törvényi maximumig.
           </p>
 
-          <div v-if="loadingTypes" class="text-center text-slate-400 py-10 text-sm">Loading loan types…</div>
+          <div v-if="loadingTypes" class="text-center text-slate-400 py-10 text-sm">Hitelkonstrukciók betöltése…</div>
           <div v-else-if="typeError" class="bg-red-50 border border-red-200 text-red-600 rounded-xl p-4 text-sm">{{ typeError }}</div>
 
           <div v-else class="space-y-3">
@@ -86,24 +86,24 @@
                 <div v-if="comp.enabled"
                      class="border-t border-slate-100 px-6 pt-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/60">
 
-                  <Field :label="`Term (years, max ${comp.maxTermYears})`"
+                  <Field :label="`Futamidő (év, max ${comp.maxTermYears})`"
                          v-model.number="comp.termYears"
-                         type="number" :placeholder="`Leave blank for max (${comp.maxTermYears})`" />
+                         type="number" :placeholder="`Üres → max (${comp.maxTermYears})`" />
 
                   <Field v-if="comp.requiresUserRate"
-                         label="Interest rate (%) — required"
+                         label="Kamatláb (%) – kötelező"
                          v-model.number="comp.interestRatePercent"
-                         type="number" step="0.1" placeholder="e.g. 7.0" />
+                         type="number" step="0.1" placeholder="pl. 7.0" />
 
                   <template v-if="comp.hasChildEvents">
                     <Field v-if="comp.code === 'CSOK_PLUSZ'"
-                           label="Existing children"
+                           label="Meglévő gyermekek száma"
                            v-model.number="comp.childrenExisting"
                            type="number" placeholder="0" />
-                    <Field :label="comp.code === 'BABAVARO' ? 'Children committed to having' : 'Total children (existing + committed)'"
+                    <Field :label="comp.code === 'BABAVARO' ? 'Vállalt gyermekek' : 'Összes gyermek (meglévő + vállalt)'"
                            v-model.number="comp.childrenUndertaken"
                            type="number" placeholder="0" />
-                    <Field label="Children born since application"
+                    <Field label="Igénylés óta született gyermekek"
                            v-model.number="comp.childrenBorn"
                            type="number" placeholder="0" />
                   </template>
@@ -118,11 +118,11 @@
           <button @click="calculate" :disabled="calculating || !canCalculate"
                   class="flex-1 py-3 bg-slate-800 text-white rounded-xl text-sm font-semibold
                          hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-            {{ calculating ? '⏳ Calculating…' : '⚡ Calculate affordability' }}
+            {{ calculating ? '⏳ Számítás folyamatban…' : '⚡ Megfizethetőség kiszámítása' }}
           </button>
           <button @click="resetForm"
                   class="px-5 py-3 border border-slate-200 text-slate-500 rounded-xl text-sm hover:bg-slate-50 transition-colors">
-            Reset
+            Törlés
           </button>
         </div>
 
@@ -134,11 +134,11 @@
       <!-- ── RIGHT COLUMN: results ──────────────────────────────────────────── -->
       <div class="xl:sticky xl:top-6 space-y-4">
         <div class="bg-white rounded-2xl shadow p-6">
-          <h3 class="font-semibold text-slate-600 mb-4">Affordability results</h3>
+          <h3 class="font-semibold text-slate-600 mb-4">Eredmények</h3>
 
           <div v-if="!result" class="flex flex-col items-center justify-center py-12 text-center">
             <p class="text-3xl mb-2">🎯</p>
-            <p class="text-slate-400 text-sm">Fill in the target parameters, select loans, and click <strong>Calculate</strong>.</p>
+            <p class="text-slate-400 text-sm">Adja meg a célparamétereket, válasszon hiteleket, és kattintson a <strong>Kiszámítása</strong> gombra.</p>
           </div>
 
           <div v-else class="space-y-5">
@@ -146,18 +146,18 @@
             <!-- Savings projection breakdown -->
             <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5 text-xs">
               <p class="font-semibold text-emerald-800 text-sm mb-2">
-                💰 Savings at {{ form.targetYearMonth }}
+                💰 Megtakarítás {{ form.targetYearMonth }}-ra
               </p>
               <div class="flex justify-between text-slate-600">
-                <span>Current savings</span>
+                <span>Jelenlegi megtakarítás</span>
                 <span class="font-medium">{{ fmt(result.savings.currentSavings) }}</span>
               </div>
               <div class="flex justify-between text-slate-600">
-                <span>Monthly accumulation ({{ result.savings.monthsAccumulated }} mo)</span>
+                <span>Havi felhalmozás ({{ result.savings.monthsAccumulated }} hó)</span>
                 <span class="font-medium text-emerald-700">+ {{ fmt(result.savings.monthlySavingsTotal) }}</span>
               </div>
               <div v-if="result.savings.partnerContribution" class="flex justify-between text-slate-600">
-                <span>Partner contribution</span>
+                <span>Partner hozzájárulás</span>
                 <span class="font-medium text-emerald-700">+ {{ fmt(result.savings.partnerContribution) }}</span>
               </div>
               <div v-if="result.savings.fundamentaAmount" class="flex justify-between text-slate-600">
@@ -165,47 +165,47 @@
                 <span class="font-medium text-emerald-700">+ {{ fmt(result.savings.fundamentaAmount) }}</span>
               </div>
               <div v-if="result.savings.bondInterestEarned" class="flex justify-between text-slate-600">
-                <span>Bond interest earned</span>
+                <span>Kötvénykamat nyeresége</span>
                 <span class="font-medium text-emerald-700">+ {{ fmt(result.savings.bondInterestEarned) }}</span>
               </div>
               <div v-if="result.savings.bondFeesDeducted" class="flex justify-between text-slate-600">
-                <span>Early redemption fees</span>
+                <span>Korai visszaváltási díj</span>
                 <span class="font-medium text-red-500">− {{ fmt(result.savings.bondFeesDeducted) }}</span>
               </div>
               <div class="flex justify-between border-t border-emerald-200 pt-2 mt-1 font-bold text-emerald-900 text-sm">
-                <span>Available own contribution</span>
+                <span>Rendelkezésre álló önerő</span>
                 <span>{{ fmt(result.ownContribution) }}</span>
               </div>
             </div>
 
             <!-- Cost breakdown -->
             <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-xs">
-              <p class="font-semibold text-slate-700 text-sm mb-2">🏠 Cost breakdown</p>
+              <p class="font-semibold text-slate-700 text-sm mb-2">🏠 Költségbontás</p>
               <div class="flex justify-between text-slate-600">
-                <span>Property price</span>
+                <span>Ingatlan ára</span>
                 <span class="font-medium">{{ fmt(result.propertyPrice) }}</span>
               </div>
               <div v-if="result.transferTaxAmount > 0" class="flex justify-between text-slate-600">
-                <span>Transfer tax / illeték (4 %)</span>
+                <span>Vagyonszerzési illeték (4%)</span>
                 <span class="font-medium text-amber-700">+ {{ fmt(result.transferTaxAmount) }}</span>
               </div>
               <div v-else class="flex justify-between text-slate-500 italic">
-                <span>Transfer tax</span>
-                <span>Waived (CSOK Plusz)</span>
+                <span>Vagyonszerzési illeték</span>
+                <span>Elengedve (CSOK Plusz)</span>
               </div>
             </div>
 
             <!-- Loan summary stats -->
             <div class="space-y-3">
-              <Stat label="Total loan amount"         :value="fmt(result.totalLoanAmount)"          big />
-              <Stat label="Monthly payment (Year 2+)" :value="fmt(result.totalMonthlyPayment)"       big accent />
+              <Stat label="Szükséges hitel összesen"         :value="fmt(result.totalLoanAmount)"          big />
+              <Stat label="Havi törlesztő (2. évtől)" :value="fmt(result.totalMonthlyPayment)"       big accent />
               <Stat v-if="result.employerBonusEnabled"
-                    label="After employer bonus (Y2+)" :value="fmt(result.adjustedMonthlyPayment)"   big />
-              <Stat label="Total effective repayment" :value="fmt(result.effectiveTotalRepayment)" />
+                    label="Munkáltatói bónusz után (2. évtől)" :value="fmt(result.adjustedMonthlyPayment)"   big />
+              <Stat label="Teljes visszafizetés" :value="fmt(result.effectiveTotalRepayment)" />
               <Stat v-if="result.totalForgiven > 0"
-                    label="Principal forgiven"         :value="fmt(result.totalForgiven)" />
+                    label="Elengedett tőke"         :value="fmt(result.totalForgiven)" />
               <Stat v-if="result.employerBonusEnabled"
-                    label="Employer bonus total"       :value="fmt(result.employerBonusTotalReduction)" />
+                    label="Munkáltatói bónusz összesen"       :value="fmt(result.employerBonusTotalReduction)" />
             </div>
 
             <!-- Funding gap banner -->
@@ -214,14 +214,14 @@
                    ? 'bg-red-50 border border-red-200 text-red-700'
                    : 'bg-emerald-50 border border-emerald-200 text-emerald-700'">
               <span v-if="result.fundingGap > 0">
-                ⚠ Still uncovered: {{ fmt(result.fundingGap) }}
+                ⚠ Fedezetlen rész: {{ fmt(result.fundingGap) }}
               </span>
-              <span v-else>✅ Fully funded — no gap</span>
+              <span v-else>✅ Teljesen fedezve – nincs fedezetlen rész</span>
             </div>
 
             <!-- JTM gauge -->
             <div class="space-y-2">
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">📊 JTM Affordability</p>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">📊 JTM Megfelelőség</p>
               <div v-if="!jtmStats" class="text-xs text-slate-400 italic bg-slate-50 rounded-lg px-3 py-2">
                 {{ result.jtmNote }}
               </div>
@@ -230,7 +230,7 @@
                   <div class="absolute top-0 -translate-x-1/2 text-[10px] font-semibold whitespace-nowrap"
                        :style="`left: ${jtmStats.limitPct}%`"
                        :class="jtmStats.isExceeded ? 'text-red-600' : 'text-slate-500'">
-                    {{ jtmStats.limitPct }}% limit
+                    {{ jtmStats.limitPct }}% JTM limit
                   </div>
                   <div class="relative h-4 bg-slate-100 rounded-full overflow-hidden">
                     <div class="h-full rounded-full transition-all duration-700"
@@ -251,37 +251,37 @@
                     'text-emerald-600 font-semibold': jtmStats.status === 'safe',
                     'text-amber-600 font-semibold':   jtmStats.status === 'warning',
                     'text-red-600 font-bold':          jtmStats.status === 'exceeded',
-                  }">{{ jtmStats.usedPct }} % used</span>
+                   }">{{ jtmStats.usedPct }} % kihasznált</span>
                   <span>100 %</span>
                 </div>
                 <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-                  <span class="text-slate-500">Monthly: <strong>{{ fmt(jtmStats.monthly) }}</strong></span>
-                  <span class="text-slate-500">Limit: <strong>{{ fmt(jtmStats.limit) }}</strong></span>
+                  <span class="text-slate-500">Havi törlesztő: <strong>{{ fmt(jtmStats.monthly) }}</strong></span>
+                  <span class="text-slate-500">Korlát: <strong>{{ fmt(jtmStats.limit) }}</strong></span>
                 </div>
                 <div v-if="jtmStats.isExceeded"
                      class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-xs font-semibold">
-                  ⚠ Payment exceeds JTM limit by {{ fmt(jtmStats.monthly - jtmStats.limit) }}!
+                  ⚠ Havi törlesztő túllépi a JTM-korlátot {{ fmt(jtmStats.monthly - jtmStats.limit) }}-vel!
                 </div>
                 <div v-else-if="jtmStats.status === 'warning'"
                      class="bg-amber-50 border border-amber-200 text-amber-700 rounded-xl px-3 py-2 text-xs">
-                  ⚡ Close to the JTM limit — {{ fmt(jtmStats.limit - jtmStats.monthly) }} headroom.
+                  ⚡ Közel a JTM-korláthoz – csak {{ fmt(jtmStats.limit - jtmStats.monthly) }} tartalék maradt.
                 </div>
               </template>
             </div>
 
             <!-- Per-loan breakdown -->
             <div v-if="result.loans?.length" class="space-y-2">
-              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Per-loan breakdown</p>
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Hitelenként</p>
               <div v-for="loan in result.loans" :key="loan.loanType"
                    class="bg-slate-50 rounded-xl p-4 text-xs space-y-1">
                 <p class="font-semibold text-slate-700 text-sm">{{ loan.loanTypeName }}</p>
                 <div class="grid grid-cols-2 gap-x-4 gap-y-0.5 text-slate-500">
-                  <span>Amount</span>     <span class="text-right font-medium text-slate-700">{{ fmt(loan.appliedAmount) }}</span>
-                  <span>Rate</span>       <span class="text-right">{{ loan.interestRatePercent }} %</span>
-                  <span>Term</span>       <span class="text-right">{{ loan.termYears }} yr</span>
-                  <span>Monthly (Y2+)</span> <span class="text-right font-medium text-emerald-700">{{ fmt(loan.monthlyPayment) }}</span>
+                  <span>Jóváhagyott</span>     <span class="text-right font-medium text-slate-700">{{ fmt(loan.appliedAmount) }}</span>
+                  <span>Kamat</span>       <span class="text-right">{{ loan.interestRatePercent }} %</span>
+                  <span>Futamidő</span>       <span class="text-right">{{ loan.termYears }} év</span>
+                  <span>Havi (2. évtől)</span> <span class="text-right font-medium text-emerald-700">{{ fmt(loan.monthlyPayment) }}</span>
                   <template v-if="loan.totalForgiven > 0">
-                    <span>Forgiven</span> <span class="text-right font-medium text-emerald-600">{{ fmt(loan.totalForgiven) }}</span>
+                    <span>Elengedve</span> <span class="text-right font-medium text-emerald-600">{{ fmt(loan.totalForgiven) }}</span>
                   </template>
                 </div>
                 <div v-if="loan.events?.length" class="mt-1.5 pt-1.5 border-t border-slate-200 space-y-0.5">
@@ -391,7 +391,7 @@ onMounted(async () => {
       childrenBorn:        null,
     }))
   } catch {
-    typeError.value = 'Could not load loan types from the server. Is the backend running?'
+    typeError.value = 'Nem sikerült betölteni a hitelkonstrukciókat. Fut a backend?'
   } finally {
     loadingTypes.value = false
   }
@@ -444,7 +444,7 @@ async function calculate() {
     const res = await portfolioApi.calculate(payload)
     result.value = res.data.data
   } catch (e) {
-    calcError.value = e?.response?.data?.message ?? 'Calculation failed — check the backend logs.'
+    calcError.value = e?.response?.data?.message ?? 'Számítás sikertelen – ellenőrizze a backend naplókat.'
   } finally {
     calculating.value = false
   }
