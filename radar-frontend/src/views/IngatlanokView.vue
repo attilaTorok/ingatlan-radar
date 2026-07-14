@@ -22,6 +22,8 @@
           <option value="newest">📅 Legújabb</option>
           <option value="price-asc">💰 Ár ↑ (olcsóbb)</option>
           <option value="price-desc">💰 Ár ↓ (drágább)</option>
+          <option value="sqm-asc">📐 Ft/m² ↑ (olcsóbb)</option>
+          <option value="sqm-desc">📐 Ft/m² ↓ (drágább)</option>
         </select>
 
         <button @click="presetModal = true"
@@ -143,7 +145,13 @@
 
           <ul class="space-y-1 text-sm text-slate-600 flex-1">
             <li v-if="l.location">📍 {{ l.location }}</li>
-            <li v-if="l.size">📐 Alapterület: {{ l.size }}</li>
+            <li v-if="l.size">
+              📐 Alapterület: {{ l.size }}
+              <span v-if="sqmPriceMap[l.id]"
+                    class="ml-1.5 text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-2 py-0.5">
+                {{ fmt(sqmPriceMap[l.id]) }}/m²
+              </span>
+            </li>
             <li v-if="l.plotArea">🏡 Telekterület: {{ l.plotArea }}</li>
             <li v-if="l.rooms">🚪 Szobák: {{ l.rooms }}</li>
             <li class="text-xs text-slate-400">📅 Megtalálva: {{ l.discoveredAt?.slice(0, 10) }}</li>
@@ -169,6 +177,15 @@
             <button v-else @click="setStatus(l, null)"
                     class="px-3 py-1.5 text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 rounded-lg font-semibold">
               ↩ Visszaállítás
+            </button>
+            <!-- Compare toggle -->
+            <button @click="toggleCompare(l.id)"
+                    class="px-3 py-1.5 text-xs rounded-lg border font-semibold transition-colors"
+                    :class="compareIds.includes(l.id)
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-white text-indigo-600 border-indigo-200 hover:bg-indigo-50'"
+                    :disabled="!compareIds.includes(l.id) && compareIds.length >= 4">
+              {{ compareIds.includes(l.id) ? '✓ Összehasonlítva' : '⇌ Összehasonlítás' }}
             </button>
           </div>
 
@@ -302,6 +319,107 @@
                 Mégsem
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         Sticky comparison bar
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Teleport to="body">
+      <Transition name="slide-up">
+        <div v-if="compareIds.length > 0"
+             class="fixed bottom-0 inset-x-0 z-40 bg-indigo-700 text-white shadow-2xl">
+          <div class="max-w-screen-2xl mx-auto px-6 py-3 flex items-center gap-4">
+            <div class="flex items-center gap-2 flex-1 flex-wrap">
+              <span class="text-sm font-semibold">⇌ Összehasonlítás:</span>
+              <span v-for="id in compareIds" :key="id"
+                    class="flex items-center gap-1.5 bg-indigo-600 rounded-full px-3 py-0.5 text-xs">
+                <span class="truncate max-w-[120px]">
+                  {{ listings.find(l => l.id === id)?.latestPrice ?? id }}
+                </span>
+                <button @click="toggleCompare(id)" class="hover:text-indigo-200 leading-none">✕</button>
+              </span>
+            </div>
+            <button @click="openComparison"
+                    :disabled="compareIds.length < 2"
+                    class="shrink-0 px-5 py-2 bg-white text-indigo-700 rounded-xl text-sm font-bold
+                           hover:bg-indigo-50 disabled:opacity-40 transition-colors">
+              Összehasonlítás ({{ compareIds.length }})
+            </button>
+            <button @click="compareIds = []" class="shrink-0 text-indigo-300 hover:text-white text-xs">
+              Törlés
+            </button>
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+
+    <!-- ══════════════════════════════════════════════════════════════════════
+         Comparison modal
+    ═══════════════════════════════════════════════════════════════════════ -->
+    <Teleport to="body">
+      <div v-if="compareModal"
+           class="fixed inset-0 z-50 bg-black/60 overflow-y-auto p-4"
+           @click.self="compareModal = false">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-6xl mx-auto my-8">
+          <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
+            <h2 class="font-bold text-slate-800 text-lg">⇌ Ingatlan összehasonlítás</h2>
+            <button @click="compareModal = false" class="text-slate-400 hover:text-slate-700 text-xl leading-none">✕</button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-100">
+                  <th class="px-5 py-3 text-left text-xs text-slate-500 font-medium w-40 sticky left-0 bg-slate-50">
+                    Jellemző
+                  </th>
+                  <th v-for="l in compareListings" :key="l.id"
+                      class="px-5 py-3 text-left text-xs min-w-[200px]">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <p class="font-bold text-slate-800 text-sm">{{ l.latestPrice || '–' }}</p>
+                        <p class="text-slate-400 font-normal truncate max-w-[160px]">
+                          {{ l.location?.split(',')[0] ?? '–' }}
+                        </p>
+                      </div>
+                      <button @click="toggleCompare(l.id)" class="text-red-300 hover:text-red-500 shrink-0">✕</button>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-50">
+                <!-- Property metrics -->
+                <tr v-for="row in compareRows" :key="row.key" class="hover:bg-slate-50/50">
+                  <td class="px-5 py-2.5 text-xs font-medium text-slate-500 sticky left-0 bg-white">{{ row.label }}</td>
+                  <td v-for="l in compareListings" :key="l.id" class="px-5 py-2.5 text-sm">
+                    <span :class="row.cls?.(l) ?? 'text-slate-700'">{{ row.val(l) }}</span>
+                  </td>
+                </tr>
+                <!-- Loan metrics (from preset calculation) -->
+                <tr class="bg-indigo-50/50">
+                  <td class="px-5 py-2 text-[10px] font-bold text-indigo-600 uppercase tracking-wide sticky left-0 bg-indigo-50/50" colspan="1">
+                    Hitelszámítás (előbeállítás)
+                  </td>
+                  <td v-for="l in compareListings" :key="l.id" class="px-5 py-1">
+                    <span v-if="!compareLoans[l.id]" class="text-xs text-slate-300">
+                      {{ hasPreset ? 'Számítás…' : 'Nincs előbeállítás' }}
+                    </span>
+                  </td>
+                </tr>
+                <tr v-for="lrow in compareLoanRows" :key="lrow.key" class="hover:bg-indigo-50/30">
+                  <td class="px-5 py-2.5 text-xs font-medium text-slate-500 sticky left-0 bg-white">{{ lrow.label }}</td>
+                  <td v-for="l in compareListings" :key="l.id" class="px-5 py-2.5 text-sm">
+                    <span v-if="compareLoans[l.id]" :class="lrow.cls?.(compareLoans[l.id]) ?? 'text-slate-700'">
+                      {{ lrow.val(compareLoans[l.id]) }}
+                    </span>
+                    <span v-else class="text-slate-300 text-xs">–</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -469,6 +587,12 @@ const PER_PAGE            = 10
 /** Local notes edits keyed by listing id – synced from backend on load, saved on blur. */
 const notesEdits = ref({})
 
+/** Listing IDs selected for comparison (max 4). */
+const compareIds    = ref([])
+const compareModal  = ref(false)
+/** Loan results for each compared listing – keyed by id. */
+const compareLoans  = ref({})
+
 const loanResults  = ref({})    // { [listingId]: result }
 const loanLoading  = ref(new Set())
 
@@ -553,6 +677,29 @@ const sparklineMap = computed(() => {
   return map
 })
 
+// ── Price per m² ──────────────────────────────────────────────────────────────
+
+/** Parse square-metres from strings like "85 m²", "120 m2", "85 négyzetméter". */
+function parseSqm(str) {
+  if (!str) return null
+  const m = str.match(/(\d+(?:[.,]\d+)?)\s*(m²|m2|négyzetméter)/i)
+  if (m) return parseFloat(m[1].replace(',', '.'))
+  // Bare number at start (scraper sometimes omits the unit)
+  const d = str.match(/^(\d+(?:[.,]\d+)?)/)
+  return d ? parseFloat(d[1].replace(',', '.')) : null
+}
+
+/** Pre-computed price-per-m² keyed by listing id. */
+const sqmPriceMap = computed(() => {
+  const map = {}
+  listings.value.forEach(l => {
+    const price = parsePrice(l.latestPrice)
+    const sqm   = parseSqm(l.size)
+    map[l.id]   = price && sqm && sqm > 0 ? Math.round(price / sqm) : null
+  })
+  return map
+})
+
 /** Filter + sort pipeline applied before pagination. */
 const filteredListings = computed(() => {
   let result = listings.value
@@ -568,9 +715,18 @@ const filteredListings = computed(() => {
       const pa = parsePrice(a.latestPrice)
       const pb = parsePrice(b.latestPrice)
       if (pa == null && pb == null) return 0
-      if (pa == null) return 1   // nulls go last
+      if (pa == null) return 1
       if (pb == null) return -1
       return sortOrder.value === 'price-asc' ? pa - pb : pb - pa
+    })
+  } else if (sortOrder.value === 'sqm-asc' || sortOrder.value === 'sqm-desc') {
+    result = [...result].sort((a, b) => {
+      const pa = sqmPriceMap.value[a.id]
+      const pb = sqmPriceMap.value[b.id]
+      if (pa == null && pb == null) return 0
+      if (pa == null) return 1
+      if (pb == null) return -1
+      return sortOrder.value === 'sqm-asc' ? pa - pb : pb - pa
     })
   }
   // 'newest': backend already returns discoveredAt DESC – no client sort needed
@@ -631,6 +787,61 @@ async function saveNotes(id) {
   const l = listings.value.find(x => x.id === id)
   if (l) l.notes = notes || null
 }
+
+// ── Comparison helpers ────────────────────────────────────────────────────────
+
+function toggleCompare(id) {
+  if (compareIds.value.includes(id)) {
+    compareIds.value = compareIds.value.filter(x => x !== id)
+  } else if (compareIds.value.length < 4) {
+    compareIds.value = [...compareIds.value, id]
+  }
+}
+
+const compareListings = computed(() =>
+  compareIds.value.map(id => listings.value.find(l => l.id === id)).filter(Boolean)
+)
+
+async function openComparison() {
+  compareModal.value = true
+  let config = null
+  try { config = JSON.parse(localStorage.getItem('loanPreset') ?? '') } catch {}
+  if (!config) return
+  for (const l of compareListings.value) {
+    if (compareLoans.value[l.id]) continue
+    const req = buildRequest(l, config)
+    if (!req.propertyPrice) continue
+    try {
+      const res = await portfolioApi.calculate(req)
+      compareLoans.value = { ...compareLoans.value, [l.id]: res.data.data }
+    } catch { /* interceptor already toasted */ }
+  }
+}
+
+/** Property detail rows shown in the comparison table. */
+const compareRows = [
+  { key: 'price',     label: 'Ár',           val: l => l.latestPrice  || '–',                cls: () => 'font-bold text-emerald-700' },
+  { key: 'origprice', label: 'Eredeti ár',    val: l => l.originalPrice && l.originalPrice !== l.latestPrice ? l.originalPrice : '–' },
+  { key: 'location',  label: 'Helyszín',      val: l => l.location     || '–' },
+  { key: 'size',      label: 'Alapterület',   val: l => l.size         || '–' },
+  { key: 'sqmprice',  label: 'Ft / m²',       val: l => { const p = sqmPriceMap.value[l.id]; return p ? fmt(p) + ' / m²' : '–' }, cls: () => 'text-slate-600' },
+  { key: 'rooms',     label: 'Szobák',        val: l => l.rooms        || '–' },
+  { key: 'plot',      label: 'Telek',         val: l => l.plotArea     || '–' },
+  { key: 'trend',     label: 'Ártendencia',   val: l => sparklineMap.value[l.id]?.delta ?? '–',
+    cls: l => sparklineMap.value[l.id]?.trend === 'down' ? 'text-emerald-600 font-semibold' : sparklineMap.value[l.id]?.trend === 'up' ? 'text-red-500 font-semibold' : 'text-slate-400' },
+  { key: 'found',     label: 'Megtalálva',    val: l => l.discoveredAt?.slice(0, 10) ?? '–' },
+]
+
+/** Loan result rows shown under each compared property. */
+const compareLoanRows = [
+  { key: 'own',      label: 'Önerő (megtakarítás)', val: r => fmt(r.ownContribution) },
+  { key: 'loan',     label: 'Szükséges hitel',       val: r => fmt(r.totalLoanAmount),         cls: () => 'font-semibold text-slate-700' },
+  { key: 'monthly',  label: 'Havi törlesztő',        val: r => fmt(r.adjustedMonthlyPayment),  cls: () => 'font-bold text-indigo-700' },
+  { key: 'total',    label: 'Teljes visszafizetés',   val: r => fmt(r.adjustedTotalRepayment) },
+  { key: 'forgiven', label: 'Elengedett tőke',        val: r => r.totalForgiven > 0 ? fmt(r.totalForgiven) : '–', cls: () => 'text-emerald-600' },
+  { key: 'gap',      label: 'Fedezetlen rész',        val: r => r.fundingGap > 0 ? fmt(r.fundingGap) : '✅ Fedezett', cls: r => r.fundingGap > 0 ? 'text-red-500' : 'text-emerald-600' },
+  { key: 'jtm',      label: 'JTM',                   val: r => r.jtmExceeded ? '⚠ Túllépve' : '✅ OK', cls: r => r.jtmExceeded ? 'text-red-500 font-semibold' : 'text-emerald-600' },
+]
 
 // ── Hitel-számítás ─────────────────────────────────────────────────────────────
 function parsePrice(str) {
@@ -739,3 +950,9 @@ onMounted(() => {
 })
 </script>
 
+<style scoped>
+.slide-up-enter-active,
+.slide-up-leave-active { transition: transform 0.25s ease, opacity 0.2s ease; }
+.slide-up-enter-from,
+.slide-up-leave-to     { transform: translateY(100%); opacity: 0; }
+</style>
