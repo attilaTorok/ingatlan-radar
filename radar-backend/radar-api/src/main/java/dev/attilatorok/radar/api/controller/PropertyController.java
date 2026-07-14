@@ -60,5 +60,18 @@ public class PropertyController {
         ListingStatus ls = status == null ? null : ListingStatus.valueOf(status.toUpperCase());
         return ResponseEntity.ok(ApiResponse.ok(service.setStatus(id, ls)));
     }
+
+    /**
+     * Saves or clears free-text notes for a listing.
+     * Body: {@code { "notes": "..." }} — pass {@code null} or omit to clear.
+     */
+    @PatchMapping("/{id}/notes")
+    public ResponseEntity<ApiResponse<PropertyListing>> setNotes(
+            @PathVariable String id,
+            @RequestBody(required = false) java.util.Map<String, String> body) {
+
+        String notes = body != null ? body.get("notes") : null;
+        return ResponseEntity.ok(ApiResponse.ok(service.setNotes(id, notes)));
+    }
 }
 

@@ -73,6 +73,7 @@ export const propertyApi = {
   getCounts:       ()             => api.get('/properties/counts'),
   getSettlements:  ()             => api.get('/properties/settlements'),
   setStatus:       (id, status)   => api.patch(`/properties/${id}/status`, null, { params: { status } }),
+  saveNotes:       (id, notes)    => api.patch(`/properties/${id}/notes`, { notes: notes ?? null }),
 }
 
 export const savingsApi = {

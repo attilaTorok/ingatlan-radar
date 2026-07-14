@@ -171,6 +171,20 @@
               ↩ Visszaállítás
             </button>
           </div>
+
+          <!-- Notes textarea – auto-saves on blur -->
+          <div class="pt-2 border-t border-slate-100">
+            <textarea
+              :value="notesEdits[l.id] ?? ''"
+              @input="e => notesEdits[l.id] = e.target.value"
+              @blur="saveNotes(l.id)"
+              rows="2"
+              placeholder="📝 Megjegyzés…"
+              class="w-full resize-none text-xs text-slate-600 placeholder-slate-300 border-0
+                     bg-transparent focus:outline-none focus:bg-slate-50 rounded-lg px-1 py-0.5
+                     transition-colors leading-relaxed"
+            />
+          </div>
         </div>
 
         <!-- Hitelszámítás panel -->
@@ -444,13 +458,16 @@ const LoanConfigForm = defineComponent({
 // ── Állapot ───────────────────────────────────────────────────────────────────
 const activeFilter        = ref('active')
 const listings            = ref([])
-const settlements         = ref([])   // all settlements from backend
-const selectedSettlements = ref([])   // currently selected settlement strings
-const sortOrder           = ref('newest') // 'newest' | 'price-asc' | 'price-desc'
+const settlements         = ref([])
+const selectedSettlements = ref([])
+const sortOrder           = ref('newest')
 const counts              = ref({})
 const loading             = ref(false)
 const page                = ref(1)
 const PER_PAGE            = 10
+
+/** Local notes edits keyed by listing id – synced from backend on load, saved on blur. */
+const notesEdits = ref({})
 
 const loanResults  = ref({})    // { [listingId]: result }
 const loanLoading  = ref(new Set())
@@ -585,6 +602,12 @@ async function loadListings() {
     else if (activeFilter.value === 'discarded')   res = await propertyApi.getDiscarded()
     else                                           res = await propertyApi.getActive()
     listings.value = res.data.data
+    // Sync notes from backend (only overwrite if user has no pending local edit)
+    listings.value.forEach(l => {
+      if (notesEdits.value[l.id] === undefined) {
+        notesEdits.value[l.id] = l.notes ?? ''
+      }
+    })
   } finally {
     loading.value = false
   }
@@ -599,6 +622,14 @@ async function setStatus(listing, status) {
   await propertyApi.setStatus(listing.id, status)
   await Promise.all([loadListings(), loadCounts()])
   toastSuccess(status === 'HIGHLIGHTED' ? '⭐ Kiemelve!' : status === 'DISCARDED' ? '✕ Eldobva.' : '↩ Visszaállítva.')
+}
+
+async function saveNotes(id) {
+  const notes = notesEdits.value[id] ?? ''
+  await propertyApi.saveNotes(id, notes || null)
+  // Update listing in place so sparklineMap doesn't rebuild
+  const l = listings.value.find(x => x.id === id)
+  if (l) l.notes = notes || null
 }
 
 // ── Hitel-számítás ─────────────────────────────────────────────────────────────

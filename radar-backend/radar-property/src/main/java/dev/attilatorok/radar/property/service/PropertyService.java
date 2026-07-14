@@ -60,5 +60,13 @@ public class PropertyService {
         log.info("Listing {} status → {}", id, status);
         return repo.save(listing);
     }
+
+    @Transactional
+    public PropertyListing setNotes(String id, String notes) {
+        PropertyListing listing = repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + id));
+        listing.setNotes(notes);
+        return repo.save(listing);
+    }
 }
 

@@ -47,6 +47,10 @@ public class PropertyListing {
     @Enumerated(EnumType.STRING)
     private ListingStatus status;
 
+    /** Free-text notes added via the UI. Stored as TEXT so no length cap. */
+    @Column(columnDefinition = "TEXT")
+    private String notes;
+
     @JsonManagedReference
     @OneToMany(mappedBy = "listing", fetch = FetchType.EAGER)
     @OrderBy("recordedAt DESC")
