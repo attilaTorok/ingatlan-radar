@@ -192,14 +192,78 @@
               <span v-else>✅ Exactly funded — no gap</span>
             </div>
 
-            <!-- JTM -->
-            <div v-if="result.jtmNote"
-                 class="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2 leading-relaxed">
-              {{ result.jtmNote }}
-            </div>
-            <div v-if="result.jtmExceeded"
-                 class="bg-orange-50 border border-orange-200 text-orange-700 rounded-xl px-4 py-3 text-sm font-medium">
-              ⚠ Monthly payment exceeds your JTM limit!
+            <!-- JTM Affordability gauge -->
+            <div class="space-y-2">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">📊 JTM Affordability</p>
+
+              <!-- No income provided -->
+              <div v-if="!jtmStats"
+                   class="text-xs text-slate-400 italic bg-slate-50 rounded-lg px-3 py-2">
+                {{ result.jtmNote }}
+              </div>
+
+              <!-- Full gauge -->
+              <template v-else>
+                <!-- Bar -->
+                <div class="relative pt-6">
+                  <!-- Limit label (floats above the marker) -->
+                  <div class="absolute top-0 -translate-x-1/2 text-[10px] font-semibold whitespace-nowrap"
+                       :style="`left: ${jtmStats.limitPct}%`"
+                       :class="jtmStats.isExceeded ? 'text-red-600' : 'text-slate-500'">
+                    {{ jtmStats.limitPct }}% JTM limit
+                  </div>
+
+                  <!-- Track -->
+                  <div class="relative h-4 bg-slate-100 rounded-full overflow-hidden">
+                    <!-- Fill -->
+                    <div class="h-full rounded-full transition-all duration-700"
+                         :style="`width: ${jtmStats.barPct}%`"
+                         :class="{
+                           'bg-emerald-500': jtmStats.status === 'safe',
+                           'bg-amber-400':   jtmStats.status === 'warning',
+                           'bg-red-500':     jtmStats.status === 'exceeded',
+                         }" />
+                  </div>
+
+                  <!-- Limit marker line (sits on top of track, not clipped) -->
+                  <div class="absolute top-6 bottom-0 w-0.5 -translate-x-1/2 pointer-events-none"
+                       :style="`left: ${jtmStats.limitPct}%`"
+                       :class="jtmStats.isExceeded ? 'bg-red-500' : 'bg-slate-500'" />
+                </div>
+
+                <!-- Percentage labels -->
+                <div class="flex justify-between text-[10px] text-slate-400 px-0.5">
+                  <span>0 %</span>
+                  <span :class="{
+                    'text-emerald-600 font-semibold': jtmStats.status === 'safe',
+                    'text-amber-600 font-semibold':   jtmStats.status === 'warning',
+                    'text-red-600 font-bold':          jtmStats.status === 'exceeded',
+                  }">{{ jtmStats.usedPct }} % used</span>
+                  <span>100 %</span>
+                </div>
+
+                <!-- Summary row -->
+                <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
+                  <span class="text-slate-500">
+                    Monthly: <strong>{{ fmt(jtmStats.monthly) }}</strong>
+                  </span>
+                  <span class="text-slate-500">
+                    Limit: <strong>{{ fmt(jtmStats.limit) }}</strong>
+                  </span>
+                </div>
+
+                <!-- Exceeded warning -->
+                <div v-if="jtmStats.isExceeded"
+                     class="bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2 text-xs font-semibold">
+                  ⚠ Monthly payment exceeds your JTM limit by {{ fmt(jtmStats.monthly - jtmStats.limit) }}!
+                </div>
+
+                <!-- Near-limit warning -->
+                <div v-else-if="jtmStats.status === 'warning'"
+                     class="bg-amber-50 border border-amber-200 text-amber-700 rounded-xl px-3 py-2 text-xs">
+                  ⚡ Close to the JTM limit — only {{ fmt(jtmStats.limit - jtmStats.monthly) }} headroom.
+                </div>
+              </template>
             </div>
 
             <!-- Renovation / acquisition cost breakdown -->
@@ -368,6 +432,25 @@ onMounted(async () => {
 const canCalculate = computed(() =>
   form.value.propertyPrice > 0 && components.value.some(c => c.enabled)
 )
+
+/**
+ * Derives all values needed by the JTM gauge from the current result.
+ * Returns null when no income was supplied (gauge cannot be rendered).
+ */
+const jtmStats = computed(() => {
+  const r = result.value
+  if (!r || !r.netMonthlyIncome || !r.jtmLimit) return null
+  const income  = Number(r.netMonthlyIncome)
+  const monthly = Number(r.totalMonthlyPayment)
+  const limit   = Number(r.jtmLimit)
+  const usedPct   = Math.round((monthly / income) * 100)
+  const limitPct  = Math.round((limit   / income) * 100)   // 50 or 60
+  const barPct    = Math.min(usedPct, 100)
+  const isExceeded = r.jtmExceeded
+  // "warning" = within 10 percentage-points of the limit but not yet exceeded
+  const status = isExceeded ? 'exceeded' : usedPct >= limitPct - 10 ? 'warning' : 'safe'
+  return { income, monthly, limit, usedPct, limitPct, barPct, isExceeded, status }
+})
 
 // ── Actions ───────────────────────────────────────────────────────────────────
 
