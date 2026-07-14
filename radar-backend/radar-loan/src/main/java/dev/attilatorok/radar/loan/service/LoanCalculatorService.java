@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -55,14 +56,59 @@ public class LoanCalculatorService {
 
     /**
      * Calculates a full loan scenario from the request.
-     * The result is transient – call this as often as needed, nothing is stored.
+     *
+     * <p>When {@code propertyPrice} and {@code ownContribution} are both provided the
+     * calculator applies an <em>auto-allocation</em> rule: each loan component whose
+     * {@code requestedAmount} is {@code null} (meaning "use the maximum") is capped to
+     * the remaining funding gap so that the combined loan total never exceeds what is
+     * actually needed.  Components with an explicit {@code requestedAmount} are used
+     * as-is (still subject to the statutory maximum inside the individual calculators).</p>
      */
     public LoanScenarioResult calculate(LoanScenarioRequest request) {
-        List<LoanComponentResult> componentResults = request.components() == null
-                ? List.of()
-                : request.components().stream()
-                        .map(c -> calculatorFor(c.loanType()).calculate(c))
-                        .toList();
+
+        // ── Determine initial funding gap for auto-allocation ─────────────────
+        // When renovation costs are included the true requirement is larger than
+        // just the property price (+ 10 % renovation + 4 % transfer tax).
+        BigDecimal acquisitionCost;
+        if (request.includeRenovationCosts() && request.propertyPrice() != null) {
+            BigDecimal reno = request.propertyPrice()
+                    .multiply(new BigDecimal("0.10")).setScale(0, RoundingMode.HALF_UP);
+            BigDecimal tax  = request.propertyPrice()
+                    .multiply(new BigDecimal("0.04")).setScale(0, RoundingMode.HALF_UP);
+            acquisitionCost = request.propertyPrice().add(reno).add(tax);
+        } else {
+            acquisitionCost = request.propertyPrice();
+        }
+
+        // loanGap = null means "no context → no capping"
+        BigDecimal loanGap = (acquisitionCost != null && request.ownContribution() != null)
+                ? acquisitionCost.subtract(orZero(request.ownContribution())).max(BigDecimal.ZERO)
+                : (acquisitionCost != null ? acquisitionCost : null);
+
+        // ── Calculate each loan component ─────────────────────────────────────
+        List<LoanComponentResult> componentResults = new ArrayList<>();
+        if (request.components() != null) {
+            for (LoanComponentRequest c : request.components()) {
+                // If the gap is already zero, adding more loans makes no sense
+                if (loanGap != null && loanGap.compareTo(BigDecimal.ZERO) <= 0) break;
+
+                // Auto-cap: only when no explicit amount was requested
+                LoanComponentRequest effective = c;
+                if (loanGap != null && c.requestedAmount() == null) {
+                    effective = new LoanComponentRequest(
+                            c.loanType(), loanGap, c.termYears(), c.interestRatePercent(),
+                            c.childrenExisting(), c.childrenUndertaken(), c.childrenBorn(),
+                            c.penaltyReferenceRatePercent());
+                }
+
+                LoanComponentResult result = calculatorFor(effective.loanType()).calculate(effective);
+                componentResults.add(result);
+
+                if (loanGap != null) {
+                    loanGap = loanGap.subtract(result.getApprovedAmount()).max(BigDecimal.ZERO);
+                }
+            }
+        }
 
         // ── Aggregates ────────────────────────────────────────────────────────
         BigDecimal totalLoan         = sum(componentResults, LoanComponentResult::getApprovedAmount);
@@ -72,7 +118,10 @@ public class LoanCalculatorService {
         BigDecimal totalForgiven     = sum(componentResults, LoanComponentResult::getTotalForgiven);
 
         BigDecimal ownContrib  = orZero(request.ownContribution());
-        BigDecimal fundingGap  = request.propertyPrice()
+        // Funding gap is relative to the *total acquisition cost* (includes renovation +
+        // transfer tax when the flag is on), so the user sees the true cash shortfall.
+        BigDecimal baseForGap  = acquisitionCost != null ? acquisitionCost : orZero(request.propertyPrice());
+        BigDecimal fundingGap  = baseForGap
                 .subtract(ownContrib)
                 .subtract(totalLoan);
 
@@ -97,16 +146,12 @@ public class LoanCalculatorService {
         BigDecimal renovationCosts;
         BigDecimal transferTax;
         BigDecimal totalAcquisitionCost;
-        if (request.includeRenovationCosts()) {
+        if (request.includeRenovationCosts() && request.propertyPrice() != null) {
             renovationCosts      = request.propertyPrice()
-                    .multiply(new BigDecimal("0.10"))
-                    .setScale(0, RoundingMode.HALF_UP);
+                    .multiply(new BigDecimal("0.10")).setScale(0, RoundingMode.HALF_UP);
             transferTax          = request.propertyPrice()
-                    .multiply(new BigDecimal("0.04"))
-                    .setScale(0, RoundingMode.HALF_UP);
-            totalAcquisitionCost = request.propertyPrice()
-                    .add(renovationCosts)
-                    .add(transferTax);
+                    .multiply(new BigDecimal("0.04")).setScale(0, RoundingMode.HALF_UP);
+            totalAcquisitionCost = acquisitionCost;  // already computed above
         } else {
             renovationCosts      = null;
             transferTax          = null;
