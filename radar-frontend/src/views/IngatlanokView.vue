@@ -1,8 +1,8 @@
 <template>
   <div>
 
-    <!-- ── Szűrő sáv ─────────────────────────────────────────────────────── -->
-    <div class="flex flex-wrap items-center gap-3 mb-6">
+    <!-- ── Szűrő sáv – 1. sor: státusz + rendezés + beállítás ───────────────── -->
+    <div class="flex flex-wrap items-center gap-3 mb-3">
       <button
         v-for="f in filters" :key="f.key"
         @click="setFilter(f.key)"
@@ -15,12 +15,58 @@
         <span class="ml-1.5 text-xs font-bold opacity-70">{{ counts[f.key] ?? '…' }}</span>
       </button>
 
-      <div class="ml-auto flex gap-2">
+      <div class="ml-auto flex items-center gap-2">
+        <!-- Sort control -->
+        <select v-model="sortOrder"
+                class="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-slate-400">
+          <option value="newest">📅 Legújabb</option>
+          <option value="price-asc">💰 Ár ↑ (olcsóbb)</option>
+          <option value="price-desc">💰 Ár ↓ (drágább)</option>
+        </select>
+
         <button @click="presetModal = true"
           class="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 rounded-full text-sm text-slate-600 hover:bg-slate-50 font-medium">
           ⚙ Alapbeállítás
         </button>
       </div>
+    </div>
+
+    <!-- ── Szűrő sáv – 2. sor: település szűrő ──────────────────────────────── -->
+    <div v-if="settlements.length > 1" class="flex flex-wrap items-center gap-2 mb-5">
+      <span class="text-xs text-slate-400 font-medium mr-1">📍 Település:</span>
+
+      <!-- "Összes" pill -->
+      <button
+        @click="selectedSettlements = []"
+        :class="selectedSettlements.length === 0
+          ? 'bg-slate-700 text-white'
+          : 'bg-white text-slate-500 border border-slate-200 hover:bg-slate-50'"
+        class="px-3 py-1 rounded-full text-xs font-medium transition-colors"
+      >
+        Összes
+      </button>
+
+      <!-- One pill per settlement -->
+      <button
+        v-for="s in settlements"
+        :key="s"
+        @click="toggleSettlement(s)"
+        :class="selectedSettlements.includes(s)
+          ? 'bg-slate-700 text-white shadow-sm'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
+        class="px-3 py-1 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5"
+      >
+        {{ s }}
+        <span class="opacity-60 font-normal" v-if="settlementCounts[s]">
+          {{ settlementCounts[s] }}
+        </span>
+      </button>
+
+      <!-- Active filter summary -->
+      <span v-if="selectedSettlements.length > 0"
+            class="ml-1 text-xs text-slate-400 italic">
+        — {{ filteredListings.length }} találat
+      </span>
     </div>
 
     <!-- ── Betöltés / üres ───────────────────────────────────────────────── -->
@@ -360,12 +406,15 @@ const LoanConfigForm = defineComponent({
 })
 
 // ── Állapot ───────────────────────────────────────────────────────────────────
-const activeFilter = ref('active')
-const listings     = ref([])
-const counts       = ref({})
-const loading      = ref(false)
-const page         = ref(1)
-const PER_PAGE     = 10
+const activeFilter        = ref('active')
+const listings            = ref([])
+const settlements         = ref([])   // all settlements from backend
+const selectedSettlements = ref([])   // currently selected settlement strings
+const sortOrder           = ref('newest') // 'newest' | 'price-asc' | 'price-desc'
+const counts              = ref({})
+const loading             = ref(false)
+const page                = ref(1)
+const PER_PAGE            = 10
 
 const loanResults  = ref({})    // { [listingId]: result }
 const loanLoading  = ref(new Set())
@@ -384,12 +433,57 @@ const hasPreset = computed(() => {
   try { return !!localStorage.getItem('loanPreset') } catch { return false }
 })
 
-const paginated = computed(() => {
-  const start = (page.value - 1) * PER_PAGE
-  return listings.value.slice(start, start + PER_PAGE)
+/** Extract settlement (everything before the first comma) from a location string. */
+function extractSettlement(location) {
+  if (!location) return ''
+  const comma = location.indexOf(',')
+  return (comma >= 0 ? location.slice(0, comma) : location).trim()
+}
+
+/** Count of listings per settlement in the current loaded set. */
+const settlementCounts = computed(() => {
+  const counts = {}
+  listings.value.forEach(l => {
+    const s = extractSettlement(l.location)
+    if (s) counts[s] = (counts[s] || 0) + 1
+  })
+  return counts
 })
 
-const totalPages = computed(() => Math.ceil(listings.value.length / PER_PAGE))
+/** Filter + sort pipeline applied before pagination. */
+const filteredListings = computed(() => {
+  let result = listings.value
+
+  // ── Settlement filter ─────────────────────────────────────────────────────
+  if (selectedSettlements.value.length > 0) {
+    result = result.filter(l => selectedSettlements.value.includes(extractSettlement(l.location)))
+  }
+
+  // ── Sort ──────────────────────────────────────────────────────────────────
+  if (sortOrder.value === 'price-asc' || sortOrder.value === 'price-desc') {
+    result = [...result].sort((a, b) => {
+      const pa = parsePrice(a.latestPrice)
+      const pb = parsePrice(b.latestPrice)
+      if (pa == null && pb == null) return 0
+      if (pa == null) return 1   // nulls go last
+      if (pb == null) return -1
+      return sortOrder.value === 'price-asc' ? pa - pb : pb - pa
+    })
+  }
+  // 'newest': backend already returns discoveredAt DESC – no client sort needed
+
+  return result
+})
+
+const paginated = computed(() => {
+  const start = (page.value - 1) * PER_PAGE
+  return filteredListings.value.slice(start, start + PER_PAGE)
+})
+
+const totalPages = computed(() => Math.ceil(filteredListings.value.length / PER_PAGE))
+
+// Reset to page 1 whenever filter or sort changes
+watch([selectedSettlements, sortOrder], () => { page.value = 1 })
 
 // ── Betöltés ──────────────────────────────────────────────────────────────────
 function setFilter(key) {
@@ -506,10 +600,20 @@ function savePreset() {
 }
 
 // ── Betöltés indítása ─────────────────────────────────────────────────────────
+function toggleSettlement(s) {
+  if (selectedSettlements.value.includes(s)) {
+    selectedSettlements.value = selectedSettlements.value.filter(x => x !== s)
+  } else {
+    selectedSettlements.value = [...selectedSettlements.value, s]
+  }
+}
+
 watch(activeFilter, loadListings)
 onMounted(() => {
   loadListings()
   loadCounts()
+  // Load settlements from backend
+  propertyApi.getSettlements().then(res => { settlements.value = res.data.data ?? [] })
   // Előbeállítás betöltése
   try {
     const stored = localStorage.getItem('loanPreset')

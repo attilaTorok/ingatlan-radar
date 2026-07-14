@@ -42,6 +42,16 @@ public class PropertyController {
         )));
     }
 
+    /**
+     * Returns an alphabetically sorted, deduplicated list of settlements (városok / falvak)
+     * extracted from all stored property locations.
+     * Used by the UI to populate the settlement filter pills.
+     */
+    @GetMapping("/settlements")
+    public ResponseEntity<ApiResponse<List<String>>> getSettlements() {
+        return ResponseEntity.ok(ApiResponse.ok(service.getSettlements()));
+    }
+
     @PatchMapping("/{id}/status")
     public ResponseEntity<ApiResponse<PropertyListing>> setStatus(
             @PathVariable String id,

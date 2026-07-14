@@ -28,4 +28,8 @@ public interface PropertyListingRepository extends JpaRepository<PropertyListing
     long countActive(@Param("excluded") ListingStatus excluded);
 
     long countByStatus(ListingStatus status);
+
+    /** All distinct non-null, non-empty location strings – used to derive the settlements list. */
+    @Query("SELECT DISTINCT l.location FROM PropertyListing l WHERE l.location IS NOT NULL AND l.location <> ''")
+    List<String> findDistinctLocations();
 }

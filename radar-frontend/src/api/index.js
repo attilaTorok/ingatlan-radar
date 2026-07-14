@@ -67,11 +67,12 @@ api.interceptors.response.use(
 // ── API methods ───────────────────────────────────────────────────────────────
 
 export const propertyApi = {
-  getActive:      ()             => api.get('/properties'),
-  getHighlighted: ()             => api.get('/properties/highlighted'),
-  getDiscarded:   ()             => api.get('/properties/discarded'),
-  getCounts:      ()             => api.get('/properties/counts'),
-  setStatus:      (id, status)   => api.patch(`/properties/${id}/status`, null, { params: { status } }),
+  getActive:       ()             => api.get('/properties'),
+  getHighlighted:  ()             => api.get('/properties/highlighted'),
+  getDiscarded:    ()             => api.get('/properties/discarded'),
+  getCounts:       ()             => api.get('/properties/counts'),
+  getSettlements:  ()             => api.get('/properties/settlements'),
+  setStatus:       (id, status)   => api.patch(`/properties/${id}/status`, null, { params: { status } }),
 }
 
 export const savingsApi = {

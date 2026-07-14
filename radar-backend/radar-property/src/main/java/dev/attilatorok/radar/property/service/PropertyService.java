@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -32,6 +33,24 @@ public class PropertyService {
     public long countActive()      { return repo.countActive(ListingStatus.DISCARDED); }
     public long countHighlighted() { return repo.countByStatus(ListingStatus.HIGHLIGHTED); }
     public long countDiscarded()   { return repo.countByStatus(ListingStatus.DISCARDED); }
+
+    /**
+     * Returns an alphabetically sorted, deduplicated list of settlements extracted from
+     * all stored property locations.  The settlement is the part of the {@code location}
+     * string before the first comma (e.g. {@code "Debrecen, Bem tér 1."} → {@code "Debrecen"}).
+     */
+    public List<String> getSettlements() {
+        return repo.findDistinctLocations()
+                .stream()
+                .map(loc -> {
+                    int comma = loc.indexOf(',');
+                    return (comma >= 0 ? loc.substring(0, comma) : loc).strip();
+                })
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .sorted()
+                .collect(Collectors.toList());
+    }
 
     @Transactional
     public PropertyListing setStatus(String id, ListingStatus status) {
