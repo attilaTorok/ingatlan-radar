@@ -1,97 +1,273 @@
 <template>
-  <div>
-    <h2 class="text-xl font-bold text-slate-700 mb-6">🏦 Loan Calculator</h2>
+  <div class="space-y-6">
+    <h2 class="text-xl font-bold text-slate-700">🏦 Loan Calculator</h2>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Input panel -->
-      <div class="bg-white rounded-2xl shadow p-6">
-        <h3 class="font-semibold text-slate-600 mb-4">Scenario inputs</h3>
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
 
-        <div class="space-y-4">
-          <Field label="Scenario name"          v-model="form.name"              type="text"   />
-          <Field label="Property price (HUF)"   v-model.number="form.propertyPrice"   type="number" :format="true" />
-          <Field label="Own contribution (HUF)" v-model.number="form.ownContribution" type="number" :format="true" />
-          <Field label="CSOK grant (HUF)"        v-model.number="form.csokAmount"      type="number" placeholder="0" :format="true" />
-          <Field label="Babaváró (HUF)"          v-model.number="form.babaVaroAmount"  type="number" placeholder="0" :format="true" />
-          <Field label="Interest rate (%)"       v-model.number="form.interestRatePercent" type="number" step="0.1" />
-          <Field label="Term (years)"            v-model.number="form.termYears"       type="number" />
+      <!-- ── LEFT / MAIN COLUMN ───────────────────────────────────────────── -->
+      <div class="xl:col-span-2 space-y-6">
 
-          <!-- Renovation / acquisition cost toggle -->
-          <label class="flex items-start gap-3 cursor-pointer select-none pt-1">
+        <!-- Scenario-level inputs -->
+        <div class="bg-white rounded-2xl shadow p-6">
+          <h3 class="font-semibold text-slate-600 mb-4">Scenario details</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <Field label="Scenario name" v-model="form.name" type="text" />
+            </div>
+            <Field label="Property price (HUF)"     v-model.number="form.propertyPrice"    type="number" :format="true" />
+            <Field label="Own contribution (HUF)"   v-model.number="form.ownContribution"  type="number" :format="true" />
+            <Field label="Net monthly income (HUF)" v-model.number="form.netMonthlyIncome" type="number" :format="true" />
+            <Field label="Notes (optional)"         v-model="form.notes"                   type="text" />
+          </div>
+
+          <!-- Renovation toggle -->
+          <label class="flex items-start gap-3 cursor-pointer select-none mt-5 pt-5 border-t border-slate-100">
             <input type="checkbox" v-model="form.includeRenovationCosts"
-                   class="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-700 accent-slate-700 cursor-pointer" />
+                   class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-700 cursor-pointer shrink-0" />
             <span class="text-sm text-slate-600">
               <span class="font-medium">Include renovation &amp; acquisition costs</span>
               <span class="block text-xs text-slate-400 mt-0.5">
-                Adds <strong>10 % renovation</strong> + <strong>4 % transfer tax</strong>
-                on top of the property price (e.g. 80 M → 88 M + 3.2 M = 91.2 M total)
+                Adds <strong>10 % renovation reserve</strong> + <strong>4 % transfer tax (illeték)</strong>
+                on top of the property price&nbsp;— e.g. 80 M → 91.2 M total.
               </span>
             </span>
           </label>
         </div>
 
-        <div class="flex gap-3 mt-6">
-          <button @click="calculate"
-                  class="flex-1 py-2 bg-slate-800 text-white rounded-xl text-sm font-semibold hover:bg-slate-700">
-            Calculate
+        <!-- Loan type cards -->
+        <div>
+          <h3 class="font-semibold text-slate-600 mb-3">Select loan products</h3>
+
+          <div v-if="loadingTypes" class="text-center text-slate-400 py-10 text-sm">
+            Loading loan types…
+          </div>
+
+          <div v-else-if="typeError"
+               class="bg-red-50 border border-red-200 text-red-600 rounded-xl p-4 text-sm">
+            {{ typeError }}
+          </div>
+
+          <div v-else class="space-y-3">
+            <div v-for="comp in components" :key="comp.code"
+                 class="bg-white rounded-2xl shadow overflow-hidden border-2 transition-all duration-150"
+                 :class="comp.enabled ? 'border-slate-700' : 'border-transparent'">
+
+              <!-- Card header / toggle row -->
+              <div class="flex items-start gap-4 px-6 py-4 cursor-pointer"
+                   @click="comp.enabled = !comp.enabled">
+                <div class="pt-0.5 shrink-0">
+                  <input type="checkbox" :checked="comp.enabled"
+                         @click.stop="comp.enabled = !comp.enabled"
+                         class="h-5 w-5 rounded border-slate-300 accent-slate-700 cursor-pointer" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-slate-700">{{ comp.displayName }}</p>
+                  <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">{{ comp.notes }}</p>
+                </div>
+                <div class="shrink-0 text-right text-xs text-slate-500 space-y-0.5">
+                  <p class="font-semibold text-slate-700">
+                    {{ comp.fixedInterestRatePercent != null ? comp.fixedInterestRatePercent + ' %' : 'Piaci kamat' }}
+                  </p>
+                  <p v-if="comp.maxAmount">max {{ fmtShort(comp.maxAmount) }}</p>
+                  <p>max {{ comp.maxTermYears }} év</p>
+                </div>
+              </div>
+
+              <!-- Expanded detail fields -->
+              <transition name="slide">
+                <div v-if="comp.enabled"
+                     class="border-t border-slate-100 px-6 pt-4 pb-5 grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50/60">
+
+                  <Field :label="comp.maxAmount
+                                  ? `Amount (HUF, max ${fmtShort(comp.maxAmount)})`
+                                  : 'Amount (HUF)'"
+                         v-model.number="comp.requestedAmount"
+                         type="number" :format="true"
+                         :placeholder="comp.maxAmount
+                                         ? `Leave blank for max (${fmtShort(comp.maxAmount)})`
+                                         : 'Enter amount'" />
+
+                  <Field :label="`Term (years, max ${comp.maxTermYears})`"
+                         v-model.number="comp.termYears"
+                         type="number"
+                         :placeholder="`Leave blank for max (${comp.maxTermYears})`" />
+
+                  <!-- Piaci: user must supply rate -->
+                  <Field v-if="comp.requiresUserRate"
+                         label="Interest rate (%) — required"
+                         v-model.number="comp.interestRatePercent"
+                         type="number" step="0.1" placeholder="e.g. 7.0" />
+
+                  <!-- Child-event fields: BABAVARO + CSOK_PLUSZ -->
+                  <template v-if="comp.hasChildEvents">
+                    <Field v-if="comp.code === 'CSOK_PLUSZ'"
+                           label="Existing children"
+                           v-model.number="comp.childrenExisting"
+                           type="number" placeholder="0" />
+
+                    <Field :label="comp.code === 'BABAVARO'
+                                    ? 'Children committed to having'
+                                    : 'Total children (existing + committed)'"
+                           v-model.number="comp.childrenUndertaken"
+                           type="number" placeholder="0" />
+
+                    <Field label="Children born since application"
+                           v-model.number="comp.childrenBorn"
+                           type="number" placeholder="0" />
+
+                    <!-- Babaváró penalty mode -->
+                    <div v-if="comp.code === 'BABAVARO'" class="sm:col-span-2">
+                      <Field label="Penalty reference rate (%, default 12 %)"
+                             v-model.number="comp.penaltyReferenceRatePercent"
+                             type="number" step="0.1" placeholder="12" />
+                      <p class="text-xs text-slate-400 mt-1">
+                        Fill in only to model the "no child born within 5 years" penalty scenario.
+                      </p>
+                    </div>
+                  </template>
+
+                </div>
+              </transition>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-3">
+          <button @click="calculate" :disabled="calculating || !canCalculate"
+                  class="flex-1 py-3 bg-slate-800 text-white rounded-xl text-sm font-semibold
+                         hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            {{ calculating ? '⏳ Calculating…' : '⚡ Calculate scenario' }}
+          </button>
+          <button @click="resetForm"
+                  class="px-5 py-3 border border-slate-200 text-slate-500 rounded-xl text-sm
+                         hover:bg-slate-50 transition-colors">
+            Reset
           </button>
         </div>
+
+        <p v-if="calcError"
+           class="text-red-500 text-sm bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+          {{ calcError }}
+        </p>
       </div>
 
-      <!-- Result panel -->
-      <div class="bg-white rounded-2xl shadow p-6">
-        <h3 class="font-semibold text-slate-600 mb-4">Results</h3>
+      <!-- ── RIGHT COLUMN: results ─────────────────────────────────────────── -->
+      <div class="xl:sticky xl:top-6 space-y-4">
+        <div class="bg-white rounded-2xl shadow p-6">
+          <h3 class="font-semibold text-slate-600 mb-4">Results</h3>
 
-        <div v-if="!result" class="h-full flex items-center justify-center text-slate-300 text-sm">
-          Fill in the form and click Calculate.
-        </div>
-
-        <div v-else class="space-y-4">
-          <Stat label="Loan amount needed"    :value="fmt(result.totalLoanAmount)"           big />
-          <Stat label="Monthly payment"       :value="fmt(result.totalMonthlyPayment)"        big accent />
-          <Stat label="Total repayment"       :value="fmt(result.totalEffectiveRepayment)" />
-          <Stat label="Funding gap"           :value="fmt(result.fundingGap)" />
-
-          <!-- Acquisition cost breakdown (only shown when renovation flag is on) -->
-          <div v-if="result.renovationCosts != null"
-               class="rounded-xl bg-amber-50 border border-amber-200 p-4 space-y-1 text-sm">
-            <p class="font-semibold text-amber-800 mb-2">📐 Acquisition cost breakdown</p>
-            <div class="flex justify-between text-slate-600">
-              <span>Property price</span>
-              <span class="font-medium">{{ fmt(result.propertyPrice) }}</span>
-            </div>
-            <div class="flex justify-between text-slate-600">
-              <span>Renovation reserve (10 %)</span>
-              <span class="font-medium text-amber-700">+ {{ fmt(result.renovationCosts) }}</span>
-            </div>
-            <div class="flex justify-between text-slate-600">
-              <span>Transfer tax / illeték (4 %)</span>
-              <span class="font-medium text-amber-700">+ {{ fmt(result.transferTax) }}</span>
-            </div>
-            <div class="flex justify-between border-t border-amber-200 pt-2 mt-1 font-bold text-amber-900">
-              <span>Total acquisition cost</span>
-              <span>{{ fmt(result.totalAcquisitionCost) }}</span>
-            </div>
+          <div v-if="!result" class="flex flex-col items-center justify-center py-12 text-center">
+            <p class="text-3xl mb-2">🏗️</p>
+            <p class="text-slate-400 text-sm">
+              Configure your scenario and click <strong>Calculate</strong>.
+            </p>
           </div>
 
-          <div class="pt-4 border-t border-slate-100 text-xs text-slate-400 space-y-1">
-            <p>Property: {{ fmt(result.propertyPrice) }}</p>
-            <p>Own cash: {{ fmt(result.ownContribution) }}</p>
-            <p v-if="result.jtmNote" class="italic">{{ result.jtmNote }}</p>
-            <p v-if="result.jtmExceeded" class="text-red-500 font-semibold">⚠ Monthly payment exceeds JTM limit!</p>
+          <div v-else class="space-y-5">
+
+            <!-- Aggregate stats -->
+            <div class="space-y-3">
+              <Stat label="Total loan amount"         :value="fmt(result.totalLoanAmount)" big />
+              <Stat label="Monthly payment (Year 1)"  :value="fmt(result.totalMonthlyPaymentYear1)" />
+              <Stat label="Monthly payment (Year 2+)" :value="fmt(result.totalMonthlyPayment)" big accent />
+              <Stat label="Total effective repayment" :value="fmt(result.totalEffectiveRepayment)" />
+              <Stat v-if="result.totalForgiven && result.totalForgiven !== '0'"
+                    label="Total principal forgiven"
+                    :value="fmt(result.totalForgiven)" />
+            </div>
+
+            <!-- Funding gap banner -->
+            <div class="rounded-xl px-4 py-3 text-sm font-medium"
+                 :class="result.fundingGap > 0
+                   ? 'bg-red-50 border border-red-200 text-red-700'
+                   : 'bg-emerald-50 border border-emerald-200 text-emerald-700'">
+              <span v-if="result.fundingGap > 0">
+                ⚠ Funding gap: {{ fmt(result.fundingGap) }} still needs to be covered
+              </span>
+              <span v-else-if="result.fundingGap < 0">
+                ✅ Fully funded ({{ fmt(Math.abs(result.fundingGap)) }} surplus)
+              </span>
+              <span v-else>✅ Exactly funded — no gap</span>
+            </div>
+
+            <!-- JTM -->
+            <div v-if="result.jtmNote"
+                 class="text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2 leading-relaxed">
+              {{ result.jtmNote }}
+            </div>
+            <div v-if="result.jtmExceeded"
+                 class="bg-orange-50 border border-orange-200 text-orange-700 rounded-xl px-4 py-3 text-sm font-medium">
+              ⚠ Monthly payment exceeds your JTM limit!
+            </div>
+
+            <!-- Renovation / acquisition cost breakdown -->
+            <div v-if="result.renovationCosts != null"
+                 class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm space-y-1">
+              <p class="font-semibold text-amber-800 mb-2">📐 Total acquisition cost</p>
+              <div class="flex justify-between text-slate-600">
+                <span>Property price</span>
+                <span class="font-medium">{{ fmt(result.propertyPrice) }}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Renovation reserve (10 %)</span>
+                <span class="font-medium text-amber-700">+ {{ fmt(result.renovationCosts) }}</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>Transfer tax / illeték (4 %)</span>
+                <span class="font-medium text-amber-700">+ {{ fmt(result.transferTax) }}</span>
+              </div>
+              <div class="flex justify-between border-t border-amber-200 pt-2 mt-1 font-bold text-amber-900">
+                <span>All-in acquisition cost</span>
+                <span>{{ fmt(result.totalAcquisitionCost) }}</span>
+              </div>
+            </div>
+
+            <!-- Per-component breakdown -->
+            <div v-if="result.components?.length" class="space-y-2">
+              <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Per-loan breakdown</p>
+              <div v-for="c in result.components" :key="c.loanType"
+                   class="bg-slate-50 rounded-xl p-4 text-sm space-y-1.5">
+                <p class="font-semibold text-slate-700">{{ c.loanTypeName }}</p>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-500">
+                  <span>Approved</span>      <span class="text-right font-medium text-slate-700">{{ fmt(c.approvedAmount) }}</span>
+                  <span>Rate</span>          <span class="text-right">{{ c.interestRatePercent }} %</span>
+                  <span>Term</span>          <span class="text-right">{{ c.termYears }} yr</span>
+                  <span>Monthly (Y2+)</span> <span class="text-right font-medium text-emerald-700">{{ fmt(c.monthlyPaymentFromYear2) }}</span>
+                  <template v-if="c.totalForgiven && c.totalForgiven !== '0'">
+                    <span>Forgiven</span>    <span class="text-right font-medium text-emerald-600">{{ fmt(c.totalForgiven) }}</span>
+                  </template>
+                  <template v-if="c.amountCapped">
+                    <span class="col-span-2 text-orange-500 font-medium">⚠ Amount capped to statutory max</span>
+                  </template>
+                </div>
+                <!-- Events -->
+                <div v-if="c.events?.length" class="mt-2 pt-2 border-t border-slate-200 space-y-1">
+                  <p class="text-xs font-medium text-slate-500">Child-birth events:</p>
+                  <p v-for="(ev, i) in c.events" :key="i"
+                     class="text-xs text-slate-400 leading-snug">
+                    • {{ ev.description }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
+
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, defineComponent, h } from 'vue'
+import { ref, computed, onMounted, defineComponent, h } from 'vue'
 import { loanApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
 
-// Tiny inline helper components
+// ── Inline helper components ──────────────────────────────────────────────────
+
 const Field = defineComponent({
   props: ['label', 'modelValue', 'type', 'placeholder', 'step', 'format'],
   emits: ['update:modelValue'],
@@ -101,13 +277,19 @@ const Field = defineComponent({
       return h('div', [
         h('label', { class: 'block text-xs text-slate-500 mb-1 font-medium' }, props.label),
         h('input', {
-          class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400',
+          class: 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400 bg-white',
           type: isFormatted ? 'text' : (props.type ?? 'text'),
           inputmode: isFormatted ? 'numeric' : undefined,
           placeholder: props.placeholder ?? '',
-          step: isFormatted ? undefined : props.step,
-          value: isFormatted ? formatNum(props.modelValue) : props.modelValue,
-          onInput: e => emit('update:modelValue', isFormatted ? parseNum(e.target.value) : e.target.value),
+          step: isFormatted ? undefined : (props.step ?? undefined),
+          value: isFormatted ? formatNum(props.modelValue) : (props.modelValue ?? ''),
+          onInput: e => emit('update:modelValue',
+            isFormatted
+              ? parseNum(e.target.value)
+              : (props.type === 'number'
+                  ? (e.target.value === '' ? null : Number(e.target.value))
+                  : e.target.value)
+          ),
         }),
       ])
     }
@@ -129,26 +311,132 @@ const Stat = defineComponent({
   },
 })
 
+// ── State ─────────────────────────────────────────────────────────────────────
+
+const loadingTypes = ref(true)
+const typeError    = ref(null)
+const calculating  = ref(false)
+const calcError    = ref(null)
+const result       = ref(null)
+
 const form = ref({
   name: '',
   propertyPrice: null,
   ownContribution: null,
-  csokAmount: null,
-  babaVaroAmount: null,
-  interestRatePercent: null,
-  termYears: null,
+  netMonthlyIncome: null,
+  notes: '',
   includeRenovationCosts: false,
 })
 
-const result    = ref(null)
+// One reactive entry per loan type, initialised from GET /api/loan/types
+const components = ref([])
+
+// ── Lifecycle ─────────────────────────────────────────────────────────────────
+
+onMounted(async () => {
+  try {
+    const res = await loanApi.getTypes()
+    components.value = (res.data.data ?? []).map(lt => ({
+      // metadata from API
+      code:                     lt.code,
+      displayName:              lt.displayName,
+      fixedInterestRatePercent: lt.fixedInterestRatePercent,
+      maxAmount:                lt.maxAmount,
+      maxTermYears:             lt.maxTermYears,
+      requiresUserRate:         lt.requiresUserRate,
+      hasChildEvents:           lt.hasChildEvents,
+      notes:                    lt.notes,
+      // user inputs (all start empty/off)
+      enabled:                     false,
+      requestedAmount:             null,
+      termYears:                   null,
+      interestRatePercent:         null,
+      childrenExisting:            null,
+      childrenUndertaken:          null,
+      childrenBorn:                null,
+      penaltyReferenceRatePercent: null,
+    }))
+  } catch {
+    typeError.value = 'Could not load loan types from the server. Is the backend running?'
+  } finally {
+    loadingTypes.value = false
+  }
+})
+
+// ── Computed ──────────────────────────────────────────────────────────────────
+
+const canCalculate = computed(() =>
+  form.value.propertyPrice > 0 && components.value.some(c => c.enabled)
+)
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+
+async function calculate() {
+  calcError.value = null
+  calculating.value = true
+  try {
+    const payload = {
+      name:                   form.value.name || 'Untitled scenario',
+      propertyPrice:          form.value.propertyPrice,
+      ownContribution:        form.value.ownContribution,
+      netMonthlyIncome:       form.value.netMonthlyIncome,
+      notes:                  form.value.notes || null,
+      includeRenovationCosts: form.value.includeRenovationCosts,
+      components: components.value
+        .filter(c => c.enabled)
+        .map(c => ({
+          loanType:                    c.code,
+          requestedAmount:             c.requestedAmount             || null,
+          termYears:                   c.termYears                   || null,
+          interestRatePercent:         c.interestRatePercent         || null,
+          childrenExisting:            c.childrenExisting            ?? null,
+          childrenUndertaken:          c.childrenUndertaken          ?? null,
+          childrenBorn:                c.childrenBorn                ?? null,
+          penaltyReferenceRatePercent: c.penaltyReferenceRatePercent || null,
+        })),
+    }
+    const res = await loanApi.calculate(payload)
+    result.value = res.data.data
+  } catch (e) {
+    calcError.value = e?.response?.data?.message ?? 'Calculation failed — check the backend logs.'
+  } finally {
+    calculating.value = false
+  }
+}
+
+function resetForm() {
+  form.value = { name: '', propertyPrice: null, ownContribution: null, netMonthlyIncome: null, notes: '', includeRenovationCosts: false }
+  components.value.forEach(c => Object.assign(c, {
+    enabled: false, requestedAmount: null, termYears: null, interestRatePercent: null,
+    childrenExisting: null, childrenUndertaken: null, childrenBorn: null, penaltyReferenceRatePercent: null,
+  }))
+  result.value  = null
+  calcError.value = null
+}
+
+// ── Formatting ────────────────────────────────────────────────────────────────
 
 const fmt = (val) => val != null
   ? new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 }).format(val)
   : '–'
 
-async function calculate() {
-  const res = await loanApi.calculate({ ...form.value })
-  result.value = res.data.data
+function fmtShort(val) {
+  if (val == null) return '–'
+  const n = Number(val)
+  if (n >= 1_000_000) return (n / 1_000_000).toLocaleString('hu-HU', { maximumFractionDigits: 0 }) + ' M'
+  if (n >= 1_000)     return (n / 1_000).toLocaleString('hu-HU', { maximumFractionDigits: 0 }) + ' E'
+  return String(n)
 }
 </script>
 
+<style scoped>
+.slide-enter-active,
+.slide-leave-active {
+  transition: max-height 0.25s ease, opacity 0.2s ease;
+  overflow: hidden;
+}
+.slide-enter-from,
+.slide-leave-to  { max-height: 0;    opacity: 0; }
+.slide-enter-to,
+.slide-leave-from { max-height: 900px; opacity: 1; }
+</style>
