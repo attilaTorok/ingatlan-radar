@@ -218,6 +218,9 @@
 import { ref, computed, watch, onMounted, defineComponent, h } from 'vue'
 import { propertyApi, portfolioApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
+import { useToast } from '../composables/useToast.js'
+
+const { warning: toastWarning, success: toastSuccess } = useToast()
 
 // ── Formázó ───────────────────────────────────────────────────────────────────
 const fmt = (val) => val != null
@@ -413,13 +416,9 @@ async function loadCounts() {
 }
 
 async function setStatus(listing, status) {
-  try {
-    await propertyApi.setStatus(listing.id, status)
-    await Promise.all([loadListings(), loadCounts()])
-  } catch (e) {
-    const msg = e?.response?.data?.message || e?.message || 'Ismeretlen hiba'
-    alert(`Státusz módosítása sikertelen: ${msg}`)
-  }
+  await propertyApi.setStatus(listing.id, status)
+  await Promise.all([loadListings(), loadCounts()])
+  toastSuccess(status === 'HIGHLIGHTED' ? '⭐ Kiemelve!' : status === 'DISCARDED' ? '✕ Eldobva.' : '↩ Visszaállítva.')
 }
 
 // ── Hitel-számítás ─────────────────────────────────────────────────────────────
@@ -462,7 +461,7 @@ function buildRequest(listing, config) {
 async function callCalc(listing, config) {
   const req = buildRequest(listing, config)
   if (!req.propertyPrice) {
-    alert('Nem sikerült felismerni az ingatlan árát. Kérjük ellenőrizze az adatokat.')
+    toastWarning('Nem sikerült felismerni az ingatlan árát. Kérjük ellenőrizze az adatokat.')
     return
   }
   loanLoading.value = new Set([...loanLoading.value, listing.id])
@@ -491,13 +490,13 @@ async function runCalc() {
 }
 
 async function calcWithPreset(listing) {
+  const stored = localStorage.getItem('loanPreset')
+  if (!stored) return
   try {
-    const stored = localStorage.getItem('loanPreset')
-    if (!stored) return
     const config = JSON.parse(stored)
     await callCalc(listing, config)
-  } catch (e) {
-    console.error('Előbeállítás hiba:', e)
+  } catch {
+    toastWarning('Az előbeállítás nem olvasható – kérjük állítsa be újra.')
   }
 }
 

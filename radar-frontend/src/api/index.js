@@ -1,7 +1,70 @@
 import axios from 'axios'
+import { ref } from 'vue'
+import { useToast } from '../composables/useToast.js'
+
+const { error: toastError } = useToast()
 
 // All requests go to /api/* – Vite proxies them to http://localhost:8080 in dev.
 const api = axios.create({ baseURL: '/api' })
+
+// ── Global loading state ──────────────────────────────────────────────────────
+// Counts in-flight requests; drives the loading bar in App.vue.
+export const globalLoading = ref(false)
+let _pending = 0
+
+// ── Request interceptor: increment pending counter ────────────────────────────
+api.interceptors.request.use(
+  config => {
+    _pending++
+    globalLoading.value = true
+    return config
+  },
+  err => {
+    _pending = Math.max(0, _pending - 1)
+    if (!_pending) globalLoading.value = false
+    return Promise.reject(err)
+  }
+)
+
+// ── Response interceptor: decrement counter + toast on every error ────────────
+api.interceptors.response.use(
+  response => {
+    _pending = Math.max(0, _pending - 1)
+    if (!_pending) globalLoading.value = false
+    return response
+  },
+  err => {
+    _pending = Math.max(0, _pending - 1)
+    if (!_pending) globalLoading.value = false
+
+    // Build a user-friendly Hungarian message
+    const res = err.response
+    let msg
+
+    if (!res) {
+      // Network / CORS / server completely down
+      msg = 'Kapcsolati hiba – a szerver nem érhető el. Ellenőrizze, hogy a backend fut-e.'
+    } else {
+      const serverMsg = res.data?.message || res.data?.error || null
+      switch (res.status) {
+        case 400: msg = serverMsg || 'Érvénytelen kérés (400).'; break
+        case 401: msg = 'Bejelentkezés szükséges (401).'; break
+        case 403: msg = 'Hozzáférés megtagadva (403).'; break
+        case 404: msg = serverMsg || 'A kért erőforrás nem található (404).'; break
+        case 409: msg = serverMsg || 'Ütköző adat (409).'; break
+        case 422: msg = serverMsg || 'Érvényesítési hiba (422).'; break
+        case 500: msg = 'Szerverhiba (500) – kérjük próbálja újra.'; break
+        case 503: msg = 'A szerver jelenleg nem elérhető (503).'; break
+        default:  msg = serverMsg || `Váratlan hiba (${res.status}).`
+      }
+    }
+
+    toastError(msg)
+    return Promise.reject(err)
+  }
+)
+
+// ── API methods ───────────────────────────────────────────────────────────────
 
 export const propertyApi = {
   getActive:      ()             => api.get('/properties'),

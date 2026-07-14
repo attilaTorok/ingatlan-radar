@@ -16,6 +16,18 @@
             {{ tab.icon }} {{ tab.label }}
           </RouterLink>
         </nav>
+
+        <!-- Global loading spinner -->
+        <div class="ml-auto flex items-center gap-2" v-show="globalLoading">
+          <div class="w-4 h-4 border-2 border-white/25 border-t-white rounded-full animate-spin" />
+          <span class="text-white/60 text-xs">Betöltés…</span>
+        </div>
+      </div>
+
+      <!-- Thin progress bar at the bottom of the header -->
+      <div class="h-0.5 bg-slate-700 overflow-hidden">
+        <div class="h-full bg-emerald-400 transition-all duration-300 ease-in-out"
+             :class="globalLoading ? 'w-full opacity-100 animate-pulse' : 'w-0 opacity-0'" />
       </div>
     </header>
 
@@ -23,10 +35,16 @@
     <main class="max-w-screen-2xl mx-auto px-6 py-8">
       <RouterView />
     </main>
+
+    <!-- ── Global toast container ── -->
+    <ToastContainer />
   </div>
 </template>
 
 <script setup>
+import ToastContainer from './components/ToastContainer.vue'
+import { globalLoading } from './api/index.js'
+
 const tabs = [
   { to: '/ingatlanok',     icon: '🏠', label: 'Ingatlanok'     },
   { to: '/megtakaritasok', icon: '💰', label: 'Megtakarítások' },
