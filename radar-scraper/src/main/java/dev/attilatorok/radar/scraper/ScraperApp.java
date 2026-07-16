@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Application entry-point.
@@ -46,6 +47,16 @@ public class ScraperApp {
             DatabaseManager.PersistenceResult result = db.persistListings(listings, discardedIds);
             log.info("Done – {} new listing(s) staged, {} price change(s) staged, {} skipped.",
                     result.newStaged(), result.priceChanges(), result.skipped());
+
+            // 5 – Compare scraped IDs against the full staging DB to detect removed listings.
+            //     Any listing present in the staging DB but absent from this run is flagged
+            //     possibly_removed = true.  Listings that reappear have the flag cleared.
+            Set<String> scrapedIds = listings.stream()
+                    .map(ScrapedListing::id)
+                    .collect(Collectors.toSet());
+            DatabaseManager.PossiblyRemovedResult removedResult = db.markPossiblyRemoved(scrapedIds);
+            log.info("Possibly-removed check – {} newly flagged, {} flag(s) cleared.",
+                    removedResult.markedRemoved(), removedResult.markedBack());
 
         } catch (Exception e) {
             log.error("Fatal error during scraping run.", e);

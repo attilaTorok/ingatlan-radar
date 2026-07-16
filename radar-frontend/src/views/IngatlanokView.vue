@@ -99,10 +99,22 @@
                 class="absolute bottom-2 left-2 bg-blue-600/80 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
             {{ l.priceChangeCount }}×
           </span>
+          <!-- Possibly-removed warning badge on the image -->
+          <span v-if="l.possiblyRemoved"
+                class="absolute bottom-2 right-2 bg-orange-500/90 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-tight">
+            ⚠ Eltűnt?
+          </span>
         </div>
 
         <!-- Részletek -->
         <div class="flex-1 p-5 flex flex-col gap-2 min-w-0">
+
+          <!-- Possibly-removed warning banner (visible at the top of the details column) -->
+          <div v-if="l.possiblyRemoved"
+               class="flex items-center gap-1.5 bg-orange-50 border border-orange-200 text-orange-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+            ⚠ Lehetséges hogy már nem létezik
+          </div>
+
           <p class="text-xl font-extrabold text-emerald-700 leading-tight">{{ l.latestPrice || '–' }}</p>
           <p v-if="l.originalPrice && l.originalPrice !== l.latestPrice"
              class="text-xs text-slate-400 line-through -mt-1">Volt: {{ l.originalPrice }}</p>

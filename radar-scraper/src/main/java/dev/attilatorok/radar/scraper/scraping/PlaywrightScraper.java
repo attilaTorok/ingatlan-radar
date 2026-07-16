@@ -48,6 +48,14 @@ public class PlaywrightScraper implements AutoCloseable {
         ", div.listing-card" +
         ", article.listing-card" +
         ", [class*='listing-card']:not(script):not(style)";
+    private static final String[] NEXT_PAGE_SELECTORS = {
+        "a[aria-label='Következő oldal']",
+        "a[onclick*='paginationNextPageClickEvent']",
+        "a[rel='next']",
+        "[class*='pagination'] a[class*='next']",
+        ".pagination__next a",
+        "li.next a",
+    };
     private final AppConfig  config;
     private final Playwright playwright;
     private final Browser    browser;
@@ -71,21 +79,20 @@ public class PlaywrightScraper implements AutoCloseable {
                         .setTimezoneId("Europe/Budapest"));
         Page page = context.newPage();
         page.route("**/*.{png,jpg,jpeg,gif,webp,svg,woff,woff2,ttf,eot,otf}", Route::abort);
-        String currentUrl = config.getFilterUrl();
-        log.info("Starting at: {}", currentUrl);
-        page.navigate(currentUrl, new Page.NavigateOptions()
+        String startUrl = config.getFilterUrl();
+        log.info("Starting at: {}", startUrl);
+        page.navigate(startUrl, new Page.NavigateOptions()
                 .setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
         acceptCookiesIfNeeded(page);
         int pageNum = 1;
-        while (currentUrl != null && pageNum <= config.getMaxPages()) {
-            if (pageNum > 1) {
-                log.info("Scraping page {}: {}", pageNum, currentUrl);
-                page.navigate(currentUrl, new Page.NavigateOptions()
-                        .setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
-            } else {
-                log.info("Scraping page 1 (already loaded).");
+        while (pageNum <= config.getMaxPages()) {
+            log.info("Scraping page {} | URL: {}", pageNum, page.url());
+            log.debug("Page title: '{}'", page.title());
+            if (isBlockedPage(page)) {
+                log.warn("Access-blocked page detected on page {} – bot detection triggered. Stopping.", pageNum);
+                saveScreenshot(page, "scraper-blocked-page" + pageNum);
+                break;
             }
-            log.debug("Page title: '{}' | URL: {}", page.title(), page.url());
             if (!waitForListings(page, pageNum)) {
                 break;
             }
@@ -104,7 +111,14 @@ public class PlaywrightScraper implements AutoCloseable {
             log.info("Page {} - {} listing(s) extracted, {} active after filtering.",
                     pageNum, pageListings.size(), activeListings.size());
             all.addAll(activeListings);
-            currentUrl = resolveNextPageUrl(page);
+            if (pageNum >= config.getMaxPages()) {
+                break;
+            }
+            // Use click-based navigation to carry proper Referer header and
+            // avoid bot-detection that triggers on direct page.navigate() calls.
+            if (!clickNextPage(page, pageNum)) {
+                break;
+            }
             pageNum++;
         }
         context.close();
@@ -233,28 +247,86 @@ public class PlaywrightScraper implements AutoCloseable {
         return listings;
     }
     private String resolveNextPageUrl(Page page) {
-        try {
-            // ingatlan.com pagination: <a aria-label="Következő oldal" href="...?page=N">
-            ElementHandle next = page.querySelector(
-                    "a[aria-label='Következő oldal']" +
-                    ", a[onclick*='paginationNextPageClickEvent']" +
-                    ", a[rel='next']" +
-                    ", [class*='pagination'] a[class*='next']" +
-                    ", .pagination__next a" +
-                    ", li.next a");
-            if (next != null) {
-                String href = next.getAttribute("href");
-                if (href != null && !href.isBlank()) {
-                    String url = href.startsWith("http") ? href : BASE_URL + href;
-                    log.info("Next page found: {}", url);
-                    return url;
+        for (String sel : NEXT_PAGE_SELECTORS) {
+            try {
+                ElementHandle next = page.querySelector(sel);
+                if (next != null) {
+                    String href = next.getAttribute("href");
+                    if (href != null && !href.isBlank()) {
+                        return href.startsWith("http") ? href : BASE_URL + href;
+                    }
                 }
-            }
-            log.info("No next page link found – this was the last page.");
-        } catch (PlaywrightException e) {
-            log.debug("Could not resolve next-page link: {}", e.getMessage());
+            } catch (PlaywrightException ignored) {}
         }
         return null;
+    }
+    /**
+     * Clicks the "Következő oldal" (Next page) pagination button and waits for
+     * the browser to finish loading the next page.  Using a real click keeps the
+     * Referer header intact and prevents the bot-detection block that fires on
+     * a plain {@code page.navigate(url)} call.
+     *
+     * @return {@code true} if the next page was reached successfully,
+     *         {@code false} if no next-page link was found or navigation failed.
+     */
+    private boolean clickNextPage(Page page, int currentPageNum) {
+        ElementHandle nextLink = null;
+        for (String sel : NEXT_PAGE_SELECTORS) {
+            try {
+                nextLink = page.querySelector(sel);
+                if (nextLink != null) break;
+            } catch (PlaywrightException ignored) {}
+        }
+        if (nextLink == null) {
+            log.info("No next-page link found – page {} was the last page.", currentPageNum);
+            return false;
+        }
+        try {
+            // Scroll the button into view to mimic real user behaviour.
+            nextLink.scrollIntoViewIfNeeded();
+            // Small random pause before clicking (1–2.5 s).
+            long pause = 1000L + (long) (Math.random() * 1500);
+            log.debug("Waiting {}ms before clicking next-page link.", pause);
+            page.waitForTimeout(pause);
+            // Click and wait for navigation in one atomic operation so Playwright
+            // can associate the click event with the resulting navigation.
+            final ElementHandle linkToClick = nextLink;
+            page.waitForNavigation(
+                    new Page.WaitForNavigationOptions()
+                            .setWaitUntil(WaitUntilState.DOMCONTENTLOADED)
+                            .setTimeout(30_000),
+                    linkToClick::click);
+            log.info("Navigated to page {} via next-page click | URL: {}",
+                    currentPageNum + 1, page.url());
+            return true;
+        } catch (PlaywrightException e) {
+            log.warn("Failed to click next-page link from page {}: {}", currentPageNum, e.getMessage());
+            saveScreenshot(page, "scraper-nextpage-fail-page" + currentPageNum);
+            return false;
+        }
+    }
+    /**
+     * Returns {@code true} when ingatlan.com has served the bot-detection
+     * "access blocked" page instead of the real listing page.
+     */
+    private boolean isBlockedPage(Page page) {
+        try {
+            String title = page.title();
+            if (title != null && (title.contains("Nem elérhető oldal")
+                    || title.contains("Page not available"))) {
+                return true;
+            }
+            // Secondary check: the blocked page always contains this heading text.
+            ElementHandle heading = page.querySelector("h1.hungarian-text, h1.english-text");
+            if (heading != null) {
+                String text = heading.textContent();
+                if (text != null && (text.contains("nem tudod elérni")
+                        || text.contains("cannot access this page"))) {
+                    return true;
+                }
+            }
+        } catch (PlaywrightException ignored) {}
+        return false;
     }
     private boolean waitForListings(Page page, int pageNum) {
         try {

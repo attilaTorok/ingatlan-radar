@@ -5,8 +5,10 @@ import dev.attilatorok.radar.scraper.model.ScrapedListing;
 import lombok.extern.slf4j.Slf4j;
 
 import java.sql.*;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -64,22 +66,24 @@ public class DatabaseManager implements AutoCloseable {
 
             stmt.execute("""
                     CREATE TABLE IF NOT EXISTS STAGING_LISTING (
-                        id            VARCHAR(255)  NOT NULL PRIMARY KEY,
-                        url           VARCHAR(1000) NOT NULL,
-                        location      VARCHAR(500),
-                        size          VARCHAR(200),
-                        plot_area     VARCHAR(200),
-                        rooms         VARCHAR(50),
-                        coordinates   VARCHAR(100),
-                        image_url     VARCHAR(1000),
-                        first_scraped TIMESTAMP     NOT NULL DEFAULT NOW(),
-                        last_scraped  TIMESTAMP     NOT NULL DEFAULT NOW(),
-                        imported      BOOLEAN       NOT NULL DEFAULT FALSE
+                        id               VARCHAR(255)  NOT NULL PRIMARY KEY,
+                        url              VARCHAR(1000) NOT NULL,
+                        location         VARCHAR(500),
+                        size             VARCHAR(200),
+                        plot_area        VARCHAR(200),
+                        rooms            VARCHAR(50),
+                        coordinates      VARCHAR(100),
+                        image_url        VARCHAR(1000),
+                        first_scraped    TIMESTAMP     NOT NULL DEFAULT NOW(),
+                        last_scraped     TIMESTAMP     NOT NULL DEFAULT NOW(),
+                        imported         BOOLEAN       NOT NULL DEFAULT FALSE,
+                        possibly_removed BOOLEAN       NOT NULL DEFAULT FALSE
                     )
                     """);
-            // Migrate existing tables that may not have the new columns yet
+            // Migrate existing tables that may not have the newer columns yet
             stmt.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS plot_area VARCHAR(200)");
             stmt.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS rooms VARCHAR(50)");
+            stmt.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS possibly_removed BOOLEAN NOT NULL DEFAULT FALSE");
 
             stmt.execute("""
                     CREATE TABLE IF NOT EXISTS STAGING_PRICE_HISTORY (
@@ -257,9 +261,82 @@ public class DatabaseManager implements AutoCloseable {
     // -------------------------------------------------------------------------
 
     /**
+     * After every successful scrape, compares the scraped IDs against all
+     * non-discarded listings already in the staging DB.
+     *
+     * <ul>
+     *   <li>A listing present in staging but absent from this scrape run →
+     *       {@code possibly_removed = true}</li>
+     *   <li>A listing that reappears after having been flagged →
+     *       {@code possibly_removed = false} (flag cleared)</li>
+     * </ul>
+     *
+     * <p>If {@code scrapedIds} is empty (i.e. the scrape failed completely) the
+     * method does nothing to avoid false positives.</p>
+     */
+    public PossiblyRemovedResult markPossiblyRemoved(Set<String> scrapedIds) throws SQLException {
+        if (scrapedIds.isEmpty()) {
+            log.info("Scrape returned no listings – skipping possibly-removed check to avoid false positives.");
+            return new PossiblyRemovedResult(0, 0);
+        }
+
+        // Load all non-discarded staging IDs with their current flag value.
+        Map<String, Boolean> stagingFlags = new HashMap<>();
+        try (Statement s = conn.createStatement();
+             ResultSet rs = s.executeQuery("""
+                     SELECT id, possibly_removed FROM STAGING_LISTING
+                     WHERE id NOT IN (SELECT id FROM DISCARDED_ID_CACHE)
+                     """)) {
+            while (rs.next()) {
+                stagingFlags.put(rs.getString("id"), rs.getBoolean("possibly_removed"));
+            }
+        }
+
+        int markedRemoved = 0;
+        int markedBack    = 0;
+
+        for (Map.Entry<String, Boolean> entry : stagingFlags.entrySet()) {
+            String  id              = entry.getKey();
+            boolean currentlyMarked = entry.getValue();
+            boolean missingThisRun  = !scrapedIds.contains(id);
+
+            if (missingThisRun && !currentlyMarked) {
+                setPossiblyRemoved(id, true);
+                markedRemoved++;
+                log.info("Listing {} not seen in this scrape run – marked as possibly removed.", id);
+            } else if (!missingThisRun && currentlyMarked) {
+                setPossiblyRemoved(id, false);
+                markedBack++;
+                log.info("Listing {} reappeared – possibly-removed flag cleared.", id);
+            }
+        }
+
+        log.info("Possibly-removed sync: {} newly flagged, {} flag(s) cleared (reappeared).",
+                markedRemoved, markedBack);
+        return new PossiblyRemovedResult(markedRemoved, markedBack);
+    }
+
+    private void setPossiblyRemoved(String id, boolean value) throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                "UPDATE STAGING_LISTING SET possibly_removed = ? WHERE id = ?")) {
+            ps.setBoolean(1, value);
+            ps.setString(2, id);
+            ps.executeUpdate();
+        }
+    }
+
+    // -------------------------------------------------------------------------
+
+    /**
      * @param newStaged    new listings written to the staging buffer
      * @param priceChanges price-change events written to the staging buffer
      * @param skipped      listings skipped because they are discarded
      */
     public record PersistenceResult(int newStaged, int priceChanges, int skipped) {}
+
+    /**
+     * @param markedRemoved listings newly flagged as possibly removed
+     * @param markedBack    listings whose possibly-removed flag was cleared (they reappeared)
+     */
+    public record PossiblyRemovedResult(int markedRemoved, int markedBack) {}
 }

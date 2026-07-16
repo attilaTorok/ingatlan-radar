@@ -51,6 +51,15 @@ public class PropertyListing {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
+    /**
+     * Set to {@code true} by the scraper when a listing that was previously
+     * seen no longer appears in ingatlan.com search results.
+     * Cleared automatically if the listing reappears.
+     * Displayed in the UI as "Lehetséges hogy már nem létezik".
+     */
+    @Column(name = "possibly_removed", nullable = false)
+    private boolean possiblyRemoved = false;
+
     @JsonManagedReference
     @OneToMany(mappedBy = "listing", fetch = FetchType.EAGER)
     @OrderBy("recordedAt DESC")

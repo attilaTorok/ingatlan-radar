@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.HashMap;
 
 /**
  * Imports buffered scraper data from the local H2 staging database into the
@@ -99,9 +100,11 @@ public class ScraperStagingImporter {
             int listings  = importListings(conn);
             int prices    = importPriceEvents(conn);
             int discarded = refreshDiscardedCache(conn);
+            int removedFlags = syncPossiblyRemovedFlags(conn);
 
             log.info("Staging sync complete: {} listing(s) imported, {} price event(s) imported, "
-                    + "{} discarded ID(s) cached.", listings, prices, discarded);
+                    + "{} discarded ID(s) cached, {} possibly-removed flag(s) synced.",
+                    listings, prices, discarded, removedFlags);
 
         } catch (Exception ex) {
             log.error("Scraper staging sync failed – app continues without it.", ex);
@@ -124,6 +127,7 @@ public class ScraperStagingImporter {
         try (Statement s = conn.createStatement()) {
             s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS plot_area VARCHAR(200)");
             s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS rooms VARCHAR(50)");
+            s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS possibly_removed BOOLEAN NOT NULL DEFAULT FALSE");
         }
     }
 
@@ -131,21 +135,23 @@ public class ScraperStagingImporter {
         try (Statement s = conn.createStatement()) {
             s.execute("""
                     CREATE TABLE IF NOT EXISTS STAGING_LISTING (
-                        id            VARCHAR(255)  NOT NULL PRIMARY KEY,
-                        url           VARCHAR(1000) NOT NULL,
-                        location      VARCHAR(500),
-                        size          VARCHAR(200),
-                        plot_area     VARCHAR(200),
-                        rooms         VARCHAR(50),
-                        coordinates   VARCHAR(100),
-                        image_url     VARCHAR(1000),
-                        first_scraped TIMESTAMP     NOT NULL DEFAULT NOW(),
-                        last_scraped  TIMESTAMP     NOT NULL DEFAULT NOW(),
-                        imported      BOOLEAN       NOT NULL DEFAULT FALSE
+                        id               VARCHAR(255)  NOT NULL PRIMARY KEY,
+                        url              VARCHAR(1000) NOT NULL,
+                        location         VARCHAR(500),
+                        size             VARCHAR(200),
+                        plot_area        VARCHAR(200),
+                        rooms            VARCHAR(50),
+                        coordinates      VARCHAR(100),
+                        image_url        VARCHAR(1000),
+                        first_scraped    TIMESTAMP     NOT NULL DEFAULT NOW(),
+                        last_scraped     TIMESTAMP     NOT NULL DEFAULT NOW(),
+                        imported         BOOLEAN       NOT NULL DEFAULT FALSE,
+                        possibly_removed BOOLEAN       NOT NULL DEFAULT FALSE
                     )""");
-            // Migrate tables that existed before plot_area / rooms were added
+            // Migrate tables that existed before newer columns were added
             s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS plot_area VARCHAR(200)");
             s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS rooms VARCHAR(50)");
+            s.execute("ALTER TABLE STAGING_LISTING ADD COLUMN IF NOT EXISTS possibly_removed BOOLEAN NOT NULL DEFAULT FALSE");
             s.execute("""
                     CREATE TABLE IF NOT EXISTS STAGING_PRICE_HISTORY (
                         id          BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -281,6 +287,45 @@ public class ScraperStagingImporter {
         }
 
         return count;
+    }
+
+    // -------------------------------------------------------------------------
+    // Sync possibly-removed flags
+    // -------------------------------------------------------------------------
+
+    /**
+     * Reads the {@code possibly_removed} flag for every listing in the staging DB
+     * and propagates it to the main DB.  Runs in O(1) DB round-trips on the staging
+     * side (one SELECT for all rows) and one {@code findAllById} on the main DB side.
+     */
+    private int syncPossiblyRemovedFlags(Connection conn) throws SQLException {
+        // Load all (id → possibly_removed) entries from staging in one query.
+        Map<String, Boolean> stagingFlags = new HashMap<>();
+        try (Statement s = conn.createStatement();
+             ResultSet rs = s.executeQuery("SELECT id, possibly_removed FROM STAGING_LISTING")) {
+            while (rs.next()) {
+                stagingFlags.put(rs.getString("id"), rs.getBoolean("possibly_removed"));
+            }
+        }
+
+        if (stagingFlags.isEmpty()) return 0;
+
+        int updated = 0;
+        List<PropertyListing> mainListings = listingRepo.findAllById(stagingFlags.keySet());
+        for (PropertyListing listing : mainListings) {
+            Boolean stagingFlag = stagingFlags.get(listing.getId());
+            if (stagingFlag != null && listing.isPossiblyRemoved() != stagingFlag) {
+                listing.setPossiblyRemoved(stagingFlag);
+                listingRepo.save(listing);
+                updated++;
+                log.debug("Synced possibly_removed={} for listing {}", stagingFlag, listing.getId());
+            }
+        }
+
+        if (updated > 0) {
+            log.info("Synced possibly-removed flags for {} listing(s).", updated);
+        }
+        return updated;
     }
 
     // -------------------------------------------------------------------------
