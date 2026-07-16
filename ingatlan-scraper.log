@@ -255,3 +255,30 @@ Caused by: java.lang.RuntimeException: Failed to install browsers, exit code: 1
 2026-07-16 10:29:54.626 INFO  d.a.radar.scraper.ScraperApp   Possibly-removed check – 0 newly flagged, 0 flag(s) cleared.
 2026-07-16 10:29:54.703 INFO  d.a.r.s.s.PlaywrightScraper    Browser and Playwright runtime closed.
 2026-07-16 10:29:54.703 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper finished ===
+2026-07-16 11:12:56.752 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper starting ===
+2026-07-16 11:12:56.755 INFO  d.a.r.scraper.config.AppConfig Config loaded from classpath defaults.
+2026-07-16 11:12:59.006 INFO  d.a.r.s.s.PlaywrightScraper    Headless Chromium browser launched.
+2026-07-16 11:12:59.247 INFO  d.a.r.s.db.DatabaseManager     Connected to staging DB: jdbc:h2:file:~/radar-scraper-staging;AUTO_SERVER=TRUE;MODE=REGULAR;DB_CLOSE_DELAY=-1
+2026-07-16 11:12:59.249 INFO  d.a.r.s.db.DatabaseManager     Staging schema ready (STAGING_LISTING, STAGING_PRICE_HISTORY, DISCARDED_ID_CACHE).
+2026-07-16 11:12:59.254 INFO  d.a.r.s.db.DatabaseManager     Loaded 0 discarded ID(s) from local cache.
+2026-07-16 11:12:59.328 INFO  d.a.r.s.s.PlaywrightScraper    Starting at: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes
+2026-07-16 11:13:19.086 INFO  d.a.r.s.s.PlaywrightScraper    Scraping page 1 | URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes
+2026-07-16 11:13:19.173 INFO  d.a.r.s.s.PlaywrightScraper    Page 1 – 20 listing(s) extracted, 20 active after filtering.
+2026-07-16 11:13:24.011 INFO  d.a.r.s.s.PlaywrightScraper    Late consent banner present (matched '#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll') – dismissing before click.
+2026-07-16 11:13:27.130 INFO  d.a.r.s.s.PlaywrightScraper    Navigated to page 2 via next-page click | URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes?page=2
+2026-07-16 11:13:27.142 WARN  d.a.r.s.s.PlaywrightScraper    Click-based navigation to page 2 failed – opening fresh session at: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes?page=2
+2026-07-16 11:13:31.241 INFO  d.a.r.s.s.PlaywrightScraper    Fresh session: navigating to page 2: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes?page=2
+2026-07-16 11:13:46.397 INFO  d.a.r.s.s.PlaywrightScraper    Scraping page 2 | URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes?page=2
+2026-07-16 11:14:16.419 WARN  d.a.r.s.s.PlaywrightScraper    No listing elements found on page 2 after 30000ms.
+2026-07-16 11:14:16.421 WARN  d.a.r.s.s.PlaywrightScraper      Title : 'Egy pillanat...'
+2026-07-16 11:14:16.421 WARN  d.a.r.s.s.PlaywrightScraper      URL   : https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes?page=2
+2026-07-16 11:14:16.421 WARN  d.a.r.s.s.PlaywrightScraper      Hint  : cookie banner not dismissed? Bot detection? Wrong filter URL?
+2026-07-16 11:14:16.457 WARN  d.a.r.s.s.PlaywrightScraper    Screenshot saved -> D:\Programming\ingatlan-radar\scraper-page2-timeout.png
+2026-07-16 11:14:16.463 INFO  d.a.r.s.s.PlaywrightScraper    === Scraping finished: 1 page(s) processed, 20 active listing(s) collected ===
+2026-07-16 11:14:16.464 INFO  d.a.radar.scraper.ScraperApp   Scraped 20 active listing(s) in total.
+2026-07-16 11:14:16.483 INFO  d.a.r.s.db.DatabaseManager     Staging complete: 0 new listing(s) buffered, 0 price change(s) buffered.
+2026-07-16 11:14:16.484 INFO  d.a.radar.scraper.ScraperApp   Done – 0 new listing(s) staged, 0 price change(s) staged, 0 skipped.
+2026-07-16 11:14:16.488 INFO  d.a.r.s.db.DatabaseManager     Possibly-removed sync: 0 newly flagged, 0 flag(s) cleared (reappeared).
+2026-07-16 11:14:16.489 INFO  d.a.radar.scraper.ScraperApp   Possibly-removed check – 0 newly flagged, 0 flag(s) cleared.
+2026-07-16 11:14:16.554 INFO  d.a.r.s.s.PlaywrightScraper    Browser and Playwright runtime closed.
+2026-07-16 11:14:16.554 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper finished ===
