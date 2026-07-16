@@ -74,12 +74,6 @@ public class RssFetchService {
             FetchType.RSS,
             "állampapír,map,pmáp,bmáp,fixmáp,demmáp,befektetés,kamat,megtakarítás,etf,hozam,tbsz,kötvény,inflác,alapkamat"),
 
-        new RssFeedSource("mno_ingatlan",
-            "Magyar Nemzet – Ingatlan",
-            "https://magyarnemzet.hu/feed/",
-            FetchType.RSS,
-            null),   // no keyword filter – feed already scoped to ingatlan
-
         new RssFeedSource("telex_gazdasag",
             "Telex – Gazdaság",
             "https://telex.hu/rss/gazdasag",
