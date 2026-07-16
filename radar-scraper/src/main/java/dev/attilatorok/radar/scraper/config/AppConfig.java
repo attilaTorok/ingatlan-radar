@@ -90,5 +90,25 @@ public class AppConfig {
             return 50;
         }
     }
+
+    /**
+     * The page number to start scraping from (default: 1).
+     *
+     * <p>Set {@code scraper.start.page=2} in {@code scraper.properties} to begin
+     * directly at page 2, e.g. when page 1 was already scraped in an earlier run
+     * but pagination was blocked by ingatlan.com's bot-detection.</p>
+     *
+     * <p>When {@code scraper.start.page > 1} the possibly-removed detection is
+     * skipped, because the scraper only has a partial view of all listings.</p>
+     */
+    public int getStartPage() {
+        try {
+            int v = Integer.parseInt(props.getProperty("scraper.start.page", "1").trim());
+            return Math.max(1, v);
+        } catch (NumberFormatException e) {
+            log.warn("Invalid value for 'scraper.start.page', defaulting to 1.");
+            return 1;
+        }
+    }
 }
 

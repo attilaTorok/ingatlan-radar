@@ -102,12 +102,14 @@ public class PlaywrightScraper implements AutoCloseable {
         BrowserContext context = buildContext();
         Page page = buildPage(context);
 
-        // Page 1 uses the base URL without a page parameter.
-        log.info("Starting at: {}", baseUrl);
-        page.navigate(baseUrl, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
+        // Determine the first page to scrape.
+        int startPage = Math.max(1, config.getStartPage());
+        String firstUrl = pageUrl(baseUrl, startPage);
+        log.info("Starting at page {} | URL: {}", startPage, firstUrl);
+        page.navigate(firstUrl, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
         acceptCookiesIfNeeded(page);
 
-        int pageNum = 1;
+        int pageNum = startPage;
 
         while (pageNum <= config.getMaxPages()) {
             log.info("Scraping page {} | URL: {}", pageNum, page.url());

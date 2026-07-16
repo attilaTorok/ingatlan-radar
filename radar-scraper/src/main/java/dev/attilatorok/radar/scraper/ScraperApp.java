@@ -49,14 +49,20 @@ public class ScraperApp {
                     result.newStaged(), result.priceChanges(), result.skipped());
 
             // 5 – Compare scraped IDs against the full staging DB to detect removed listings.
-            //     Any listing present in the staging DB but absent from this run is flagged
-            //     possibly_removed = true.  Listings that reappear have the flag cleared.
-            Set<String> scrapedIds = listings.stream()
-                    .map(ScrapedListing::id)
-                    .collect(Collectors.toSet());
-            DatabaseManager.PossiblyRemovedResult removedResult = db.markPossiblyRemoved(scrapedIds);
-            log.info("Possibly-removed check – {} newly flagged, {} flag(s) cleared.",
-                    removedResult.markedRemoved(), removedResult.markedBack());
+            //     Only makes sense for a full run starting at page 1 – when start.page > 1
+            //     we have only a partial view, so flagging everything else as "removed"
+            //     would produce false positives for all listings on the skipped pages.
+            if (config.getStartPage() <= 1) {
+                Set<String> scrapedIds = listings.stream()
+                        .map(ScrapedListing::id)
+                        .collect(Collectors.toSet());
+                DatabaseManager.PossiblyRemovedResult removedResult = db.markPossiblyRemoved(scrapedIds);
+                log.info("Possibly-removed check – {} newly flagged, {} flag(s) cleared.",
+                        removedResult.markedRemoved(), removedResult.markedBack());
+            } else {
+                log.info("Possibly-removed check skipped (partial run starting at page {}).",
+                        config.getStartPage());
+            }
 
         } catch (Exception e) {
             log.error("Fatal error during scraping run.", e);
