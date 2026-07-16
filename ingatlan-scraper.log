@@ -215,3 +215,43 @@ Call log:
 2026-07-16 09:58:45.892 INFO  d.a.radar.scraper.ScraperApp   Possibly-removed check – 113 newly flagged, 0 flag(s) cleared.
 2026-07-16 09:58:45.969 INFO  d.a.r.s.s.PlaywrightScraper    Browser and Playwright runtime closed.
 2026-07-16 09:58:45.969 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper finished ===
+2026-07-16 10:27:12.896 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper starting ===
+2026-07-16 10:27:12.929 INFO  d.a.r.scraper.config.AppConfig Config loaded from classpath defaults.
+2026-07-16 10:27:31.446 ERROR d.a.radar.scraper.ScraperApp   Fatal error during scraping run.
+java.lang.RuntimeException: Failed to create driver
+	at com.microsoft.playwright.impl.driver.Driver.createAndInstall(Driver.java:106)
+	at com.microsoft.playwright.impl.driver.Driver.ensureDriverInstalled(Driver.java:58)
+	at com.microsoft.playwright.impl.PlaywrightImpl.createImpl(PlaywrightImpl.java:46)
+	at com.microsoft.playwright.impl.PlaywrightImpl.create(PlaywrightImpl.java:36)
+	at com.microsoft.playwright.Playwright.create(Playwright.java:110)
+	at com.microsoft.playwright.Playwright.create(Playwright.java:114)
+	at dev.attilatorok.radar.scraper.scraping.PlaywrightScraper.<init>(PlaywrightScraper.java:81)
+	at dev.attilatorok.radar.scraper.ScraperApp.main(ScraperApp.java:33)
+Caused by: java.lang.RuntimeException: Failed to install browsers, exit code: 1
+	at com.microsoft.playwright.impl.driver.jar.DriverJar.installBrowsers(DriverJar.java:99)
+	at com.microsoft.playwright.impl.driver.jar.DriverJar.initialize(DriverJar.java:68)
+	at com.microsoft.playwright.impl.driver.Driver.initialize(Driver.java:65)
+	at com.microsoft.playwright.impl.driver.Driver.createAndInstall(Driver.java:102)
+	... 7 common frames omitted
+2026-07-16 10:29:27.139 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper starting ===
+2026-07-16 10:29:27.142 INFO  d.a.r.scraper.config.AppConfig Config loaded from classpath defaults.
+2026-07-16 10:29:29.312 INFO  d.a.r.s.s.PlaywrightScraper    Headless Chromium browser launched.
+2026-07-16 10:29:29.544 INFO  d.a.r.s.db.DatabaseManager     Connected to staging DB: jdbc:h2:file:~/radar-scraper-staging;AUTO_SERVER=TRUE;MODE=REGULAR;DB_CLOSE_DELAY=-1
+2026-07-16 10:29:29.550 INFO  d.a.r.s.db.DatabaseManager     Staging schema ready (STAGING_LISTING, STAGING_PRICE_HISTORY, DISCARDED_ID_CACHE).
+2026-07-16 10:29:29.556 INFO  d.a.r.s.db.DatabaseManager     Loaded 0 discarded ID(s) from local cache.
+2026-07-16 10:29:29.629 INFO  d.a.r.s.s.PlaywrightScraper    Starting at: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes
+2026-07-16 10:29:49.632 INFO  d.a.r.s.s.PlaywrightScraper    Scraping page 1 | URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes
+2026-07-16 10:29:49.730 INFO  d.a.r.s.s.PlaywrightScraper    Page 1 - 20 listing(s) extracted, 20 active after filtering.
+2026-07-16 10:29:51.922 INFO  d.a.r.s.s.PlaywrightScraper    Late consent banner present (matched '#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll') – dismissing before click.
+2026-07-16 10:29:54.533 INFO  d.a.r.s.s.PlaywrightScraper    Navigated to page 2 via next-page click | URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes?page=2
+2026-07-16 10:29:54.533 INFO  d.a.r.s.s.PlaywrightScraper    Scraping page 2 | URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny+hajdusamson+hosszupalyi+mikepercs+monostorpalyi+nyirmartonfalva+teglas+vamospercs+debrecen-jozsa+balmazujvaros+bocskaikert+ebes?page=2
+2026-07-16 10:29:54.548 WARN  d.a.r.s.s.PlaywrightScraper    Access-blocked page detected on page 2 – bot detection triggered. Stopping.
+2026-07-16 10:29:54.595 WARN  d.a.r.s.s.PlaywrightScraper    Screenshot saved -> D:\Programming\ingatlan-radar\scraper-blocked-page2.png
+2026-07-16 10:29:54.600 INFO  d.a.r.s.s.PlaywrightScraper    === Scraping finished: 1 page(s) processed, 20 active listing(s) collected ===
+2026-07-16 10:29:54.601 INFO  d.a.radar.scraper.ScraperApp   Scraped 20 active listing(s) in total.
+2026-07-16 10:29:54.620 INFO  d.a.r.s.db.DatabaseManager     Staging complete: 0 new listing(s) buffered, 0 price change(s) buffered.
+2026-07-16 10:29:54.621 INFO  d.a.radar.scraper.ScraperApp   Done – 0 new listing(s) staged, 0 price change(s) staged, 0 skipped.
+2026-07-16 10:29:54.625 INFO  d.a.r.s.db.DatabaseManager     Possibly-removed sync: 0 newly flagged, 0 flag(s) cleared (reappeared).
+2026-07-16 10:29:54.626 INFO  d.a.radar.scraper.ScraperApp   Possibly-removed check – 0 newly flagged, 0 flag(s) cleared.
+2026-07-16 10:29:54.703 INFO  d.a.r.s.s.PlaywrightScraper    Browser and Playwright runtime closed.
+2026-07-16 10:29:54.703 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper finished ===

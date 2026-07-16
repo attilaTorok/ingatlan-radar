@@ -23,24 +23,41 @@ public class PlaywrightScraper implements AutoCloseable {
     // ICOM Consent Manager (ingatlan.com's own CMP, NOT Didomi).
     // The banner loads async from iccm.ingatlancdn.com with data-blocking-mode=1
     // so page content is fully hidden until accepted.
+    //
+    // Cookiebot (CybotCookiebotDialog) is a *separate* banner that can appear
+    // after the page has already loaded – it must be handled before any click.
+    //
     // NOTE: <script id="IcomConsentManager" data-id="..."> is in the page head,
     // so bare [data-id] selectors would match it – restrict listing selectors to div/article.
-    private static final String[] ICOM_CONSENT_SELECTORS = {
+    private static final String[] CONSENT_SELECTORS = {
+        // ── ICOM (ingatlan.com CMP) ────────────────────────────────────────────
         "#iccm-btn-accept-all",
         "#iccm-accept",
         "#iccm-accept-button",
         ".iccm-btn-accept",
         "[data-iccm-action='accept-all']",
         "[data-iccm-action='accept']",
+        // ── Cookiebot ─────────────────────────────────────────────────────────
+        // Standard "Allow all" / accept buttons across Cookiebot versions
+        "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll",
+        "#CybotCookiebotDialogBodyButtonAccept",
+        "#CybotCookiebotDialogBodyLevelButtonAccept",
+        "button[id*='CybotCookiebot'][id*='Allow']",
+        "button[id*='CybotCookiebot'][id*='Accept']",
+        // ── Hungarian / English text fallbacks ────────────────────────────────
         "button:has-text('Elfogadom az összeset')",
         "button:has-text('Mindet elfogadom')",
         "button:has-text('Elfogadom')",
+        "button:has-text('Elfogadok')",   // Cookiebot HU accept button
         "button:has-text('Elfogad')",
         "button:has-text('Megértettem')",
         "button:has-text('Rendben')",
         "button:has-text('Accept all')",
         "button:has-text('Accept')",
     };
+    /** CSS combined selector built once from {@link #CONSENT_SELECTORS}. */
+    private static final String COMBINED_CONSENT_SELECTOR =
+            String.join(", ", CONSENT_SELECTORS);
     private static final String LISTING_WAIT_SELECTOR =
         // ingatlan.com actual structure: <a class="listing-card" data-listing-id="..." data-testid="listing-card">
         "a.listing-card" +
@@ -127,21 +144,41 @@ public class PlaywrightScraper implements AutoCloseable {
         return all;
     }
     private void acceptCookiesIfNeeded(Page page) {
-        // ICOM banner loads asynchronously – wait for each candidate before trying the next.
-        for (String sel : ICOM_CONSENT_SELECTORS) {
-            try {
-                page.waitForSelector(sel, new Page.WaitForSelectorOptions()
-                        .setTimeout(LISTING_WAIT_MS / 3) // 10 s per candidate
-                        .setState(WaitForSelectorState.VISIBLE));
-                log.info("ICOM consent found via '{}' – clicking.", sel);
-                page.locator(sel).first().click();
-                page.waitForTimeout(COOKIE_SETTLE_MS);
-                return;
-            } catch (PlaywrightException ignored) {
-                // Not found within timeout – try next selector
-            }
+        // Wait up to 15 s for ANY known consent button to become visible,
+        // using a single combined CSS selector instead of N sequential waits.
+        // Old approach: 14 selectors × 10 s each = up to 140 s before giving up.
+        // New approach: one wait, 15 s max, regardless of how many selectors.
+        try {
+            page.waitForSelector(COMBINED_CONSENT_SELECTOR,
+                    new Page.WaitForSelectorOptions()
+                            .setTimeout(15_000)
+                            .setState(WaitForSelectorState.VISIBLE));
+            log.info("Consent banner detected – dismissing.");
+            page.locator(COMBINED_CONSENT_SELECTOR).first().click();
+            page.waitForTimeout(COOKIE_SETTLE_MS);
+            log.info("Consent banner dismissed.");
+        } catch (PlaywrightException ignored) {
+            log.debug("No consent banner appeared within 15 s – continuing.");
         }
-        log.debug("No consent banner detected – continuing.");
+    }
+    /**
+     * Fast, zero-timeout banner check to call before any click action.
+     * Uses {@code querySelector} (no waiting) so it adds no delay when no
+     * banner is present.  Handles banners (e.g. Cookiebot) that appear
+     * asynchronously <em>after</em> the initial page load.
+     */
+    private void dismissAnyBannerQuick(Page page) {
+        for (String sel : CONSENT_SELECTORS) {
+            try {
+                ElementHandle btn = page.querySelector(sel);
+                if (btn != null && Boolean.TRUE.equals(btn.isVisible())) {
+                    log.info("Late consent banner present (matched '{}') – dismissing before click.", sel);
+                    btn.click();
+                    page.waitForTimeout(COOKIE_SETTLE_MS);
+                    return;
+                }
+            } catch (PlaywrightException ignored) {}
+        }
     }
     private List<ScrapedListing> extractListings(Page page) {
         String js = "(() => {" +
@@ -288,6 +325,9 @@ public class PlaywrightScraper implements AutoCloseable {
             long pause = 1000L + (long) (Math.random() * 1500);
             log.debug("Waiting {}ms before clicking next-page link.", pause);
             page.waitForTimeout(pause);
+            // Dismiss any consent banner (e.g. Cookiebot) that appeared after
+            // page load – if left open it intercepts the click and causes a timeout.
+            dismissAnyBannerQuick(page);
             // Click and wait for navigation in one atomic operation so Playwright
             // can associate the click event with the resulting navigation.
             final ElementHandle linkToClick = nextLink;
