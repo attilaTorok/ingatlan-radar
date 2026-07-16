@@ -80,20 +80,46 @@ public class PlaywrightScraper implements AutoCloseable {
         this.config     = config;
         this.playwright = Playwright.create();
         this.browser    = playwright.chromium().launch(
-                new BrowserType.LaunchOptions().setHeadless(true));
+                new BrowserType.LaunchOptions()
+                        .setHeadless(true)
+                        .setArgs(List.of(
+                                // Remove the Automation-Controlled flag that headless Chrome
+                                // exposes to websites via navigator.webdriver and HTTP headers.
+                                "--disable-blink-features=AutomationControlled",
+                                "--no-sandbox",
+                                "--disable-dev-shm-usage"
+                        )));
         log.info("Headless Chromium browser launched.");
     }
     public List<ScrapedListing> scrapeAllPages(Set<String> discardedIds) {
         List<ScrapedListing> all = new ArrayList<>();
         BrowserContext context = browser.newContext(
                 new Browser.NewContextOptions()
+                        // Use a recent, realistic Chrome user agent for 2026.
+                        // Claiming a very old version (e.g. Chrome/126 from 2024) is itself
+                        // a bot signal on sites that check UA freshness.
                         .setUserAgent(
                                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
                                 "AppleWebKit/537.36 (KHTML, like Gecko) " +
-                                "Chrome/126.0.0.0 Safari/537.36")
+                                "Chrome/137.0.0.0 Safari/537.36")
                         .setViewportSize(1440, 900)
                         .setLocale("hu-HU")
                         .setTimezoneId("Europe/Budapest"));
+        // Inject anti-detection script into every page before any scripts run.
+        // This removes the remaining webdriver signals that --disable-blink-features
+        // alone does not cover.
+        context.addInitScript("""
+                // Hide the webdriver flag (main detection vector).
+                Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+                // Add a plausible plugin list (headless Chrome has none by default).
+                Object.defineProperty(navigator, 'plugins', { get: () => [
+                    { name: 'Chrome PDF Plugin',  filename: 'internal-pdf-viewer',           description: 'Portable Document Format' },
+                    { name: 'Chrome PDF Viewer',  filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai', description: '' },
+                    { name: 'Native Client',      filename: 'internal-nacl-plugin',          description: '' }
+                ]});
+                // Languages consistent with the locale we set.
+                Object.defineProperty(navigator, 'languages', { get: () => ['hu-HU', 'hu', 'en-US', 'en'] });
+                """);
         Page page = context.newPage();
         page.route("**/*.{png,jpg,jpeg,gif,webp,svg,woff,woff2,ttf,eot,otf}", Route::abort);
         String startUrl = config.getFilterUrl();
@@ -321,13 +347,33 @@ public class PlaywrightScraper implements AutoCloseable {
         try {
             // Scroll the button into view to mimic real user behaviour.
             nextLink.scrollIntoViewIfNeeded();
-            // Small random pause before clicking (1–2.5 s).
-            long pause = 1000L + (long) (Math.random() * 1500);
+            // Human-like pause: 3–6 s (simulate reading the current page).
+            long pause = 3000L + (long) (Math.random() * 3000);
             log.debug("Waiting {}ms before clicking next-page link.", pause);
             page.waitForTimeout(pause);
             // Dismiss any consent banner (e.g. Cookiebot) that appeared after
             // page load – if left open it intercepts the click and causes a timeout.
             dismissAnyBannerQuick(page);
+            // Simulate realistic mouse movement: hover over the button before clicking.
+            // A direct click with no prior movement is a bot signal.
+            try {
+                // Scroll down slightly as a human would while looking for the next-page button.
+                page.mouse().wheel(0, 80 + (long)(Math.random() * 120));
+                page.waitForTimeout(200 + (long)(Math.random() * 300));
+                // Move the cursor near the next-page link via JS-derived position.
+                Object centreObj = nextLink.evaluate(
+                        "el => { const r = el.getBoundingClientRect();" +
+                        " return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 }; }");
+                if (centreObj instanceof Map<?,?> c) {
+                    double cx = ((Number) c.get("x")).doubleValue();
+                    double cy = ((Number) c.get("y")).doubleValue();
+                    // Approach the button from a slightly random angle.
+                    page.mouse().move(cx - 30 - Math.random() * 20, cy + (Math.random() - 0.5) * 15);
+                    page.waitForTimeout(80 + (long)(Math.random() * 120));
+                    page.mouse().move(cx + (Math.random() - 0.5) * 8, cy + (Math.random() - 0.5) * 4);
+                    page.waitForTimeout(60 + (long)(Math.random() * 80));
+                }
+            } catch (PlaywrightException ignored) { /* non-critical */ }
             // Click and wait for navigation in one atomic operation so Playwright
             // can associate the click event with the resulting navigation.
             final ElementHandle linkToClick = nextLink;
