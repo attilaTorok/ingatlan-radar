@@ -93,33 +93,37 @@ public class PlaywrightScraper implements AutoCloseable {
     }
     public List<ScrapedListing> scrapeAllPages(Set<String> discardedIds) {
         List<ScrapedListing> all = new ArrayList<>();
+
+        // Strip any stale ?page= parameter so we can append ?page=N ourselves.
+        String baseUrl = config.getFilterUrl()
+                .replaceAll("[?&]page=\\d+", "")
+                .replaceAll("[?&]$", "");
+
         BrowserContext context = buildContext();
         Page page = buildPage(context);
-        String startUrl = config.getFilterUrl();
-        log.info("Starting at: {}", startUrl);
-        page.navigate(startUrl, new Page.NavigateOptions()
-                .setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
+
+        // Page 1 uses the base URL without a page parameter.
+        log.info("Starting at: {}", baseUrl);
+        page.navigate(baseUrl, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
         acceptCookiesIfNeeded(page);
+
         int pageNum = 1;
+
         while (pageNum <= config.getMaxPages()) {
             log.info("Scraping page {} | URL: {}", pageNum, page.url());
             log.debug("Page title: '{}'", page.title());
+
+            // ── Bot-detection guard ─────────────────────────────────────────────────
+            // If this page is blocked, try once more with a completely fresh session.
             if (isBlockedPage(page)) {
-                // ── Fallback: reopen a completely fresh browser session ───────────────
-                // The block is typically session-scoped: navigating from page N to N+1
-                // within the same context triggers the WAF, but a brand-new context
-                // arriving at the same URL looks like a first visit and often succeeds.
-                String retryUrl = page.url();
-                log.warn("Access-blocked on page {} – closing session and retrying with a fresh context at: {}",
+                String retryUrl = pageUrl(baseUrl, pageNum);
+                log.warn("Blocked on page {} – retrying with a fresh browser session at: {}",
                         pageNum, retryUrl);
                 saveScreenshot(page, "scraper-blocked-page" + pageNum);
-                context.close();                        // discard old session entirely
-                context = buildContext();               // fresh cookies / fingerprint
+                context.close();
+                sleepBetweenSessions();
+                context = buildContext();
                 page    = buildPage(context);
-                // Small gap so the server doesn't see two requests from the same IP
-                // in rapid succession (gives us a different request timing signature).
-                try { Thread.sleep(3000 + (long)(Math.random() * 2000)); }
-                catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
                 page.navigate(retryUrl, new Page.NavigateOptions()
                         .setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
                 acceptCookiesIfNeeded(page);
@@ -130,38 +134,80 @@ public class PlaywrightScraper implements AutoCloseable {
                 }
                 log.info("Fresh session unblocked page {} ✓", pageNum);
             }
-            if (!waitForListings(page, pageNum)) {
-                break;
-            }
+
+            // ── Wait for listings ───────────────────────────────────────────────────
+            if (!waitForListings(page, pageNum)) break;
+
             try {
                 page.waitForLoadState(LoadState.NETWORKIDLE,
                         new Page.WaitForLoadStateOptions().setTimeout(10_000));
             } catch (PlaywrightException ignored) {}
+
+            // ── Extract & collect ───────────────────────────────────────────────────
             List<ScrapedListing> pageListings = extractListings(page);
             List<ScrapedListing> activeListings = pageListings.stream()
                     .filter(l -> !discardedIds.contains(l.id()))
                     .toList();
             int filteredOut = pageListings.size() - activeListings.size();
             if (filteredOut > 0) {
-                log.debug("Page {} - skipped {} discarded listing(s).", pageNum, filteredOut);
+                log.debug("Page {} – skipped {} discarded listing(s).", pageNum, filteredOut);
             }
-            log.info("Page {} - {} listing(s) extracted, {} active after filtering.",
+            log.info("Page {} – {} listing(s) extracted, {} active after filtering.",
                     pageNum, pageListings.size(), activeListings.size());
             all.addAll(activeListings);
-            if (pageNum >= config.getMaxPages()) {
+
+            if (pageNum >= config.getMaxPages()) break;
+
+            // ── Navigate to next page ───────────────────────────────────────────────
+            // First, check whether a "next page" button exists at all.
+            // resolveNextPageUrl() does a plain querySelector – no waiting, no clicking.
+            String nextUrl = resolveNextPageUrl(page);
+            if (nextUrl == null) {
+                log.info("No next-page link on page {} – this was the last page.", pageNum);
                 break;
             }
-            // Use click-based navigation to carry proper Referer header and
-            // avoid bot-detection that triggers on direct page.navigate() calls.
-            if (!clickNextPage(page, pageNum)) {
-                break;
+
+            // Try the preferred click-based approach (carries correct Referer header).
+            boolean clickOk = clickNextPage(page, pageNum);
+
+            if (clickOk && !isBlockedPage(page)) {
+                // Happy path: same session, continue to the next iteration normally.
+                pageNum++;
+            } else {
+                // Click timed out OR the server served the blocked page after navigation.
+                // Fall back to a fresh browser session that navigates directly to the
+                // next-page URL (appears to the server as a cold first visit).
+                pageNum++;
+                String freshUrl = nextUrl; // URL resolved before the (failed) click
+                log.warn("Click-based navigation to page {} failed – opening fresh session at: {}",
+                        pageNum, freshUrl);
+                context.close();
+                sleepBetweenSessions();
+                context = buildContext();
+                page    = buildPage(context);
+                log.info("Fresh session: navigating to page {}: {}", pageNum, freshUrl);
+                page.navigate(freshUrl, new Page.NavigateOptions()
+                        .setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
+                acceptCookiesIfNeeded(page);
+                // isBlockedPage will be checked at the top of the next iteration.
             }
-            pageNum++;
         }
+
         context.close();
         log.info("=== Scraping finished: {} page(s) processed, {} active listing(s) collected ===",
                 pageNum - 1, all.size());
         return all;
+    }
+
+    /** Returns the URL for a given page number (page 1 = base URL without parameter). */
+    private static String pageUrl(String baseUrl, int pageNum) {
+        return pageNum <= 1 ? baseUrl : baseUrl + "?page=" + pageNum;
+    }
+
+    /** Sleeps 3–5 seconds between fresh sessions so consecutive requests look less robotic. */
+    private static void sleepBetweenSessions() {
+        try { Thread.sleep(3000 + (long)(Math.random() * 2000)); }
+        catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
     }
     /**
      * Creates a new {@link BrowserContext} with the full anti-detection configuration
