@@ -215,3 +215,21 @@ Call log:
 2026-07-16 09:58:45.892 INFO  d.a.radar.scraper.ScraperApp   Possibly-removed check – 113 newly flagged, 0 flag(s) cleared.
 2026-07-16 09:58:45.969 INFO  d.a.r.s.s.PlaywrightScraper    Browser and Playwright runtime closed.
 2026-07-16 09:58:45.969 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper finished ===
+2026-07-16 10:27:12.896 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper starting ===
+2026-07-16 10:27:12.929 INFO  d.a.r.scraper.config.AppConfig Config loaded from classpath defaults.
+2026-07-16 10:27:31.446 ERROR d.a.radar.scraper.ScraperApp   Fatal error during scraping run.
+java.lang.RuntimeException: Failed to create driver
+	at com.microsoft.playwright.impl.driver.Driver.createAndInstall(Driver.java:106)
+	at com.microsoft.playwright.impl.driver.Driver.ensureDriverInstalled(Driver.java:58)
+	at com.microsoft.playwright.impl.PlaywrightImpl.createImpl(PlaywrightImpl.java:46)
+	at com.microsoft.playwright.impl.PlaywrightImpl.create(PlaywrightImpl.java:36)
+	at com.microsoft.playwright.Playwright.create(Playwright.java:110)
+	at com.microsoft.playwright.Playwright.create(Playwright.java:114)
+	at dev.attilatorok.radar.scraper.scraping.PlaywrightScraper.<init>(PlaywrightScraper.java:81)
+	at dev.attilatorok.radar.scraper.ScraperApp.main(ScraperApp.java:33)
+Caused by: java.lang.RuntimeException: Failed to install browsers, exit code: 1
+	at com.microsoft.playwright.impl.driver.jar.DriverJar.installBrowsers(DriverJar.java:99)
+	at com.microsoft.playwright.impl.driver.jar.DriverJar.initialize(DriverJar.java:68)
+	at com.microsoft.playwright.impl.driver.Driver.initialize(Driver.java:65)
+	at com.microsoft.playwright.impl.driver.Driver.createAndInstall(Driver.java:102)
+	... 7 common frames omitted
