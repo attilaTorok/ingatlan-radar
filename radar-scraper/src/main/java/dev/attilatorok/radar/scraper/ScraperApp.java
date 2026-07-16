@@ -39,9 +39,9 @@ public class ScraperApp {
             // 2 – Load discarded IDs so we can skip them during scraping
             Set<String> discardedIds = db.loadDiscardedIds();
 
-            // 3 – Scrape; discarded listings are filtered out page-by-page
+            // 3 – Scrape all configured filter URLs
             List<ScrapedListing> listings = scraper.scrapeAllPages(discardedIds);
-            log.info("Scraped {} active listing(s) in total.", listings.size());
+            log.info("=== Total scraped: {} active listing(s) across all filter(s). ===", listings.size());
 
             // 4 – Buffer in staging DB (new listings + price changes); discardedIds as safety net
             DatabaseManager.PersistenceResult result = db.persistListings(listings, discardedIds);
@@ -49,20 +49,12 @@ public class ScraperApp {
                     result.newStaged(), result.priceChanges(), result.skipped());
 
             // 5 – Compare scraped IDs against the full staging DB to detect removed listings.
-            //     Only makes sense for a full run starting at page 1 – when start.page > 1
-            //     we have only a partial view, so flagging everything else as "removed"
-            //     would produce false positives for all listings on the skipped pages.
-            if (config.getStartPage() <= 1) {
-                Set<String> scrapedIds = listings.stream()
-                        .map(ScrapedListing::id)
-                        .collect(Collectors.toSet());
-                DatabaseManager.PossiblyRemovedResult removedResult = db.markPossiblyRemoved(scrapedIds);
-                log.info("Possibly-removed check – {} newly flagged, {} flag(s) cleared.",
-                        removedResult.markedRemoved(), removedResult.markedBack());
-            } else {
-                log.info("Possibly-removed check skipped (partial run starting at page {}).",
-                        config.getStartPage());
-            }
+            Set<String> scrapedIds = listings.stream()
+                    .map(ScrapedListing::id)
+                    .collect(Collectors.toSet());
+            DatabaseManager.PossiblyRemovedResult removedResult = db.markPossiblyRemoved(scrapedIds);
+            log.info("Possibly-removed check – {} newly flagged, {} flag(s) cleared.",
+                    removedResult.markedRemoved(), removedResult.markedBack());
 
         } catch (Exception e) {
             log.error("Fatal error during scraping run.", e);

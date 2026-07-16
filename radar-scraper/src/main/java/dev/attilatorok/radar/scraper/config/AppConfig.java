@@ -6,7 +6,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Properties;
+import java.util.stream.Collectors;
 
 /**
  * Loads scraper configuration from a {@code scraper.properties} file.
@@ -78,37 +81,56 @@ public class AppConfig {
         return props.getProperty("db.password", "");
     }
 
-    public String getFilterUrl() {
-        return props.getProperty("filter.url", "");
-    }
-
-    public int getMaxPages() {
-        try {
-            return Integer.parseInt(props.getProperty("scraper.max.pages", "50").trim());
-        } catch (NumberFormatException e) {
-            log.warn("Invalid value for 'scraper.max.pages', defaulting to 50.");
-            return 50;
-        }
-    }
-
     /**
-     * The page number to start scraping from (default: 1).
+     * Returns one URL per settlement by combining {@code filter.base.url} with each
+     * entry in the {@code filter.telepulesek} comma-separated list.
      *
-     * <p>Set {@code scraper.start.page=2} in {@code scraper.properties} to begin
-     * directly at page 2, e.g. when page 1 was already scraped in an earlier run
-     * but pagination was blocked by ingatlan.com's bot-detection.</p>
+     * <p>This is the recommended mode: one settlement per request → always fits on
+     * page 1 → no pagination → no bot-detection.
      *
-     * <p>When {@code scraper.start.page > 1} the possibly-removed detection is
-     * skipped, because the scraper only has a partial view of all listings.</p>
+     * <p>Example {@code scraper.properties}:
+     * <pre>
+     * filter.base.url=https://ingatlan.com/lista/elado+haz+...+
+     * filter.telepulesek=debrecen,hajduboszormeny,teglas
+     * </pre>
      */
-    public int getStartPage() {
-        try {
-            int v = Integer.parseInt(props.getProperty("scraper.start.page", "1").trim());
-            return Math.max(1, v);
-        } catch (NumberFormatException e) {
-            log.warn("Invalid value for 'scraper.start.page', defaulting to 1.");
-            return 1;
+    public List<String> getFilterUrls() {
+        String baseUrl     = props.getProperty("filter.base.url", "").trim();
+        String telepulesek = props.getProperty("filter.telepulesek", "").trim();
+
+        if (!baseUrl.isEmpty() && !telepulesek.isEmpty()) {
+            List<String> urls = Arrays.stream(telepulesek.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .map(t -> baseUrl + t)
+                    .collect(Collectors.toList());
+            if (!urls.isEmpty()) {
+                log.info("Using per-settlement mode: {} settlement(s) from 'filter.telepulesek'.", urls.size());
+                return urls;
+            }
         }
+
+        // Legacy fallback: explicit pipe-separated URLs
+        String multi = props.getProperty("filter.urls", "").trim();
+        if (!multi.isEmpty()) {
+            List<String> urls = Arrays.stream(multi.split("\\|"))
+                    .map(String::trim)
+                    .filter(s -> !s.isEmpty())
+                    .collect(Collectors.toList());
+            if (!urls.isEmpty()) {
+                log.info("Using {} filter URL(s) from 'filter.urls'.", urls.size());
+                return urls;
+            }
+        }
+
+        // Legacy fallback: single URL
+        String single = props.getProperty("filter.url", "").trim();
+        if (single.isEmpty()) {
+            log.warn("No filter URL configured. Set 'filter.base.url' + 'filter.telepulesek' in scraper.properties.");
+            return List.of();
+        }
+        log.info("Using single filter URL from 'filter.url'.");
+        return List.of(single);
     }
 }
 
