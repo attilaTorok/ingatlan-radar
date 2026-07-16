@@ -93,35 +93,8 @@ public class PlaywrightScraper implements AutoCloseable {
     }
     public List<ScrapedListing> scrapeAllPages(Set<String> discardedIds) {
         List<ScrapedListing> all = new ArrayList<>();
-        BrowserContext context = browser.newContext(
-                new Browser.NewContextOptions()
-                        // Use a recent, realistic Chrome user agent for 2026.
-                        // Claiming a very old version (e.g. Chrome/126 from 2024) is itself
-                        // a bot signal on sites that check UA freshness.
-                        .setUserAgent(
-                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
-                                "AppleWebKit/537.36 (KHTML, like Gecko) " +
-                                "Chrome/137.0.0.0 Safari/537.36")
-                        .setViewportSize(1440, 900)
-                        .setLocale("hu-HU")
-                        .setTimezoneId("Europe/Budapest"));
-        // Inject anti-detection script into every page before any scripts run.
-        // This removes the remaining webdriver signals that --disable-blink-features
-        // alone does not cover.
-        context.addInitScript("""
-                // Hide the webdriver flag (main detection vector).
-                Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-                // Add a plausible plugin list (headless Chrome has none by default).
-                Object.defineProperty(navigator, 'plugins', { get: () => [
-                    { name: 'Chrome PDF Plugin',  filename: 'internal-pdf-viewer',           description: 'Portable Document Format' },
-                    { name: 'Chrome PDF Viewer',  filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai', description: '' },
-                    { name: 'Native Client',      filename: 'internal-nacl-plugin',          description: '' }
-                ]});
-                // Languages consistent with the locale we set.
-                Object.defineProperty(navigator, 'languages', { get: () => ['hu-HU', 'hu', 'en-US', 'en'] });
-                """);
-        Page page = context.newPage();
-        page.route("**/*.{png,jpg,jpeg,gif,webp,svg,woff,woff2,ttf,eot,otf}", Route::abort);
+        BrowserContext context = buildContext();
+        Page page = buildPage(context);
         String startUrl = config.getFilterUrl();
         log.info("Starting at: {}", startUrl);
         page.navigate(startUrl, new Page.NavigateOptions()
@@ -132,9 +105,30 @@ public class PlaywrightScraper implements AutoCloseable {
             log.info("Scraping page {} | URL: {}", pageNum, page.url());
             log.debug("Page title: '{}'", page.title());
             if (isBlockedPage(page)) {
-                log.warn("Access-blocked page detected on page {} – bot detection triggered. Stopping.", pageNum);
+                // ── Fallback: reopen a completely fresh browser session ───────────────
+                // The block is typically session-scoped: navigating from page N to N+1
+                // within the same context triggers the WAF, but a brand-new context
+                // arriving at the same URL looks like a first visit and often succeeds.
+                String retryUrl = page.url();
+                log.warn("Access-blocked on page {} – closing session and retrying with a fresh context at: {}",
+                        pageNum, retryUrl);
                 saveScreenshot(page, "scraper-blocked-page" + pageNum);
-                break;
+                context.close();                        // discard old session entirely
+                context = buildContext();               // fresh cookies / fingerprint
+                page    = buildPage(context);
+                // Small gap so the server doesn't see two requests from the same IP
+                // in rapid succession (gives us a different request timing signature).
+                try { Thread.sleep(3000 + (long)(Math.random() * 2000)); }
+                catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+                page.navigate(retryUrl, new Page.NavigateOptions()
+                        .setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
+                acceptCookiesIfNeeded(page);
+                if (isBlockedPage(page)) {
+                    log.warn("Fresh session also blocked on page {} – stopping.", pageNum);
+                    saveScreenshot(page, "scraper-blocked-retry-page" + pageNum);
+                    break;
+                }
+                log.info("Fresh session unblocked page {} ✓", pageNum);
             }
             if (!waitForListings(page, pageNum)) {
                 break;
@@ -168,6 +162,41 @@ public class PlaywrightScraper implements AutoCloseable {
         log.info("=== Scraping finished: {} page(s) processed, {} active listing(s) collected ===",
                 pageNum - 1, all.size());
         return all;
+    }
+    /**
+     * Creates a new {@link BrowserContext} with the full anti-detection configuration
+     * (user-agent, init script, locale, timezone).  Each call produces an entirely
+     * independent session – no shared cookies or storage with any previous context.
+     */
+    private BrowserContext buildContext() {
+        BrowserContext ctx = browser.newContext(
+                new Browser.NewContextOptions()
+                        .setUserAgent(
+                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+                                "AppleWebKit/537.36 (KHTML, like Gecko) " +
+                                "Chrome/137.0.0.0 Safari/537.36")
+                        .setViewportSize(1440, 900)
+                        .setLocale("hu-HU")
+                        .setTimezoneId("Europe/Budapest"));
+        ctx.addInitScript("""
+                // Hide the webdriver flag (main detection vector).
+                Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+                // Add a plausible plugin list (headless Chrome has none by default).
+                Object.defineProperty(navigator, 'plugins', { get: () => [
+                    { name: 'Chrome PDF Plugin',  filename: 'internal-pdf-viewer',           description: 'Portable Document Format' },
+                    { name: 'Chrome PDF Viewer',  filename: 'mhjfbmdgcfjbbpaeojofohoefgiehjai', description: '' },
+                    { name: 'Native Client',      filename: 'internal-nacl-plugin',          description: '' }
+                ]});
+                // Languages consistent with the locale we set.
+                Object.defineProperty(navigator, 'languages', { get: () => ['hu-HU', 'hu', 'en-US', 'en'] });
+                """);
+        return ctx;
+    }
+    /** Creates a new {@link Page} inside the given context with resource-blocking enabled. */
+    private Page buildPage(BrowserContext context) {
+        Page p = context.newPage();
+        p.route("**/*.{png,jpg,jpeg,gif,webp,svg,woff,woff2,ttf,eot,otf}", Route::abort);
+        return p;
     }
     private void acceptCookiesIfNeeded(Page page) {
         // Wait up to 15 s for ANY known consent button to become visible,
