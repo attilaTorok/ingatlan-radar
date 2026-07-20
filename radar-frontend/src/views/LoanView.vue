@@ -140,6 +140,15 @@
                          hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
             {{ calculating ? '⏳ Számítás folyamatban…' : '⚡ Forgatókönyv kiszámítása' }}
           </button>
+          <button @click="saveProfile" :disabled="!canSaveProfile"
+                  title="Profil mentése az Ingatlanok oldalon való felhasználáshoz"
+                  class="px-5 py-3 border-2 rounded-xl text-sm font-semibold transition-colors
+                         disabled:opacity-40 disabled:cursor-not-allowed"
+                  :class="form.profileId
+                    ? 'border-violet-500 bg-violet-50 text-violet-700 hover:bg-violet-100'
+                    : 'border-violet-300 text-violet-600 hover:bg-violet-50'">
+            {{ form.profileId ? '📌 Profil frissítése' : '📌 Profil mentése' }}
+          </button>
           <button @click="resetForm"
                   class="px-5 py-3 border border-slate-200 text-slate-500 rounded-xl text-sm
                          hover:bg-slate-50 transition-colors">
@@ -487,6 +496,58 @@
       </div>
     </div>
 
+    <!-- ── Mentett hitelprofilok ───────────────────────────────────────────── -->
+    <div v-if="savedProfiles.length || profilesLoading" class="bg-white rounded-2xl shadow overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <h3 class="font-semibold text-slate-600">
+          📌 Mentett hitelprofilok
+          <span class="ml-2 text-xs font-normal text-slate-400">
+            ({{ savedProfiles.length }} profil · használható az Ingatlanok oldalon)
+          </span>
+        </h3>
+        <button v-if="savedProfiles.length" @click="clearAllProfiles"
+                class="text-xs text-red-400 hover:text-red-600 transition-colors">
+          Összes törlése
+        </button>
+      </div>
+      <div v-if="profilesLoading" class="text-center text-slate-400 text-sm py-8">
+        Profilok betöltése…
+      </div>
+      <div v-else class="p-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div v-for="profile in savedProfiles" :key="profile.id"
+             class="relative flex flex-col gap-2 p-4 rounded-xl border transition-colors"
+             :class="form.profileId === profile.id
+               ? 'bg-violet-50 border-violet-300'
+               : 'bg-slate-50 border-slate-100'">
+          <button @click="deleteProfile(profile.id)"
+                  class="absolute top-3 right-3 text-red-300 hover:text-red-500 text-sm font-bold leading-none">
+            ✕
+          </button>
+          <!-- Load into form button -->
+          <button @click="loadProfile(profile)"
+                  class="text-left">
+            <p class="font-semibold text-slate-700 text-sm pr-5">{{ profile.name }}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">
+              {{ fmtDateTime(profile.updatedAt) }}
+              <span v-if="form.profileId === profile.id"
+                    class="ml-1 text-violet-600 font-semibold">· aktív</span>
+            </p>
+          </button>
+          <div class="flex flex-wrap gap-2 text-xs text-slate-500">
+            <span v-if="profile.propertyPrice">🏠 {{ fmtShort(profile.propertyPrice) }}</span>
+            <span v-if="profile.ownContribution">💰 {{ fmtShort(profile.ownContribution) }}</span>
+            <span v-if="profile.netMonthlyIncome">💵 {{ fmtShort(profile.netMonthlyIncome) }}/hó</span>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <span v-for="comp in profile.components" :key="comp.loanType"
+                  class="text-[10px] bg-violet-100 text-violet-700 rounded-full px-2 py-0.5 font-medium">
+              {{ loanTypeDisplayName(comp.loanType) }}{{ comp.termYears ? ' · ' + comp.termYears + ' év' : '' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div>
 </template>
 
@@ -549,6 +610,7 @@ const calcError    = ref(null)
 const result       = ref(null)
 
 const form = ref({
+  profileId: null,   // server ID when this form is linked to a saved profile
   name: '',
   propertyPrice: null,
   ownContribution: null,
@@ -590,6 +652,7 @@ onMounted(async () => {
   } finally {
     loadingTypes.value = false
   }
+  loadProfiles()   // fire-and-forget – profiles load independently
 })
 
 // ── Computed ──────────────────────────────────────────────────────────────────
@@ -714,7 +777,7 @@ async function calculate() {  calcError.value = null
 }
 
 function resetForm() {
-  form.value = { name: '', propertyPrice: null, ownContribution: null, netMonthlyIncome: null, notes: '', includeRenovationCosts: false }
+  form.value = { profileId: null, name: '', propertyPrice: null, ownContribution: null, netMonthlyIncome: null, notes: '', includeRenovationCosts: false }
   components.value.forEach(c => Object.assign(c, {
     enabled: false, requestedAmount: null, termYears: null, interestRatePercent: null,
     childrenExisting: null, childrenUndertaken: null, childrenBorn: null, penaltyReferenceRatePercent: null,
@@ -874,6 +937,141 @@ function fmtShort(val) {
   if (n >= 1_000)     return (n / 1_000).toLocaleString('hu-HU', { maximumFractionDigits: 0 }) + ' E'
   return String(n)
 }
+
+function fmtDateTime(iso) {
+  if (!iso) return '–'
+  const d = new Date(iso)
+  return d.toLocaleDateString('hu-HU') + ' ' + d.toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' })
+}
+
+/** Look up the Hungarian display name for a loan type code. */
+function loanTypeDisplayName(code) {
+  const comp = components.value.find(c => c.code === code)
+  if (comp) return comp.displayName
+  // Fallback names if component list not yet loaded
+  const names = { BABAVARO: 'Babaváró Hitel', CSOK_PLUSZ: 'CSOK Plusz', OTTHON_START: 'OtthonStart Hitel', PIACI: 'Piaci Hitel' }
+  return names[code] ?? code
+}
+
+/**
+ * Loads a saved profile back into the form + components panel so the user
+ * can review, tweak, and re-save (which will update, not duplicate).
+ */
+function loadProfile(profile) {
+  form.value = {
+    profileId:              profile.id,
+    name:                   profile.name,
+    propertyPrice:          profile.propertyPrice   != null ? Number(profile.propertyPrice)   : null,
+    ownContribution:        profile.ownContribution != null ? Number(profile.ownContribution) : null,
+    netMonthlyIncome:       profile.netMonthlyIncome != null ? Number(profile.netMonthlyIncome) : null,
+    notes:                  profile.notes ?? '',
+    includeRenovationCosts: profile.includeRenovationCosts ?? false,
+  }
+  // Reset all components then apply saved ones
+  components.value.forEach(c => Object.assign(c, {
+    enabled: false, requestedAmount: null, termYears: null, interestRatePercent: null,
+    childrenExisting: null, childrenUndertaken: null, childrenBorn: null, penaltyReferenceRatePercent: null,
+  }))
+  ;(profile.components ?? []).forEach(saved => {
+    const comp = components.value.find(c => c.code === saved.loanType)
+    if (!comp) return
+    comp.enabled              = true
+    comp.requestedAmount      = saved.requestedAmount             != null ? Number(saved.requestedAmount)             : null
+    comp.termYears            = saved.termYears                   != null ? Number(saved.termYears)                   : null
+    comp.interestRatePercent  = saved.interestRatePercent         != null ? Number(saved.interestRatePercent)         : null
+    comp.childrenExisting     = saved.childrenExisting            != null ? Number(saved.childrenExisting)            : null
+    comp.childrenUndertaken   = saved.childrenUndertaken          != null ? Number(saved.childrenUndertaken)          : null
+    comp.childrenBorn         = saved.childrenBorn                != null ? Number(saved.childrenBorn)                : null
+    comp.penaltyReferenceRatePercent = saved.penaltyReferenceRatePercent != null ? Number(saved.penaltyReferenceRatePercent) : null
+  })
+  result.value = null
+  calcError.value = null
+  expandedSchedules.value = {}
+}
+
+// ── Saved profiles ───────────────────────────────────────────────────────────
+
+const savedProfiles    = ref([])
+const profilesLoading  = ref(false)
+
+/** Load all profiles from the backend. */
+async function loadProfiles() {
+  profilesLoading.value = true
+  try {
+    const res = await loanApi.getProfiles()
+    savedProfiles.value = res.data.data ?? []
+  } finally {
+    profilesLoading.value = false
+  }
+}
+
+/** Build the request payload from the current form + component state. */
+function buildProfilePayload() {
+  return {
+    name:                   (form.value.name?.trim()) || 'Névtelen profil',
+    propertyPrice:          form.value.propertyPrice         ?? null,
+    ownContribution:        form.value.ownContribution       ?? null,
+    netMonthlyIncome:       form.value.netMonthlyIncome      ?? null,
+    notes:                  form.value.notes                 || null,
+    includeRenovationCosts: form.value.includeRenovationCosts,
+    components: components.value
+      .filter(c => c.enabled)
+      .map(c => ({
+        loanType:                    c.code,
+        requestedAmount:             c.requestedAmount             || null,
+        termYears:                   c.termYears                   || null,
+        interestRatePercent:         c.interestRatePercent         || null,
+        childrenExisting:            c.childrenExisting            ?? null,
+        childrenUndertaken:          c.childrenUndertaken          ?? null,
+        childrenBorn:                c.childrenBorn                ?? null,
+        penaltyReferenceRatePercent: c.penaltyReferenceRatePercent || null,
+      })),
+  }
+}
+
+/**
+ * Save the current form as a profile.
+ * - First save (form.profileId == null): POST → store returned id in form.profileId
+ * - Subsequent saves (form.profileId != null): PUT → update in place
+ */
+async function saveProfile() {
+  if (!canSaveProfile.value) return
+  const payload = buildProfilePayload()
+  try {
+    if (form.value.profileId) {
+      const res = await loanApi.updateProfile(form.value.profileId, payload)
+      const updated = res.data.data
+      savedProfiles.value = savedProfiles.value.map(p => p.id === updated.id ? updated : p)
+    } else {
+      const res = await loanApi.createProfile(payload)
+      const created = res.data.data
+      form.value.profileId = created.id
+      savedProfiles.value = [created, ...savedProfiles.value]
+    }
+  } catch { /* interceptor already toasted */ }
+}
+
+/** Delete a saved profile. */
+async function deleteProfile(id) {
+  try {
+    await loanApi.deleteProfile(id)
+    savedProfiles.value = savedProfiles.value.filter(p => p.id !== id)
+    // Unlink form if it was tied to this profile
+    if (form.value.profileId === id) form.value.profileId = null
+  } catch { /* interceptor already toasted */ }
+}
+
+/** Delete all profiles one by one. */
+async function clearAllProfiles() {
+  for (const p of [...savedProfiles.value]) {
+    await deleteProfile(p.id)
+  }
+}
+
+/** Save is possible when there's a name and at least one loan type enabled. */
+const canSaveProfile = computed(() =>
+  !!(form.value.name?.trim()) && components.value.some(c => c.enabled)
+)
 </script>
 
 <style scoped>

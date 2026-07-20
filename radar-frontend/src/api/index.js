@@ -86,8 +86,13 @@ export const savingsApi = {
 }
 
 export const loanApi = {
-  getTypes:  ()         => api.get('/loan/types'),
-  calculate: (scenario) => api.post('/loan/calculate', scenario),
+  getTypes:        ()              => api.get('/loan/types'),
+  calculate:       (scenario)      => api.post('/loan/calculate', scenario),
+  // Saved profiles
+  getProfiles:     ()              => api.get('/loan/profiles'),
+  createProfile:   (profile)       => api.post('/loan/profiles', profile),
+  updateProfile:   (id, profile)   => api.put(`/loan/profiles/${id}`, profile),
+  deleteProfile:   (id)            => api.delete(`/loan/profiles/${id}`),
 }
 
 export const portfolioApi = {

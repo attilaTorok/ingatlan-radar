@@ -233,16 +233,46 @@
             </button>
           </div>
 
+          <!-- Mentett profil választó -->
+          <div v-if="savedProfiles.length > 0" class="pt-2 border-t border-slate-100 space-y-1.5">
+            <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">📌 Mentett profil</p>
+            <div class="flex gap-1.5">
+              <select v-model="selectedProfileId"
+                      class="flex-1 min-w-0 text-xs border border-slate-200 rounded-lg px-2 py-1.5
+                             bg-white text-slate-600 focus:outline-none focus:ring-1 focus:ring-violet-400">
+                <option :value="null" disabled>Válasszon…</option>
+                <option v-for="p in savedProfiles" :key="p.id" :value="p.id">{{ p.name }}</option>
+              </select>
+              <button @click="calcWithSavedProfile(l)"
+                      :disabled="!selectedProfileId"
+                      class="shrink-0 px-2.5 py-1.5 text-xs bg-violet-600 text-white rounded-lg
+                             hover:bg-violet-700 disabled:opacity-40 font-semibold transition-colors">
+                ⚡
+              </button>
+            </div>
+          </div>
+
           <!-- Eredmény -->
           <div v-if="loanLoading.has(l.id)" class="text-xs text-slate-400 text-center py-4">
             Számítás…
           </div>
           <div v-else-if="loanResults[l.id]" class="space-y-1.5 text-xs">
-            <LoanResultRow label="Megtakarítás (becsült)" :value="loanResults[l.id].savings?.totalAvailable" />
-            <LoanResultRow v-if="loanResults[l.id].transferTaxAmount > 0"
-              label="Vagyonszerzési illeték (4%)" :value="loanResults[l.id].transferTaxAmount" warn />
-            <LoanResultRow v-else
-              label="Vagyonszerzési illeték (CSOK Plusz)" value="Mentes" />
+            <!-- Badge when result is from a saved profile -->
+            <div v-if="loanResults[l.id]._fromSavedProfile"
+                 class="flex items-center gap-1 text-[10px] text-violet-700 bg-violet-50 border border-violet-200 rounded-lg px-2 py-1 mb-1">
+              📌 <span class="font-semibold truncate">{{ loanResults[l.id]._profileName }}</span>
+            </div>
+            <!-- Savings or down-payment -->
+            <LoanResultRow
+              :label="loanResults[l.id]._fromSavedProfile ? 'Önerő (profil)' : 'Megtakarítás (becsült)'"
+              :value="loanResults[l.id]._fromSavedProfile ? loanResults[l.id].ownContribution : loanResults[l.id].savings?.totalAvailable" />
+            <!-- Transfer tax -->
+            <template v-if="loanResults[l.id].transferTaxAmount > 0">
+              <LoanResultRow label="Vagyonszerzési illeték (4%)" :value="loanResults[l.id].transferTaxAmount" warn />
+            </template>
+            <template v-else-if="!loanResults[l.id]._fromSavedProfile">
+              <LoanResultRow label="Vagyonszerzési illeték (CSOK Plusz)" value="Mentes" />
+            </template>
             <LoanResultRow label="Szükséges hitel" :value="loanResults[l.id].totalLoanAmount" />
             <LoanResultRow label="Fedezetlen rész" :value="loanResults[l.id].fundingGap" :warn="loanResults[l.id].fundingGap > 0" />
             <div class="border-t border-slate-100 pt-1.5 mt-1.5">
@@ -442,7 +472,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, defineComponent, h } from 'vue'
-import { propertyApi, portfolioApi } from '../api/index.js'
+import { propertyApi, portfolioApi, loanApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
 import { useToast } from '../composables/useToast.js'
 import { guardedClose } from '../composables/useModalGuard.js'
@@ -608,6 +638,20 @@ const compareLoans  = ref({})
 
 const loanResults  = ref({})    // { [listingId]: result }
 const loanLoading  = ref(new Set())
+
+// ── Saved loan profiles ───────────────────────────────────────────────────────
+const savedProfiles    = ref([])
+const selectedProfileId = ref(null)
+
+const selectedProfile = computed(() =>
+  savedProfiles.value.find(p => p.id === selectedProfileId.value) ?? null
+)
+
+function loadSavedProfiles() {
+  loanApi.getProfiles()
+    .then(res => { savedProfiles.value = res.data.data ?? [] })
+    .catch(() => { /* silently ignore – profile selector simply won't appear */ })
+}
 
 const calcModal = ref({ open: false, listing: null, config: defaultConfig(), loading: false })
 const presetModal = ref(false)
@@ -940,6 +984,48 @@ function savePreset() {
   presetModal.value = false
 }
 
+async function calcWithSavedProfile(listing) {
+  const profile = selectedProfile.value
+  if (!profile) return
+  const price = parsePrice(listing.latestPrice)
+  if (!price) {
+    toastWarning('Nem sikerült felismerni az ingatlan árát. Kérjük ellenőrizze az adatokat.')
+    return
+  }
+  const payload = {
+    name:                   profile.name,
+    propertyPrice:          price,                   // use listing price, NOT profile's
+    ownContribution:        profile.ownContribution  ?? null,
+    netMonthlyIncome:       profile.netMonthlyIncome ?? null,
+    notes:                  profile.notes            || null,
+    includeRenovationCosts: profile.includeRenovationCosts ?? false,
+    components:             profile.components ?? [],
+  }
+  loanLoading.value = new Set([...loanLoading.value, listing.id])
+  try {
+    const res = await loanApi.calculate(payload)
+    const r = res.data.data
+    loanResults.value = {
+      ...loanResults.value,
+      [listing.id]: {
+        _fromSavedProfile: true,
+        _profileName:      profile.name,
+        ownContribution:   Number(r.ownContribution)         || null,
+        transferTaxAmount: Number(r.transferTax)             || 0,
+        totalLoanAmount:   Number(r.totalLoanAmount)         || null,
+        fundingGap:        r.fundingGap,
+        adjustedMonthlyPayment:  Number(r.totalMonthlyPayment)      || null,
+        adjustedTotalRepayment:  Number(r.totalEffectiveRepayment)  || null,
+        totalForgiven:     Number(r.totalForgiven)           || 0,
+        jtmExceeded:       r.jtmExceeded,
+        jtmNote:           r.jtmNote,
+      },
+    }
+  } finally {
+    loanLoading.value = new Set([...loanLoading.value].filter(id => id !== listing.id))
+  }
+}
+
 // ── Betöltés indítása ─────────────────────────────────────────────────────────
 /** True when the loan calc modal has at least one loan enabled or income entered. */
 const calcModalDirty = computed(() => {
@@ -966,6 +1052,7 @@ watch(activeFilter, loadListings)
 onMounted(() => {
   loadListings()
   loadCounts()
+  loadSavedProfiles()
   // Load settlements from backend
   propertyApi.getSettlements().then(res => { settlements.value = res.data.data ?? [] })
   // Előbeállítás betöltése
