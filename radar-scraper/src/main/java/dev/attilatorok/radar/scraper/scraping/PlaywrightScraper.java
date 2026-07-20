@@ -6,6 +6,8 @@ import com.microsoft.playwright.options.WaitUntilState;
 import dev.attilatorok.radar.scraper.config.AppConfig;
 import dev.attilatorok.radar.scraper.model.ScrapedListing;
 import lombok.extern.slf4j.Slf4j;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,17 +15,24 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Drives a headless Chromium browser via Playwright to extract property listings
+ * Drives a Chromium browser via Playwright to extract property listings
  * from ingatlan.com.
  *
  * <h2>Design: one filter URL = one page-1 scrape, no pagination</h2>
  * <p>ingatlan.com's CDN blocks pagination ({@code ?page=N}) at the IP level for
  * automated clients.  The solution is to split the search into multiple smaller
- * filter URLs – one per settlement or small group of settlements – so each filter
- * returns ≤ 20 results (all on page 1).  Pagination is never attempted.</p>
+ * filter URLs – one per settlement – so each filter returns ≤ 20 results
+ * (all on page 1).  Pagination is never attempted.</p>
  *
- * <p>If a filter still overflows onto a second page a warning is logged so the
- * operator knows to split that filter further.</p>
+ * <h2>Cookie / CAPTCHA handling</h2>
+ * <p>The scraper first tries to auto-dismiss the consent banner.  If the page is
+ * still challenged (blocked page or consent still visible) it logs a clear
+ * message and waits for the user to solve it in the open browser window, then
+ * press <b>Enter</b> in the console before it continues.</p>
+ *
+ * <p>Set {@code scraper.headless=false} (the default) to keep the window visible
+ * so manual intervention is possible.  Set it to {@code true} only when you are
+ * confident ingatlan.com will not challenge you.</p>
  */
 @Slf4j
 public class PlaywrightScraper implements AutoCloseable {
@@ -73,15 +82,19 @@ public class PlaywrightScraper implements AutoCloseable {
     public PlaywrightScraper(AppConfig config) {
         this.config     = config;
         this.playwright = Playwright.create();
+        boolean headless = config.isHeadless();
         this.browser    = playwright.chromium().launch(
                 new BrowserType.LaunchOptions()
-                        .setHeadless(true)
+                        .setHeadless(headless)
                         .setArgs(List.of(
                                 "--disable-blink-features=AutomationControlled",
                                 "--no-sandbox",
                                 "--disable-dev-shm-usage"
                         )));
-        log.info("Headless Chromium browser launched.");
+        log.info("Chromium browser launched (headless={}).", headless);
+        if (!headless) {
+            log.info("Browser window is visible – you can intervene if a CAPTCHA or cookie challenge appears.");
+        }
     }
 
     // ── Public entry point ───────────────────────────────────────────────────────
@@ -116,12 +129,28 @@ public class PlaywrightScraper implements AutoCloseable {
             log.info("Navigating: {}", filterUrl);
             page.navigate(filterUrl,
                     new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
+
+            // ── Step 1: try automatic cookie/consent dismissal ───────────────────
             acceptCookiesIfNeeded(page);
 
+            // ── Step 2: if still challenged, ask user to intervene ───────────────
+            if (isBlockedPage(page) || isConsentStillVisible(page)) {
+                if (config.isHeadless()) {
+                    // In headless mode we have no visible window – nothing the user can do.
+                    log.warn("⚠ Page is challenged (bot-detection / consent) and browser is headless – skipping.");
+                    log.warn("  Set scraper.headless=false to allow manual intervention.");
+                    log.warn("  URL: {}", filterUrl);
+                    saveScreenshot(page, "scraper-blocked");
+                    return List.of();
+                }
+                waitForUserToClearChallenge(page, filterUrl);
+            }
+
+            // ── Step 3: guard against a page that is still broken after user action
             if (isBlockedPage(page)) {
-                log.warn("⚠ Bot-detection blocked this filter – skipping.");
+                log.warn("⚠ Page still appears blocked after user interaction – skipping this filter.");
                 log.warn("  URL: {}", filterUrl);
-                saveScreenshot(page, "scraper-blocked");
+                saveScreenshot(page, "scraper-still-blocked");
                 return List.of();
             }
 
@@ -145,7 +174,6 @@ public class PlaywrightScraper implements AutoCloseable {
 
             // ── Overflow warning ─────────────────────────────────────────────────
             if (hasNextPageButton(page)) {
-                // Extract the last '+'-separated segment as the settlement name for clarity
                 String[] parts = filterUrl.split("\\+");
                 String settlement = parts[parts.length - 1];
                 log.warn("╔═══════════════════════════════════════════════════════════════╗");
@@ -170,6 +198,64 @@ public class PlaywrightScraper implements AutoCloseable {
             } catch (PlaywrightException ignored) {}
         }
         return false;
+    }
+
+    /** Returns {@code true} if any consent-banner element is still visible on screen. */
+    private boolean isConsentStillVisible(Page page) {
+        try {
+            ElementHandle el = page.querySelector(COMBINED_CONSENT_SELECTOR);
+            return el != null && Boolean.TRUE.equals(el.isVisible());
+        } catch (PlaywrightException ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * Pauses the scraper and asks the user to resolve the challenge in the browser window.
+     * Logs prominent instructions to both the log file and stdout, then blocks on stdin
+     * until the user presses Enter.  After Enter is pressed the scraper continues with
+     * whatever page is currently open (it assumes the user navigated / solved the challenge).
+     */
+    private void waitForUserToClearChallenge(Page page, String filterUrl) {
+        saveScreenshot(page, "scraper-challenge");
+        String line = "═".repeat(65);
+        log.warn("╔{}╗", line);
+        log.warn("║  ⚠  MANUAL INTERVENTION REQUIRED                                ║");
+        log.warn("║                                                                   ║");
+        log.warn("║  ingatlan.com is showing a cookie consent / CAPTCHA challenge.   ║");
+        log.warn("║  The browser window should be visible on your screen.            ║");
+        log.warn("║                                                                   ║");
+        log.warn("║  Please:                                                          ║");
+        log.warn("║    1. Switch to the browser window.                               ║");
+        log.warn("║    2. Solve the challenge (accept cookies / complete CAPTCHA).    ║");
+        log.warn("║    3. Wait until the listing page is fully loaded.                ║");
+        log.warn("║    4. Come back here and press  ENTER  to continue scraping.      ║");
+        log.warn("║                                                                   ║");
+        log.warn("║  Current URL: {}  ║", filterUrl);
+        log.warn("╚{}╝", line);
+
+        // Also print directly to stdout so it is always visible in the console
+        // even if the log appender goes only to a file.
+        System.out.println();
+        System.out.println("╔" + line + "╗");
+        System.out.println("║  ⚠  MANUAL INTERVENTION REQUIRED – see instructions above        ║");
+        System.out.println("║  Solve the challenge in the browser, then press ENTER here.       ║");
+        System.out.println("╚" + line + "╝");
+        System.out.print(">>> Press ENTER when ready: ");
+        System.out.flush();
+
+        try {
+            new BufferedReader(new InputStreamReader(System.in)).readLine();
+        } catch (Exception e) {
+            log.warn("Could not read from stdin ({}). Waiting 30 s instead.", e.getMessage());
+            try { Thread.sleep(30_000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+        }
+
+        log.info("User confirmed – continuing scrape for: {}", filterUrl);
+        // Give the page a moment to settle after any navigation the user may have done.
+        try { page.waitForLoadState(LoadState.DOMCONTENTLOADED,
+                new Page.WaitForLoadStateOptions().setTimeout(15_000)); }
+        catch (PlaywrightException ignored) {}
     }
 
     // ── Browser / context helpers ────────────────────────────────────────────────

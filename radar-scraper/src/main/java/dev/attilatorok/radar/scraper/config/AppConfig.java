@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
  * <p>Resolution order:
  * <ol>
  *   <li>A {@code scraper.properties} file in the current working directory
- *       (i.e. the folder where the jar is located when run by Windows Scheduler).</li>
+ *       (i.e. the folder where the jar is located).</li>
  *   <li>The {@code scraper.properties} bundled inside the jar as a classpath default.</li>
  * </ol>
  */
@@ -67,6 +67,16 @@ public class AppConfig {
     // -------------------------------------------------------------------------
     // Typed accessors with safe defaults
     // -------------------------------------------------------------------------
+
+    /**
+     * Whether to run the browser in headless mode.
+     * Default is {@code false} (visible window) so the user can intervene when
+     * ingatlan.com shows a cookie/CAPTCHA challenge.
+     * Set {@code scraper.headless=true} in scraper.properties for fully automated runs.
+     */
+    public boolean isHeadless() {
+        return Boolean.parseBoolean(props.getProperty("scraper.headless", "false"));
+    }
 
     public String getDbUrl() {
         return props.getProperty("db.url",
