@@ -18,11 +18,20 @@ import java.util.Set;
  * Drives a Chromium browser via Playwright to extract property listings
  * from ingatlan.com.
  *
- * <h2>Design: one filter URL = one page-1 scrape, no pagination</h2>
- * <p>ingatlan.com's CDN blocks pagination ({@code ?page=N}) at the IP level for
- * automated clients.  The solution is to split the search into multiple smaller
- * filter URLs – one per settlement – so each filter returns ≤ 20 results
- * (all on page 1).  Pagination is never attempted.</p>
+ * <h2>Design: one filter URL = one page-1 scrape; pagination only when needed</h2>
+ * <p>The scraper checks the "N találat" result count shown on the page.
+ * If N ≤ 20 all results fit on page 1 and no pagination is attempted.
+ * If N &gt; 20 the scraper clicks the next-page button and collects further pages
+ * until all results have been retrieved or no next-page button is found.</p>
+ *
+ * <h2>City filtering</h2>
+ * <p>ingatlan.com sometimes shows additional listings from nearby settlements
+ * alongside the primary results.  Each listing card carries a
+ * {@code data-listings-page--results-listing-listing-value} JSON attribute
+ * that includes the canonical {@code city} field.  The scraper normalises both
+ * that city name and the settlement slug from the filter URL (by stripping
+ * diacritics and lower-casing) and only keeps listings whose city matches the
+ * expected settlement.</p>
  *
  * <h2>Cookie / CAPTCHA handling</h2>
  * <p>The scraper first tries to auto-dismiss the consent banner.  If the page is
@@ -120,7 +129,7 @@ public class PlaywrightScraper implements AutoCloseable {
         return all;
     }
 
-    // ── Single-filter scrape (page 1 only) ──────────────────────────────────────
+    // ── Single-filter scrape (with optional pagination) ─────────────────────────
 
     private List<ScrapedListing> scrapeFilter(String filterUrl, Set<String> discardedIds) {
         BrowserContext context = buildContext();
@@ -136,7 +145,6 @@ public class PlaywrightScraper implements AutoCloseable {
             // ── Step 2: if still challenged, ask user to intervene ───────────────
             if (isBlockedPage(page) || isConsentStillVisible(page)) {
                 if (config.isHeadless()) {
-                    // In headless mode we have no visible window – nothing the user can do.
                     log.warn("⚠ Page is challenged (bot-detection / consent) and browser is headless – skipping.");
                     log.warn("  Set scraper.headless=false to allow manual intervention.");
                     log.warn("  URL: {}", filterUrl);
@@ -163,26 +171,44 @@ public class PlaywrightScraper implements AutoCloseable {
                         new Page.WaitForLoadStateOptions().setTimeout(10_000));
             } catch (PlaywrightException ignored) {}
 
-            List<ScrapedListing> listings = extractListings(page);
-            List<ScrapedListing> active   = listings.stream()
+            // ── Extract settlement slug for city-based filtering ─────────────────
+            String settlementSlug = extractSettlementSlug(filterUrl);
+            log.debug("  Settlement slug for city filter: '{}'", settlementSlug);
+
+            // ── Check total result count to decide on pagination ─────────────────
+            int totalCount = extractResultCount(page);
+            log.info("  Total results reported by page: {}", totalCount > 0 ? totalCount : "unknown");
+
+            List<ScrapedListing> allListings = new ArrayList<>(extractListings(page, settlementSlug));
+            log.info("  Page 1: {} listing(s) extracted (after city filter).", allListings.size());
+
+            // ── Paginate only when the reported count exceeds one page (20) ───────
+            if (totalCount > 20) {
+                int pageNum = 2;
+                while (hasNextPageButton(page)) {
+                    log.info("  {} results total – navigating to page {}.", totalCount, pageNum);
+                    if (!navigateToNextPage(page, filterUrl)) break;
+                    if (!waitForListings(page, filterUrl)) break;
+                    try {
+                        page.waitForLoadState(LoadState.NETWORKIDLE,
+                                new Page.WaitForLoadStateOptions().setTimeout(10_000));
+                    } catch (PlaywrightException ignored) {}
+                    List<ScrapedListing> pageListings = extractListings(page, settlementSlug);
+                    log.info("  Page {}: {} listing(s) extracted (after city filter).", pageNum, pageListings.size());
+                    allListings.addAll(pageListings);
+                    pageNum++;
+                }
+            } else if (totalCount > 0) {
+                log.debug("  {} results ≤ 20 – no pagination needed.", totalCount);
+            }
+
+            List<ScrapedListing> active = allListings.stream()
                     .filter(l -> !discardedIds.contains(l.id()))
                     .toList();
 
-            int skipped = listings.size() - active.size();
+            int skipped = allListings.size() - active.size();
             if (skipped > 0) log.debug("  Skipped {} discarded listing(s).", skipped);
-            log.info("  → {} listing(s) extracted, {} active.", listings.size(), active.size());
-
-            // ── Overflow warning ─────────────────────────────────────────────────
-            if (hasNextPageButton(page)) {
-                String[] parts = filterUrl.split("\\+");
-                String settlement = parts[parts.length - 1];
-                log.warn("╔═══════════════════════════════════════════════════════════════╗");
-                log.warn("║  ⚠ MORE LISTINGS EXIST beyond page 1 for: {}  ║", settlement);
-                log.warn("║  Only {} listing(s) were captured (page 1 only).             ║", active.size());
-                log.warn("║  Some listings for '{}' are on page 2+ and were MISSED.      ║", settlement);
-                log.warn("╚═══════════════════════════════════════════════════════════════╝");
-                log.warn("  Filter URL: {}", filterUrl);
-            }
+            log.info("  → {} total listing(s), {} active.", allListings.size(), active.size());
 
             return active;
         } finally {
@@ -190,13 +216,68 @@ public class PlaywrightScraper implements AutoCloseable {
         }
     }
 
-    /** Returns {@code true} if a next-page link is present in the DOM (never clicked). */
+    /**
+     * Extracts the settlement slug (ASCII-normalised settlement name) from the
+     * filter URL.  The URL is expected to end with the settlement slug appended
+     * after a {@code +} separator, e.g.:
+     * {@code https://ingatlan.com/lista/elado+haz+...+hajduboszormeny}
+     */
+    private static String extractSettlementSlug(String filterUrl) {
+        // Strip query string / fragment
+        String path = filterUrl.split("[?#]")[0];
+        // The last '+'-separated token is the settlement
+        String[] parts = path.split("\\+");
+        return parts[parts.length - 1].trim().toLowerCase();
+    }
+
+    /**
+     * Reads the "N találat" result-count span from the page and returns N.
+     * Returns 0 when the count cannot be determined.
+     */
+    private int extractResultCount(Page page) {
+        try {
+            Object result = page.evaluate(
+                "(() => {" +
+                "  const spans = Array.from(document.querySelectorAll('span'));" +
+                "  const s = spans.find(el => /^\\s*\\d+\\s+tal.{0,3}lat\\s*$/i.test(el.textContent));" +
+                "  if (!s) return 0;" +
+                "  const m = s.textContent.trim().match(/^(\\d+)/);" +
+                "  return m ? parseInt(m[1], 10) : 0;" +
+                "})()");
+            if (result instanceof Number n) return n.intValue();
+        } catch (PlaywrightException ignored) {}
+        return 0;
+    }
+
+    /** Returns {@code true} if a next-page link is currently present in the DOM. */
     private boolean hasNextPageButton(Page page) {
         for (String sel : NEXT_PAGE_SELECTORS) {
             try {
                 if (page.querySelector(sel) != null) return true;
             } catch (PlaywrightException ignored) {}
         }
+        return false;
+    }
+
+    /**
+     * Clicks the next-page button and waits for the page to load.
+     * Returns {@code true} on success, {@code false} if no button was found or the
+     * click failed.
+     */
+    private boolean navigateToNextPage(Page page, String filterUrl) {
+        for (String sel : NEXT_PAGE_SELECTORS) {
+            try {
+                ElementHandle btn = page.querySelector(sel);
+                if (btn != null && Boolean.TRUE.equals(btn.isVisible())) {
+                    log.debug("  Clicking next-page button: {}", sel);
+                    btn.click();
+                    page.waitForLoadState(LoadState.DOMCONTENTLOADED,
+                            new Page.WaitForLoadStateOptions().setTimeout(30_000));
+                    return true;
+                }
+            } catch (PlaywrightException ignored) {}
+        }
+        log.warn("  Next-page button not found for: {}", filterUrl);
         return false;
     }
 
@@ -307,8 +388,14 @@ public class PlaywrightScraper implements AutoCloseable {
 
     // ── Listing extraction ────────────────────────────────────────────────────────
 
-    private List<ScrapedListing> extractListings(Page page) {
-        String js = "(() => {" +
+    /**
+     * Extracts all listing cards from the current page and returns only those
+     * whose {@code city} (after diacritic-stripping + lower-casing) matches
+     * {@code expectedSettlement}.  If {@code expectedSettlement} is blank every
+     * listing is returned without city filtering.
+     */
+    private List<ScrapedListing> extractListings(Page page, String expectedSettlement) {
+        String js = "((expectedSettlement) => {" +
             "const BASE = 'https://ingatlan.com';" +
             "const results = [];" +
             "const CARD_SELECTORS = [" +
@@ -337,7 +424,23 @@ public class PlaywrightScraper implements AutoCloseable {
             "             bodySnippet: document.body.innerHTML.substring(0, 4000)," +
             "             allHrefs: Array.from(document.querySelectorAll('a[href]')).map(a=>a.getAttribute('href')).slice(0,30) };" +
             "}" +
+            // ── City normalisation helper ─────────────────────────────────────
+            "function normalizeCity(s) {" +
+            "    return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,'');" +
+            "}" +
+            "const normExpected = normalizeCity(expectedSettlement || '');" +
             "for (const card of cards) {" +
+            // ── City filtering via listing JSON attribute ─────────────────────
+            "    let cardCity = '';" +
+            "    const lvAttr = card.getAttribute('data-listings-page--results-listing-listing-value');" +
+            "    if (lvAttr) {" +
+            "        try { const lv = JSON.parse(lvAttr); cardCity = lv.city || ''; }" +
+            "        catch(e) { /* ignore parse errors */ }" +
+            "    }" +
+            "    if (normExpected && cardCity) {" +
+            "        const normCard = normalizeCity(cardCity);" +
+            "        if (normCard !== normExpected) continue;" +
+            "    }" +
             "    let id = card.getAttribute('data-listing-id') || card.getAttribute('data-id') || '';" +
             "    if (!id) { const m = (card.getAttribute('href')||'').match(/\\/(\\d{6,9})(\\/|$)/); if(m) id=m[1]; }" +
             "    if (!id) { const a = card.querySelector('a[href]');" +
@@ -362,11 +465,11 @@ public class PlaywrightScraper implements AutoCloseable {
             "    const imgEl=card.querySelector('img.listing-card-image,picture img,img[src]');" +
             "    if(imgEl){imageUrl=imgEl.getAttribute('src')||imgEl.getAttribute('data-src')||'';" +
             "              if(imageUrl&&!imageUrl.startsWith('http'))imageUrl=BASE+imageUrl;}" +
-            "    results.push({id,href,price,location,size,plotArea,rooms,coordinates:'',imageUrl});" +
+            "    results.push({id,href,price,location,size,plotArea,rooms,coordinates:'',imageUrl,city:cardCity});" +
             "}" +
             "return results;" +
-            "})()";
-        Object raw = page.evaluate(js);
+            "})(arguments[0])";
+        Object raw = page.evaluate(js, expectedSettlement == null ? "" : expectedSettlement);
         if (raw instanceof Map<?, ?> debugMap && Boolean.TRUE.equals(debugMap.get("debug"))) {
             log.warn("No listing cards found on this page.");
             Object hrefs = debugMap.get("allHrefs");
@@ -388,7 +491,7 @@ public class PlaywrightScraper implements AutoCloseable {
                                 id, str(map,"href"), str(map,"price"), str(map,"location"),
                                 str(map,"size"), str(map,"plotArea"), str(map,"rooms"),
                                 str(map,"coordinates"), str(map,"imageUrl")));
-                        log.debug("  #{}: {} | {}", id, str(map,"location"), str(map,"price"));
+                        log.debug("  #{}: {} | {} | city={}", id, str(map,"location"), str(map,"price"), str(map,"city"));
                     }
                 }
             }
