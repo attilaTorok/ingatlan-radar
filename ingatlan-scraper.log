@@ -1,0 +1,150 @@
+2026-08-02 17:53:51.420 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper starting ===
+2026-08-02 17:53:51.433 INFO  d.a.r.scraper.config.AppConfig Config loaded from classpath defaults.
+2026-08-02 17:54:23.447 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper starting ===
+2026-08-02 17:54:23.458 INFO  d.a.r.scraper.config.AppConfig Config loaded from classpath defaults.
+2026-08-02 17:54:26.034 INFO  d.a.r.s.s.PlaywrightScraper    Chromium browser launched (headless=false).
+2026-08-02 17:54:26.035 INFO  d.a.r.s.s.PlaywrightScraper    Browser window is visible – you can intervene if a CAPTCHA or cookie challenge appears.
+2026-08-02 17:54:26.325 INFO  d.a.r.s.db.DatabaseManager     Connected to staging DB: jdbc:h2:file:~/radar-scraper-staging;AUTO_SERVER=TRUE;MODE=REGULAR;DB_CLOSE_DELAY=-1
+2026-08-02 17:54:26.327 INFO  d.a.r.s.db.DatabaseManager     Staging schema ready (STAGING_LISTING, STAGING_PRICE_HISTORY, DISCARDED_ID_CACHE).
+2026-08-02 17:54:26.332 INFO  d.a.r.s.db.DatabaseManager     Loaded 0 discarded ID(s) from local cache.
+2026-08-02 17:54:26.333 INFO  d.a.r.scraper.config.AppConfig Using per-settlement mode: 9 settlement(s) from 'filter.telepulesek'.
+2026-08-02 17:54:26.333 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 1/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny
+2026-08-02 17:54:26.449 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduboszormeny
+2026-08-02 17:54:52.862 INFO  d.a.r.s.s.PlaywrightScraper      → 19 listing(s) extracted, 19 active.
+2026-08-02 17:54:52.932 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 2/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajdusamson
+2026-08-02 17:54:53.040 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajdusamson
+2026-08-02 17:55:10.282 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:55:10.324 WARN  d.a.r.s.s.PlaywrightScraper    ╔═══════════════════════════════════════════════════════════════╗
+2026-08-02 17:55:10.324 WARN  d.a.r.s.s.PlaywrightScraper    ║  ⚠ MORE LISTINGS EXIST beyond page 1 for: hajdusamson  ║
+2026-08-02 17:55:10.324 WARN  d.a.r.s.s.PlaywrightScraper    ║  Only 20 listing(s) were captured (page 1 only).             ║
+2026-08-02 17:55:10.324 WARN  d.a.r.s.s.PlaywrightScraper    ║  Some listings for 'hajdusamson' are on page 2+ and were MISSED.      ║
+2026-08-02 17:55:10.324 WARN  d.a.r.s.s.PlaywrightScraper    ╚═══════════════════════════════════════════════════════════════╝
+2026-08-02 17:55:10.324 WARN  d.a.r.s.s.PlaywrightScraper      Filter URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajdusamson
+2026-08-02 17:55:10.353 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 3/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hosszupalyi
+2026-08-02 17:55:10.476 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hosszupalyi
+2026-08-02 17:55:26.861 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:55:26.879 WARN  d.a.r.s.s.PlaywrightScraper    ╔═══════════════════════════════════════════════════════════════╗
+2026-08-02 17:55:26.879 WARN  d.a.r.s.s.PlaywrightScraper    ║  ⚠ MORE LISTINGS EXIST beyond page 1 for: hosszupalyi  ║
+2026-08-02 17:55:26.879 WARN  d.a.r.s.s.PlaywrightScraper    ║  Only 20 listing(s) were captured (page 1 only).             ║
+2026-08-02 17:55:26.879 WARN  d.a.r.s.s.PlaywrightScraper    ║  Some listings for 'hosszupalyi' are on page 2+ and were MISSED.      ║
+2026-08-02 17:55:26.879 WARN  d.a.r.s.s.PlaywrightScraper    ╚═══════════════════════════════════════════════════════════════╝
+2026-08-02 17:55:26.879 WARN  d.a.r.s.s.PlaywrightScraper      Filter URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hosszupalyi
+2026-08-02 17:55:26.903 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 4/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+mikepercs
+2026-08-02 17:55:27.045 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+mikepercs
+2026-08-02 17:55:44.085 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:55:44.097 WARN  d.a.r.s.s.PlaywrightScraper    ╔═══════════════════════════════════════════════════════════════╗
+2026-08-02 17:55:44.097 WARN  d.a.r.s.s.PlaywrightScraper    ║  ⚠ MORE LISTINGS EXIST beyond page 1 for: mikepercs  ║
+2026-08-02 17:55:44.098 WARN  d.a.r.s.s.PlaywrightScraper    ║  Only 20 listing(s) were captured (page 1 only).             ║
+2026-08-02 17:55:44.098 WARN  d.a.r.s.s.PlaywrightScraper    ║  Some listings for 'mikepercs' are on page 2+ and were MISSED.      ║
+2026-08-02 17:55:44.098 WARN  d.a.r.s.s.PlaywrightScraper    ╚═══════════════════════════════════════════════════════════════╝
+2026-08-02 17:55:44.098 WARN  d.a.r.s.s.PlaywrightScraper      Filter URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+mikepercs
+2026-08-02 17:55:44.119 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 5/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+monostorpalyi
+2026-08-02 17:55:44.274 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+monostorpalyi
+2026-08-02 17:56:00.729 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:56:00.747 WARN  d.a.r.s.s.PlaywrightScraper    ╔═══════════════════════════════════════════════════════════════╗
+2026-08-02 17:56:00.747 WARN  d.a.r.s.s.PlaywrightScraper    ║  ⚠ MORE LISTINGS EXIST beyond page 1 for: monostorpalyi  ║
+2026-08-02 17:56:00.747 WARN  d.a.r.s.s.PlaywrightScraper    ║  Only 20 listing(s) were captured (page 1 only).             ║
+2026-08-02 17:56:00.747 WARN  d.a.r.s.s.PlaywrightScraper    ║  Some listings for 'monostorpalyi' are on page 2+ and were MISSED.      ║
+2026-08-02 17:56:00.747 WARN  d.a.r.s.s.PlaywrightScraper    ╚═══════════════════════════════════════════════════════════════╝
+2026-08-02 17:56:00.747 WARN  d.a.r.s.s.PlaywrightScraper      Filter URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+monostorpalyi
+2026-08-02 17:56:00.774 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 6/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+vamospercs
+2026-08-02 17:56:00.900 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+vamospercs
+2026-08-02 17:56:29.342 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:56:29.395 WARN  d.a.r.s.s.PlaywrightScraper    ╔═══════════════════════════════════════════════════════════════╗
+2026-08-02 17:56:29.395 WARN  d.a.r.s.s.PlaywrightScraper    ║  ⚠ MORE LISTINGS EXIST beyond page 1 for: vamospercs  ║
+2026-08-02 17:56:29.395 WARN  d.a.r.s.s.PlaywrightScraper    ║  Only 20 listing(s) were captured (page 1 only).             ║
+2026-08-02 17:56:29.395 WARN  d.a.r.s.s.PlaywrightScraper    ║  Some listings for 'vamospercs' are on page 2+ and were MISSED.      ║
+2026-08-02 17:56:29.395 WARN  d.a.r.s.s.PlaywrightScraper    ╚═══════════════════════════════════════════════════════════════╝
+2026-08-02 17:56:29.395 WARN  d.a.r.s.s.PlaywrightScraper      Filter URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+vamospercs
+2026-08-02 17:56:29.423 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 7/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+balmazujvaros
+2026-08-02 17:56:29.541 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+balmazujvaros
+2026-08-02 17:56:57.195 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:56:57.266 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 8/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+ebes
+2026-08-02 17:56:57.390 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+ebes
+2026-08-02 17:57:13.701 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:57:13.727 WARN  d.a.r.s.s.PlaywrightScraper    ╔═══════════════════════════════════════════════════════════════╗
+2026-08-02 17:57:13.727 WARN  d.a.r.s.s.PlaywrightScraper    ║  ⚠ MORE LISTINGS EXIST beyond page 1 for: ebes  ║
+2026-08-02 17:57:13.727 WARN  d.a.r.s.s.PlaywrightScraper    ║  Only 20 listing(s) were captured (page 1 only).             ║
+2026-08-02 17:57:13.727 WARN  d.a.r.s.s.PlaywrightScraper    ║  Some listings for 'ebes' are on page 2+ and were MISSED.      ║
+2026-08-02 17:57:13.727 WARN  d.a.r.s.s.PlaywrightScraper    ╚═══════════════════════════════════════════════════════════════╝
+2026-08-02 17:57:13.727 WARN  d.a.r.s.s.PlaywrightScraper      Filter URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+ebes
+2026-08-02 17:57:13.768 INFO  d.a.r.s.s.PlaywrightScraper    ── Filter 9/9: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduszoboszlo
+2026-08-02 17:57:13.906 INFO  d.a.r.s.s.PlaywrightScraper    Navigating: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduszoboszlo
+2026-08-02 17:57:39.962 INFO  d.a.r.s.s.PlaywrightScraper      → 20 listing(s) extracted, 20 active.
+2026-08-02 17:57:39.981 WARN  d.a.r.s.s.PlaywrightScraper    ╔═══════════════════════════════════════════════════════════════╗
+2026-08-02 17:57:39.981 WARN  d.a.r.s.s.PlaywrightScraper    ║  ⚠ MORE LISTINGS EXIST beyond page 1 for: hajduszoboszlo  ║
+2026-08-02 17:57:39.981 WARN  d.a.r.s.s.PlaywrightScraper    ║  Only 20 listing(s) were captured (page 1 only).             ║
+2026-08-02 17:57:39.981 WARN  d.a.r.s.s.PlaywrightScraper    ║  Some listings for 'hajduszoboszlo' are on page 2+ and were MISSED.      ║
+2026-08-02 17:57:39.982 WARN  d.a.r.s.s.PlaywrightScraper    ╚═══════════════════════════════════════════════════════════════╝
+2026-08-02 17:57:39.982 WARN  d.a.r.s.s.PlaywrightScraper      Filter URL: https://ingatlan.com/lista/elado+haz+90-m2-felett+kk:k%C3%B6nny%C5%B1szerkezet+csak-kepes+csaladi-haz+3-szoba-felett+40-110-mFt+epitve-1981-2000-kozott+epitve-2001-2010-kozott+epitve-2011-utan+hajduszoboszlo
+2026-08-02 17:57:40.025 INFO  d.a.r.s.s.PlaywrightScraper    === Scraping finished: 179 active listing(s) across 9 filter(s). ===
+2026-08-02 17:57:40.025 INFO  d.a.radar.scraper.ScraperApp   === Total scraped: 179 active listing(s) across all filter(s). ===
+2026-08-02 17:57:40.092 INFO  d.a.r.s.db.DatabaseManager     Staged price change for 35423538: '65 M Ft' → '63 M Ft'
+2026-08-02 17:57:40.114 INFO  d.a.r.s.db.DatabaseManager     Staged price change for 35174661: '105 M Ft' → '99,90 M Ft'
+2026-08-02 17:57:40.124 INFO  d.a.r.s.db.DatabaseManager     Staging complete: 39 new listing(s) buffered, 2 price change(s) buffered.
+2026-08-02 17:57:40.131 INFO  d.a.radar.scraper.ScraperApp   Done – 39 new listing(s) staged, 2 price change(s) staged, 0 skipped.
+2026-08-02 17:57:40.135 INFO  d.a.r.s.db.DatabaseManager     Listing 35339074 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.136 INFO  d.a.r.s.db.DatabaseManager     Listing 35432728 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.136 INFO  d.a.r.s.db.DatabaseManager     Listing 35406959 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.136 INFO  d.a.r.s.db.DatabaseManager     Listing 35298042 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.136 INFO  d.a.r.s.db.DatabaseManager     Listing 33469702 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.137 INFO  d.a.r.s.db.DatabaseManager     Listing 35486076 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.137 INFO  d.a.r.s.db.DatabaseManager     Listing 34800552 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.137 INFO  d.a.r.s.db.DatabaseManager     Listing 35440467 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.137 INFO  d.a.r.s.db.DatabaseManager     Listing 35089662 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.137 INFO  d.a.r.s.db.DatabaseManager     Listing 35457115 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.138 INFO  d.a.r.s.db.DatabaseManager     Listing 35343349 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.139 INFO  d.a.r.s.db.DatabaseManager     Listing 35377698 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.139 INFO  d.a.r.s.db.DatabaseManager     Listing 34201024 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.139 INFO  d.a.r.s.db.DatabaseManager     Listing 35166422 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.139 INFO  d.a.r.s.db.DatabaseManager     Listing 35025061 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.140 INFO  d.a.r.s.db.DatabaseManager     Listing 35355444 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.140 INFO  d.a.r.s.db.DatabaseManager     Listing 35167234 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.140 INFO  d.a.r.s.db.DatabaseManager     Listing 35002100 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.141 INFO  d.a.r.s.db.DatabaseManager     Listing 34962339 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.141 INFO  d.a.r.s.db.DatabaseManager     Listing 35290570 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.141 INFO  d.a.r.s.db.DatabaseManager     Listing 35435982 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.141 INFO  d.a.r.s.db.DatabaseManager     Listing 35292075 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.142 INFO  d.a.r.s.db.DatabaseManager     Listing 35236189 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.142 INFO  d.a.r.s.db.DatabaseManager     Listing 35413719 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.142 INFO  d.a.r.s.db.DatabaseManager     Listing 35441293 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.142 INFO  d.a.r.s.db.DatabaseManager     Listing 35412587 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.142 INFO  d.a.r.s.db.DatabaseManager     Listing 34253001 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.143 INFO  d.a.r.s.db.DatabaseManager     Listing 35419020 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.143 INFO  d.a.r.s.db.DatabaseManager     Listing 35445926 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.143 INFO  d.a.r.s.db.DatabaseManager     Listing 35360095 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.143 INFO  d.a.r.s.db.DatabaseManager     Listing 34773820 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.144 INFO  d.a.r.s.db.DatabaseManager     Listing 35235782 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.144 INFO  d.a.r.s.db.DatabaseManager     Listing 35322557 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.144 INFO  d.a.r.s.db.DatabaseManager     Listing 35396901 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.144 INFO  d.a.r.s.db.DatabaseManager     Listing 35396984 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.144 INFO  d.a.r.s.db.DatabaseManager     Listing 35392021 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.144 INFO  d.a.r.s.db.DatabaseManager     Listing 35465048 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.145 INFO  d.a.r.s.db.DatabaseManager     Listing 35191274 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.145 INFO  d.a.r.s.db.DatabaseManager     Listing 35324449 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.145 INFO  d.a.r.s.db.DatabaseManager     Listing 34998469 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.145 INFO  d.a.r.s.db.DatabaseManager     Listing 35410103 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.145 INFO  d.a.r.s.db.DatabaseManager     Listing 35337089 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.145 INFO  d.a.r.s.db.DatabaseManager     Listing 35356221 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.146 INFO  d.a.r.s.db.DatabaseManager     Listing 34614628 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.146 INFO  d.a.r.s.db.DatabaseManager     Listing 35028134 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.146 INFO  d.a.r.s.db.DatabaseManager     Listing 35396919 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.146 INFO  d.a.r.s.db.DatabaseManager     Listing 35037516 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35351735 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35168159 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35490586 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35386552 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35011771 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 34951633 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35327656 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 34732705 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35120729 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 35410403 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.147 INFO  d.a.r.s.db.DatabaseManager     Listing 33258631 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.149 INFO  d.a.r.s.db.DatabaseManager     Listing 34895053 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.149 INFO  d.a.r.s.db.DatabaseManager     Listing 35492479 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.149 INFO  d.a.r.s.db.DatabaseManager     Listing 35331634 not seen in this scrape run – marked as possibly removed.
+2026-08-02 17:57:40.149 INFO  d.a.r.s.db.DatabaseManager     Possibly-removed sync: 61 newly flagged, 0 flag(s) cleared (reappeared).
+2026-08-02 17:57:40.149 INFO  d.a.radar.scraper.ScraperApp   Possibly-removed check – 61 newly flagged, 0 flag(s) cleared.
+2026-08-02 17:57:40.350 INFO  d.a.r.s.s.PlaywrightScraper    Browser and Playwright runtime closed.
+2026-08-02 17:57:40.351 INFO  d.a.radar.scraper.ScraperApp   === ingatlan-radar scraper finished ===
