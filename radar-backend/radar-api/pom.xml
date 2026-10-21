@@ -32,6 +32,11 @@
             <artifactId>radar-loan</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>dev.attilatorok</groupId>
+            <artifactId>radar-scraper-control</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Spring Boot starters (only here in the runnable app) -->
         <dependency>
@@ -78,6 +83,13 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${springboot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

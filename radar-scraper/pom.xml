@@ -51,6 +51,15 @@
     </dependencies>
 
     <build>
+        <resources>
+            <!-- test.html / cookie.html are saved sample pages for reference only -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>**/*.html</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <!-- Wire Lombok annotation processor explicitly -->
             <plugin>

@@ -4,10 +4,20 @@
     <file url="file://$PROJECT_DIR$/radar-backend/radar-api/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/radar-backend/radar-api/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/radar-backend/radar-loan/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/radar-loan/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/radar-backend/radar-property/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/radar-property/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/radar-backend/radar-savings/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/radar-savings/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/radar-scraper-control/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/radar-scraper-control/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/radar-backend/radar-shared/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/radar-shared/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/radar-backend/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/radar-scraper/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/radar-scraper/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
   </component>
 </project>

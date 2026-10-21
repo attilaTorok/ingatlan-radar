@@ -13,8 +13,10 @@ export const globalLoading = ref(false)
 let _pending = 0
 
 // ── Request interceptor: increment pending counter ────────────────────────────
+// Requests sent with `{ silent: true }` (e.g. background polling) don't drive the loading bar.
 api.interceptors.request.use(
   config => {
+    if (config.silent) return config
     _pending++
     globalLoading.value = true
     return config
@@ -29,13 +31,16 @@ api.interceptors.request.use(
 // ── Response interceptor: decrement counter + toast on every error ────────────
 api.interceptors.response.use(
   response => {
+    if (response.config.silent) return response
     _pending = Math.max(0, _pending - 1)
     if (!_pending) globalLoading.value = false
     return response
   },
   err => {
-    _pending = Math.max(0, _pending - 1)
-    if (!_pending) globalLoading.value = false
+    if (!err.config?.silent) {
+      _pending = Math.max(0, _pending - 1)
+      if (!_pending) globalLoading.value = false
+    }
 
     // Build a user-friendly Hungarian message
     const res = err.response
@@ -92,6 +97,15 @@ export const loanApi = {
 
 export const portfolioApi = {
   calculate: (req) => api.post('/portfolio/calculate', req),
+}
+
+export const scraperApi = {
+  getConfig:    ()        => api.get('/scraper/config'),
+  saveConfig:   (changes) => api.put('/scraper/config', changes),
+  getStatus:    (since)   => api.get('/scraper/status', { params: { since }, silent: true }),
+  run:          ()        => api.post('/scraper/run'),
+  stop:         ()        => api.post('/scraper/stop'),
+  importNow:    ()        => api.post('/scraper/import'),
 }
 
 export const newsApi = {

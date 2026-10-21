@@ -3,7 +3,7 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/ingatlandb
+    url: jdbc:postgresql://localhost:5434/ingatlandb
     username: admin
     password: admin
     driver-class-name: org.postgresql.Driver
@@ -34,4 +34,10 @@ scraper:
     db-url: "jdbc:h2:file:~/radar-scraper-staging;AUTO_SERVER=TRUE;MODE=REGULAR;DB_CLOSE_DELAY=-1"
     db-user: sa
     db-password: ""
+  # Admin page "Scraping" button: runs the scraper jar as a child process.
+  # Relative paths are resolved against the repository root (auto-detected).
+  runner:
+    jar: radar-scraper/target/radar-scraper-1.0-SNAPSHOT.jar
+    config-file: radar-scraper/src/main/resources/scraper.properties
+    work-dir: .
 

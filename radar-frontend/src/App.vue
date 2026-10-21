@@ -51,5 +51,6 @@ const tabs = [
   { to: '/hitel',          icon: '🏦', label: 'Hiteltervező'   },
   { to: '/portfolio',      icon: '📊', label: 'Portfolio'       },
   { to: '/hirek',          icon: '📰', label: 'Hírek'           },
+  { to: '/admin',          icon: '⚙️', label: 'Admin'           },
 ]
 </script>

@@ -24,8 +24,9 @@ import java.util.HashMap;
  * to the main database.
  *
  * <h2>When does this run?</h2>
- * <p>Once, automatically, every time the backend application starts
- * ({@link ApplicationStartedEvent}).  If the staging file does not exist yet
+ * <p>Automatically every time the backend application starts
+ * ({@link ApplicationStartedEvent}), and after every scraper run started from the
+ * admin page (see {@link #sync()}).  If the staging file does not exist yet
  * (first run before the scraper has ever executed) the method exits silently.</p>
  *
  * <h2>Import guarantees</h2>
@@ -75,15 +76,32 @@ public class ScraperStagingImporter {
     // Entry point
     // -------------------------------------------------------------------------
 
+    /** Summary of one staging sync; all zero when the sync was skipped or failed. */
+    public record SyncResult(int listings, int priceEvents, int discarded, int removedFlags) {
+        static final SyncResult EMPTY = new SyncResult(0, 0, 0, 0);
+    }
+
     @EventListener(ApplicationStartedEvent.class)
-    public void run() {
+    public void onStartup() {
+        try {
+            sync();
+        } catch (IllegalStateException ignored) {
+            // already logged – the app keeps running without the sync
+        }
+    }
+
+    /**
+     * Imports pending staging data into the main DB.  Called on startup and after
+     * every scraper run triggered from the admin page.
+     */
+    public synchronized SyncResult sync() {
         if (!enabled) {
             log.info("Scraper staging sync disabled (scraper.staging.enabled=false).");
-            return;
+            return SyncResult.EMPTY;
         }
         if (dbUrl == null || dbUrl.isBlank()) {
             log.info("Scraper staging sync skipped – no db-url configured.");
-            return;
+            return SyncResult.EMPTY;
         }
 
         log.info("Starting scraper staging sync from: {}", dbUrl);
@@ -91,7 +109,7 @@ public class ScraperStagingImporter {
             if (!stagingTablesExist(conn)) {
                 log.info("Staging tables not found – scraper has not run yet, skipping sync.");
                 ensureStagingTables(conn); // create them ready for the first scraper run
-                return;
+                return SyncResult.EMPTY;
             }
 
             // Always apply column migrations so new fields don't break the SELECT
@@ -105,9 +123,11 @@ public class ScraperStagingImporter {
             log.info("Staging sync complete: {} listing(s) imported, {} price event(s) imported, "
                     + "{} discarded ID(s) cached, {} possibly-removed flag(s) synced.",
                     listings, prices, discarded, removedFlags);
+            return new SyncResult(listings, prices, discarded, removedFlags);
 
         } catch (Exception ex) {
             log.error("Scraper staging sync failed – app continues without it.", ex);
+            throw new IllegalStateException("Staging sync failed: " + ex.getMessage(), ex);
         }
     }
 

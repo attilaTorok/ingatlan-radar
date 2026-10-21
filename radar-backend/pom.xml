@@ -18,6 +18,7 @@
         <module>radar-property</module>
         <module>radar-savings</module>
         <module>radar-loan</module>
+        <module>radar-scraper-control</module>
         <module>radar-api</module>
     </modules>
 

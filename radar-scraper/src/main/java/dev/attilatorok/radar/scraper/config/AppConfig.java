@@ -16,6 +16,8 @@ import java.util.stream.Collectors;
  *
  * <p>Resolution order:
  * <ol>
+ *   <li>The file given by the {@code -Dscraper.config=<path>} system property
+ *       (used when the backend launches the scraper).</li>
  *   <li>A {@code scraper.properties} file in the current working directory
  *       (i.e. the folder where the jar is located).</li>
  *   <li>The {@code scraper.properties} bundled inside the jar as a classpath default.</li>
@@ -37,8 +39,9 @@ public class AppConfig {
     private Properties load() {
         Properties p = new Properties();
 
-        // 1. External override next to the jar
-        Path external = Path.of(CONFIG_FILE);
+        // 1. Explicit path, then external override next to the jar
+        String explicit = System.getProperty("scraper.config", "").trim();
+        Path external = explicit.isEmpty() ? Path.of(CONFIG_FILE) : Path.of(explicit);
         if (Files.exists(external)) {
             try (InputStream in = Files.newInputStream(external)) {
                 p.load(in);
@@ -76,6 +79,30 @@ public class AppConfig {
      */
     public boolean isHeadless() {
         return Boolean.parseBoolean(props.getProperty("scraper.headless", "false"));
+    }
+
+    /**
+     * Playwright browser channel – {@code chrome} (installed Google Chrome, default),
+     * {@code msedge}, or empty for Playwright's bundled Chromium.
+     */
+    public String getBrowserChannel() {
+        return props.getProperty("scraper.browser.channel", "chrome").trim();
+    }
+
+    /** Browser profile folder, kept between runs so cookies (consent, Cloudflare) survive. */
+    public Path getBrowserProfileDir() {
+        String dir = props.getProperty("scraper.browser.profile-dir", "").trim();
+        return dir.isEmpty()
+                ? Path.of(System.getProperty("user.home"), ".ingatlan-radar-browser")
+                : Path.of(dir.replace("~", System.getProperty("user.home")));
+    }
+
+    /**
+     * If set (e.g. {@code http://localhost:9222}), attach to an already running Chrome
+     * started with {@code --remote-debugging-port} instead of launching one.
+     */
+    public String getCdpUrl() {
+        return props.getProperty("scraper.browser.cdp-url", "").trim();
     }
 
     public String getDbUrl() {

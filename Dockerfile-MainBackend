@@ -12,6 +12,7 @@ COPY radar-backend/radar-shared/pom.xml radar-backend/radar-shared/
 COPY radar-backend/radar-property/pom.xml radar-backend/radar-property/
 COPY radar-backend/radar-savings/pom.xml radar-backend/radar-savings/
 COPY radar-backend/radar-loan/pom.xml radar-backend/radar-loan/
+COPY radar-backend/radar-scraper-control/pom.xml radar-backend/radar-scraper-control/
 COPY radar-backend/radar-api/pom.xml radar-backend/radar-api/
 # radar-scraper is a sibling module; include its pom so the reactor resolves correctly
 COPY radar-scraper/pom.xml radar-scraper/

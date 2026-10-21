@@ -23,6 +23,14 @@ public class GlobalExceptionHandler {
         return ApiResponse.error(ex.getMessage());
     }
 
+    /** Operation not possible in the current state (e.g. scraper already running). */
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleConflict(IllegalStateException ex) {
+        log.warn("Conflict: {}", ex.getMessage());
+        return ApiResponse.error(ex.getMessage());
+    }
+
     /** Catch-all for unexpected errors. */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
