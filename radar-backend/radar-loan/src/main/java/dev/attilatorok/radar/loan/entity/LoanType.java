@@ -36,13 +36,15 @@ public enum LoanType {
             25),
 
     /**
-     * OtthonStart Hitel – first-time buyer mortgage.
-     * Fixed 3 % interest, max 50 M HUF, max 25 years.
-     * Standard annuity; no child-based events.
+     * Wekerle+ (formerly OtthonStart) – first-time buyer mortgage.
+     * Interest is 5 % for existing properties and 3 % for new builds.
+     * Listings do not store a construction year, so the default rate is 5 %
+     * unless the caller sets {@code newlyBuilt}.
+     * Max 50 M HUF, max 25 years. Standard annuity; no child-based events.
      */
     OTTHON_START(
-            "OtthonStart Hitel",
-            new BigDecimal("3"),
+            "Wekerle+",
+            new BigDecimal("5"),
             new BigDecimal("50000000"),
             25),
 

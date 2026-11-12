@@ -9,11 +9,12 @@ import java.math.BigDecimal;
 import java.util.List;
 
 /**
- * Calculator for <b>OtthonStart Hitel</b> (2026 rules).
+ * Calculator for <b>Wekerle+</b> (formerly OtthonStart).
  *
  * <h2>Key parameters</h2>
  * <ul>
- *   <li>Interest: <b>3 %</b> fixed.</li>
+ *   <li>Interest: <b>5 %</b> for existing homes, <b>3 %</b> for new builds.
+ *       The rate comes from {@code interestRatePercent} when set; otherwise 5 %.</li>
  *   <li>Maximum amount: <b>50 000 000 HUF</b>.</li>
  *   <li>Maximum term: <b>25 years</b>.</li>
  *   <li>Minimum down payment: <b>10 %</b> of property value.</li>
@@ -24,7 +25,7 @@ import java.util.List;
 @Component
 public class OtthonStartCalculator implements LoanTypeCalculator {
 
-    private static final BigDecimal RATE          = new BigDecimal("3");
+    private static final BigDecimal DEFAULT_RATE  = new BigDecimal("5");
     private static final BigDecimal MAX_AMOUNT    = new BigDecimal("50000000");
     private static final int        MAX_TERM_YEARS = 25;
 
@@ -38,15 +39,16 @@ public class OtthonStartCalculator implements LoanTypeCalculator {
         BigDecimal principal  = cap(orElse(comp.requestedAmount(), MAX_AMOUNT), MAX_AMOUNT);
         int        termYears  = cap(orElse(comp.termYears(), MAX_TERM_YEARS), MAX_TERM_YEARS);
         int        termMonths = termYears * 12;
+        BigDecimal rate       = comp.interestRatePercent() != null ? comp.interestRatePercent() : DEFAULT_RATE;
 
-        BigDecimal monthly   = annuity(principal, RATE, termMonths);
+        BigDecimal monthly   = annuity(principal, rate, termMonths);
         BigDecimal totalBase = monthly.multiply(BigDecimal.valueOf(termMonths));
 
         return LoanComponentResult.builder()
                 .loanType(LoanType.OTTHON_START)
                 .loanTypeName(LoanType.OTTHON_START.displayName)
                 .approvedAmount(principal)
-                .interestRatePercent(RATE)
+                .interestRatePercent(rate)
                 .termYears(termYears)
                 .termMonths(termMonths)
                 .typeMaxAmount(MAX_AMOUNT)
@@ -60,7 +62,8 @@ public class OtthonStartCalculator implements LoanTypeCalculator {
                 .totalPausedMonths(0)
                 .effectivePrincipal(principal)
                 .effectiveTotalRepayment(totalBase)
-                .typeNotes("3% fix kamat, max 50 000 000 HUF, max 25 év futamidő. "
+                .typeNotes((rate.compareTo(new BigDecimal("3")) == 0 ? "3% (új építésű)" : "5% (használt)")
+                        + " kamat, max 50 000 000 HUF, max 25 év futamidő. "
                         + "Min. önerő: 10%. Ingatlan értékhatár: max 100 M HUF (lakás) / "
                         + "150 M HUF (ház). Csak első lakásvásárlóknak. Nincs gyermekkedvezmény.")
                 .build();

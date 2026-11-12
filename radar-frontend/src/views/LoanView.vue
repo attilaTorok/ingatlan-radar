@@ -27,8 +27,21 @@
             <span class="text-sm text-slate-600">
               <span class="font-medium">Felújítási és szerzési költségek beleszámítása</span>
               <span class="block text-xs text-slate-400 mt-0.5">
-                <strong>10% felújítási tartalék</strong> + <strong>4% vagyonszerzési illeték</strong>
-                az ingatlan árára — pl. 80 M → 91,2 M összköltség. A fedezetlen rész is ehhez igazodik.
+                <strong>15% felújítási tartalék</strong> + <strong>4% vagyonszerzési illeték</strong>
+                az ingatlan árára — pl. 80 M → 95,2 M összköltség. A fedezetlen rész is ehhez igazodik.
+              </span>
+            </span>
+          </label>
+
+          <!-- Wekerle+ új építésű felülírás -->
+          <label class="flex items-start gap-3 cursor-pointer select-none mt-4">
+            <input type="checkbox" v-model="form.newlyBuilt"
+                   class="mt-0.5 h-4 w-4 rounded border-slate-300 accent-slate-700 cursor-pointer shrink-0" />
+            <span class="text-sm text-slate-600">
+              <span class="font-medium">Új építésű ingatlan (Wekerle+ 3%)</span>
+              <span class="block text-xs text-slate-400 mt-0.5">
+                Az építés éve nincs tárolva, ezért a Wekerle+ számítás <strong>mindig 5%</strong>-kal megy.
+                Kapcsold be, ha tudod, hogy új építésű — akkor 3% lesz a kamat.
               </span>
             </span>
           </label>
@@ -275,7 +288,7 @@
                 <span class="font-medium">{{ fmt(result.propertyPrice) }}</span>
               </div>
               <div class="flex justify-between text-slate-600">
-                <span>Felújítási tartalék (10%)</span>
+                <span>Felújítási tartalék (15%)</span>
                 <span class="font-medium text-amber-700">+ {{ fmt(result.renovationCosts) }}</span>
               </div>
               <div class="flex justify-between text-slate-600">
@@ -555,6 +568,7 @@ const form = ref({
   netMonthlyIncome: null,
   notes: '',
   includeRenovationCosts: false,
+  newlyBuilt: false,
 })
 
 // One reactive entry per loan type, initialised from GET /api/loan/types
@@ -691,6 +705,7 @@ async function calculate() {  calcError.value = null
       netMonthlyIncome:       form.value.netMonthlyIncome,
       notes:                  form.value.notes || null,
       includeRenovationCosts: form.value.includeRenovationCosts,
+      newlyBuilt:             form.value.newlyBuilt,
       components: components.value
         .filter(c => c.enabled)
         .map(c => ({
@@ -714,7 +729,7 @@ async function calculate() {  calcError.value = null
 }
 
 function resetForm() {
-  form.value = { name: '', propertyPrice: null, ownContribution: null, netMonthlyIncome: null, notes: '', includeRenovationCosts: false }
+  form.value = { name: '', propertyPrice: null, ownContribution: null, netMonthlyIncome: null, notes: '', includeRenovationCosts: false, newlyBuilt: false }
   components.value.forEach(c => Object.assign(c, {
     enabled: false, requestedAmount: null, termYears: null, interestRatePercent: null,
     childrenExisting: null, childrenUndertaken: null, childrenBorn: null, penaltyReferenceRatePercent: null,

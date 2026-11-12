@@ -9,10 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -68,11 +65,11 @@ public class LoanCalculatorService {
 
         // ── Determine initial funding gap for auto-allocation ─────────────────
         // When renovation costs are included the true requirement is larger than
-        // just the property price (+ 10 % renovation + 4 % transfer tax).
+        // just the property price (+ 15 % renovation reserve + 4 % transfer tax).
         BigDecimal acquisitionCost;
         if (request.includeRenovationCosts() && request.propertyPrice() != null) {
             BigDecimal reno = request.propertyPrice()
-                    .multiply(new BigDecimal("0.10")).setScale(0, RoundingMode.HALF_UP);
+                    .multiply(new BigDecimal("0.15")).setScale(0, RoundingMode.HALF_UP);
             BigDecimal tax  = request.propertyPrice()
                     .multiply(new BigDecimal("0.04")).setScale(0, RoundingMode.HALF_UP);
             acquisitionCost = request.propertyPrice().add(reno).add(tax);
@@ -100,6 +97,7 @@ public class LoanCalculatorService {
                             c.childrenExisting(), c.childrenUndertaken(), c.childrenBorn(),
                             c.penaltyReferenceRatePercent());
                 }
+                effective = applyWekerleRate(effective, request.newlyBuilt());
 
                 LoanComponentResult result = calculatorFor(effective.loanType()).calculate(effective);
                 componentResults.add(result);
@@ -148,7 +146,7 @@ public class LoanCalculatorService {
         BigDecimal totalAcquisitionCost;
         if (request.includeRenovationCosts() && request.propertyPrice() != null) {
             renovationCosts      = request.propertyPrice()
-                    .multiply(new BigDecimal("0.10")).setScale(0, RoundingMode.HALF_UP);
+                    .multiply(new BigDecimal("0.15")).setScale(0, RoundingMode.HALF_UP);
             transferTax          = request.propertyPrice()
                     .multiply(new BigDecimal("0.04")).setScale(0, RoundingMode.HALF_UP);
             totalAcquisitionCost = acquisitionCost;  // already computed above
@@ -181,6 +179,19 @@ public class LoanCalculatorService {
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    /**
+     * Wekerle+ is 3 % for a new build and 5 % otherwise.
+     * No construction year is stored on listings, so the caller must opt in with {@code newlyBuilt}.
+     */
+    private LoanComponentRequest applyWekerleRate(LoanComponentRequest c, boolean newlyBuilt) {
+        if (c.loanType() != LoanType.OTTHON_START) return c;
+        BigDecimal rate = newlyBuilt ? new BigDecimal("3") : new BigDecimal("5");
+        return new LoanComponentRequest(
+                c.loanType(), c.requestedAmount(), c.termYears(), rate,
+                c.childrenExisting(), c.childrenUndertaken(), c.childrenBorn(),
+                c.penaltyReferenceRatePercent());
+    }
+
     private LoanTypeCalculator calculatorFor(LoanType type) {
         if (calcMap == null) {
             calcMap = calculators.stream()
@@ -199,8 +210,10 @@ public class LoanCalculatorService {
             case BABAVARO     -> "0% kamat, max 11 M HUF, max 20 év. Gyermek születésekor szünet/elengedés.";
             case CSOK_PLUSZ   -> "3% kamat, 10–25 év. Max 15/30/50 M HUF (gyermekszám alapján). "
                                  + "1. év csak kamat. Gyermek születésekor moratórium/elengedés.";
-            case OTTHON_START -> "3% kamat, max 50 M HUF, max 25 év. Első lakásvásárlóknak. "
-                                 + "Min. önerő: 10%.";
+            case OTTHON_START -> "Wekerle+ (volt OtthonStart). Használt ingatlan: 5%, új építésű: 3%. "
+                                 + "Az építés éve nincs tárolva, ezért alapból mindig 5% kerül a számításba, "
+                                 + "hacsak a newlyBuilt jelző nincs bekapcsolva. "
+                                 + "Max 50 M HUF, max 25 év. Első lakásvásárlóknak. Min. önerő: 10%.";
             case PIACI        -> "Piaci kamat (2026: ~6,5–7,5%). Nincs törvényi összeghatár. "
                                  + "Min. önerő: 20%.";
         };
@@ -219,7 +232,7 @@ public class LoanCalculatorService {
                            java.util.function.Function<LoanComponentResult, BigDecimal> extractor) {
         return list.stream()
                 .map(extractor)
-                .filter(v -> v != null)
+                .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

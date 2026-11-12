@@ -22,7 +22,7 @@ import java.util.*;
  * <ol>
  *   <li>Project liquid savings at the target date.</li>
  *   <li>Apply the selected loan types in fixed priority order
- *       (Babaváró → CSOK Plusz → OtthonStart → Piaci), each covering as much
+ *       (Babaváró → CSOK Plusz → Wekerle+ → Piaci), each covering as much
  *       of the remaining property-price gap as possible.</li>
  *   <li>Sum monthly payments, total repayment, and child-forgiveness bonuses.</li>
  *   <li>Optionally deduct the employer housing bonus (1 M HUF / year).</li>

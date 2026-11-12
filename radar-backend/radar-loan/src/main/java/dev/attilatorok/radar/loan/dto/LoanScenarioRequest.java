@@ -12,8 +12,12 @@ import java.util.List;
  * @param netMonthlyIncome        Net monthly household income (HUF) – used for JTM/DSTI check.
  * @param notes                   Optional free-text notes.
  * @param components              List of selected loan products and their parameters.
- * @param includeRenovationCosts  When {@code true}, adds 10 % renovation cost and 4 % property
+ * @param includeRenovationCosts  When {@code true}, adds 15 % renovation reserve and 4 % property
  *                                transfer tax to the total acquisition cost breakdown.
+ * @param newlyBuilt              When {@code true}, Wekerle+ uses 3 % (new build).
+ *                                When {@code false} (the default), Wekerle+ uses 5 %.
+ *                                Listings do not store a construction year, so callers
+ *                                must set this explicitly when they know the property is new.
  */
 public record LoanScenarioRequest(
         String name,
@@ -22,6 +26,7 @@ public record LoanScenarioRequest(
         BigDecimal netMonthlyIncome,
         String notes,
         List<LoanComponentRequest> components,
-        boolean includeRenovationCosts
+        boolean includeRenovationCosts,
+        boolean newlyBuilt
 ) {}
 

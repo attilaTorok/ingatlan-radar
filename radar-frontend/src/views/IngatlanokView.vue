@@ -64,6 +64,18 @@
         </span>
       </button>
 
+      <!-- Price-change only -->
+      <button
+        @click="onlyPriceChanges = !onlyPriceChanges"
+        :class="onlyPriceChanges
+          ? 'bg-blue-600 text-white shadow-sm'
+          : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'"
+        class="px-3 py-1 rounded-full text-xs font-medium transition-colors"
+      >
+        Árváltozás
+        <span class="opacity-70 font-normal ml-1">{{ priceChangeCount }}</span>
+      </button>
+
       <!-- Active filter summary -->
       <span v-if="selectedSettlements.length > 0"
             class="ml-1 text-xs text-slate-400 italic">
@@ -511,7 +523,7 @@ const LoanConfigForm = defineComponent({
     const loanRows = [
       { key: 'BABAVARO',     label: 'Babaváró Hitel',   hasChildren: true,  hasCsokChildren: false, hasRate: false },
       { key: 'CSOK_PLUSZ',   label: 'CSOK Plusz',       hasChildren: true,  hasCsokChildren: true,  hasRate: false },
-      { key: 'OTTHON_START', label: 'OtthonStart Hitel', hasChildren: false, hasCsokChildren: false, hasRate: false },
+      { key: 'OTTHON_START', label: 'Wekerle+ (5%, építés éve nincs tárolva)', hasChildren: false, hasCsokChildren: false, hasRate: false },
       { key: 'PIACI',        label: 'Piaci Hitel',       hasChildren: false, hasCsokChildren: false, hasRate: true  },
     ]
 
@@ -591,6 +603,7 @@ const activeFilter        = ref('active')
 const listings            = ref([])
 const settlements         = ref([])
 const selectedSettlements = ref([])
+const onlyPriceChanges    = ref(false)
 const sortOrder           = ref('newest')
 const counts              = ref({})
 const loading             = ref(false)
@@ -639,6 +652,10 @@ const settlementCounts = computed(() => {
   })
   return counts
 })
+
+const priceChangeCount = computed(() =>
+  listings.value.filter(l => (l.priceChangeCount ?? 0) > 0).length
+)
 
 // ── Price history sparkline ───────────────────────────────────────────────────
 
@@ -722,6 +739,10 @@ const filteredListings = computed(() => {
     result = result.filter(l => selectedSettlements.value.includes(extractSettlement(l.location)))
   }
 
+  if (onlyPriceChanges.value) {
+    result = result.filter(l => (l.priceChangeCount ?? 0) > 0)
+  }
+
   // ── Sort ──────────────────────────────────────────────────────────────────
   if (sortOrder.value === 'price-asc' || sortOrder.value === 'price-desc') {
     result = [...result].sort((a, b) => {
@@ -755,7 +776,7 @@ const paginated = computed(() => {
 const totalPages = computed(() => Math.ceil(filteredListings.value.length / PER_PAGE))
 
 // Reset to page 1 whenever filter or sort changes
-watch([selectedSettlements, sortOrder], () => { page.value = 1 })
+watch([selectedSettlements, sortOrder, onlyPriceChanges], () => { page.value = 1 })
 
 // ── Betöltés ──────────────────────────────────────────────────────────────────
 function setFilter(key) {

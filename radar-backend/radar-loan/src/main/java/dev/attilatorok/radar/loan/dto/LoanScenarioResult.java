@@ -30,7 +30,7 @@ import java.util.List;
  * @param jtmLimit                  Maximum allowed total monthly payment per JTM/DSTI rules.
  * @param jtmExceeded               {@code true} when steady-state monthly payment exceeds the limit.
  * @param jtmNote                   Human-readable JTM rule explanation.
- * @param renovationCosts           10 % of property price reserved for renovation (HUF);
+ * @param renovationCosts           15 % of property price reserved for renovation (HUF);
  *                                  {@code null} when {@code includeRenovationCosts} was {@code false}.
  * @param transferTax               4 % property transfer tax (vagyonátruházási illeték, HUF);
  *                                  {@code null} when {@code includeRenovationCosts} was {@code false}.

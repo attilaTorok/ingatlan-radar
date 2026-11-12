@@ -34,7 +34,7 @@ public class PortfolioController {
     /**
      * Calculates the full property affordability picture for a given date.
      *
-     * <p>Example (OtthonStart only, no employer bonus):
+     * <p>Example (Wekerle+ only, no employer bonus):
      * <pre>
      * {
      *   "targetYearMonth": "2027-07",

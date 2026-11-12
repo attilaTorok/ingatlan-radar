@@ -52,7 +52,7 @@
         <div>
           <h3 class="font-semibold text-slate-600 mb-3">Hitelkombináció kiválasztása</h3>
           <p class="text-xs text-slate-400 mb-3">
-            A hiteleket automatikusan osztja el prioritási sorrendben: Babaváró → CSOK Plusz → OtthonStart → Piaci.
+            A hiteleket automatikusan osztja el prioritási sorrendben: Babaváró → CSOK Plusz → Wekerle+ → Piaci. Wekerle+ mindig 5% (építés éve nincs tárolva).
             Minden hitel a fennmaradó részt fedezi törvényi maximumig.
           </p>
 

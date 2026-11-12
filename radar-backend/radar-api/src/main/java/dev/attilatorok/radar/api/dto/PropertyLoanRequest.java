@@ -11,7 +11,7 @@ import java.util.List;
  *   <li>Project savings at {@code targetYearMonth} using the stored {@code SavingsProfile}.</li>
  *   <li>Use projected total as own contribution ({@code önerő}).</li>
  *   <li>Apply selected loans in priority order:
- *       Babaváró → CSOK Plusz → OtthonStart → Piaci.
+ *       Babaváró → CSOK Plusz → Wekerle+ → Piaci.
  *       Each loan covers as much of the remaining property-price gap as possible
  *       (capped to its statutory maximum).</li>
  *   <li>Optionally deduct the employer housing bonus from the total repayment.</li>
