@@ -44,7 +44,7 @@ public class PortfolioController {
      *   "applyEmployerBonus": false,
      *   "netMonthlyIncome": 900000,
      *   "loans": [
-     *     { "loanType": "OTTHON_START", "termYears": 25 }
+     *     { "loanType": "WEKERLE_PLUSZ", "termYears": 25 }
      *   ]
      * }
      * </pre>

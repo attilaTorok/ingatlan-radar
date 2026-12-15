@@ -31,6 +31,60 @@
           hint="Fundamenta szerződés kifizetése"
           v-model.number="profile.fundamentaAmount" />
       </div>
+
+      <div class="mt-6 border-t border-slate-100 pt-5">
+        <button type="button"
+                class="flex items-center gap-2 text-sm font-semibold text-slate-700"
+                @click="householdOpen = !householdOpen">
+          <span class="text-slate-400">{{ householdOpen ? '▾' : '▸' }}</span>
+          Hitelfelvételi és családi alapadatok
+        </button>
+        <p class="text-xs text-slate-400 mt-1">
+          Ezekből számol a hitelajánló és az albérlet–vásárlás összehasonlítás. A házasság itt a jelenlegi állapot; a szimulációban külön bekapcsolható a vásárláskori házasságkötés.
+        </p>
+
+        <div v-show="householdOpen" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+          <ProfileField label="Saját életkor" hint="pl. 30" v-model.number="profile.applicantAge" />
+          <ProfileField label="Párod életkora" hint="pl. 26" v-model.number="profile.partnerAge" />
+          <div>
+            <label class="block text-xs text-slate-500 mb-1 font-medium">Jelenlegi családi állapot</label>
+            <select v-model="profile.isMarried"
+                    class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 bg-white">
+              <option :value="true">Házasok vagyunk</option>
+              <option :value="false">Nem vagyunk házasok</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1 font-medium">Meglévő gyermekek</label>
+            <input type="number" min="0" max="10" v-model.number="profile.existingChildren"
+                   class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-500 mb-1 font-medium">Tervezett gyermekek</label>
+            <select v-model.number="profile.plannedChildren"
+                    class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-300 bg-white">
+              <option :value="0">0</option>
+              <option :value="1">1</option>
+              <option :value="2">2</option>
+              <option :value="3">3</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <label class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer pb-2">
+              <input type="checkbox" class="rounded" v-model="profile.isFirstHome" />
+              Első közös lakás
+            </label>
+          </div>
+          <ProfileField
+            label="Háztartás nettó havi jövedelme (Ft)"
+            hint="JTM számításhoz, ketten együtt"
+            v-model.number="profile.netHouseholdIncome" />
+          <ProfileField
+            label="Meglévő hiteltörlesztő (Ft/hó)"
+            hint="Már futó hitelek törlesztője"
+            v-model.number="profile.existingMonthlyDebt" />
+        </div>
+      </div>
     </section>
 
     <!-- ════════════════════════════════════════════════════════════════════
@@ -448,8 +502,12 @@ const BondField = defineComponent({
 // ── Profil állapot ────────────────────────────────────────────────────────────
 const profile = ref({
   currentSavings: 0, monthlyContribution: 0, partnerContribution: 0, fundamentaAmount: 0,
+  applicantAge: 30, partnerAge: 26, isMarried: false,
+  existingChildren: 0, plannedChildren: 0, isFirstHome: true,
+  netHouseholdIncome: 0, existingMonthlyDebt: 0,
 })
 const profileSaving = ref(false)
+const householdOpen = ref(true)
 
 async function loadProfile() {
   const res = await savingsApi.getProfile()

@@ -39,7 +39,7 @@ public class PortfolioCalculationService {
 
     /** Fixed priority order – subsidised loans first, market last. */
     private static final List<LoanType> LOAN_PRIORITY =
-            List.of(LoanType.BABAVARO, LoanType.CSOK_PLUSZ, LoanType.OTTHON_START, LoanType.PIACI);
+            List.of(LoanType.BABAVARO, LoanType.CSOK_PLUSZ, LoanType.WEKERLE_PLUSZ, LoanType.PIACI);
 
     private static final BigDecimal EMPLOYER_BONUS_PER_YEAR = new BigDecimal("1000000");
     private static final BigDecimal MONTHS_IN_YEAR          = BigDecimal.valueOf(12);

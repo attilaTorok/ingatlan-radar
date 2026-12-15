@@ -6,7 +6,7 @@ import java.math.BigDecimal;
  * Metadata about a loan type, returned by {@code GET /api/loan/types}.
  * Used by the UI to build the loan-selection panel.
  *
- * @param code                      Enum constant name, e.g. {@code "OTTHON_START"}.
+ * @param code                      Enum constant name, e.g. {@code "WEKERLE_PLUSZ"}.
  * @param displayName               Hungarian display name.
  * @param fixedInterestRatePercent  Legally fixed annual rate; {@code null} = user must supply.
  * @param maxAmount                 Statutory maximum loan amount (HUF); {@code null} = no cap.

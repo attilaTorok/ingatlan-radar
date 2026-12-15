@@ -93,6 +93,9 @@ export const savingsApi = {
 export const loanApi = {
   getTypes:  ()         => api.get('/loan/types'),
   calculate: (scenario) => api.post('/loan/calculate', scenario),
+  defaults:  ()         => api.get('/loan/defaults'),
+  recommend: (req)      => api.post('/loan/recommend', req),
+  rentVsBuy: (req)      => api.post('/loan/rent-vs-buy', req),
 }
 
 export const portfolioApi = {

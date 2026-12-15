@@ -202,6 +202,14 @@
                     class="px-3 py-1.5 text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 rounded-lg font-semibold">
               ↩ Visszaállítás
             </button>
+            <button @click="openLoanTab(l.id, 'optimizer')"
+                    class="px-3 py-1.5 text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 rounded-lg font-semibold">
+              Legjobb hitel ehhez
+            </button>
+            <button @click="openLoanTab(l.id, 'rent-vs-buy')"
+                    class="px-3 py-1.5 text-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 rounded-lg font-semibold">
+              Albi vs. Hitel elemzés
+            </button>
             <!-- Compare toggle -->
             <button @click="toggleCompare(l.id)"
                     class="px-3 py-1.5 text-xs rounded-lg border font-semibold transition-colors"
@@ -454,6 +462,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, defineComponent, h } from 'vue'
+import { useRouter } from 'vue-router'
 import { propertyApi, portfolioApi } from '../api/index.js'
 import { formatNum, parseNum } from '../utils/numberFormat.js'
 import { useToast } from '../composables/useToast.js'
@@ -494,7 +503,7 @@ const defaultConfig = () => ({
   loans: {
     BABAVARO:    { enabled: false, termYears: 20, childrenUndertaken: 0, childrenBorn: 0 },
     CSOK_PLUSZ:  { enabled: false, termYears: 25, childrenExisting: 0, childrenUndertaken: 2, childrenBorn: 0 },
-    OTTHON_START:{ enabled: false, termYears: 25 },
+    WEKERLE_PLUSZ:{ enabled: false, termYears: 25 },
     PIACI:       { enabled: true,  termYears: 25, interestRatePercent: 7.0 },
   },
 })
@@ -523,7 +532,7 @@ const LoanConfigForm = defineComponent({
     const loanRows = [
       { key: 'BABAVARO',     label: 'Babaváró Hitel',   hasChildren: true,  hasCsokChildren: false, hasRate: false },
       { key: 'CSOK_PLUSZ',   label: 'CSOK Plusz',       hasChildren: true,  hasCsokChildren: true,  hasRate: false },
-      { key: 'OTTHON_START', label: 'Wekerle+ (5%, építés éve nincs tárolva)', hasChildren: false, hasCsokChildren: false, hasRate: false },
+      { key: 'WEKERLE_PLUSZ', label: 'Wekerle Plusz (használt 5% / új 3%)', hasChildren: false, hasCsokChildren: false, hasRate: false },
       { key: 'PIACI',        label: 'Piaci Hitel',       hasChildren: false, hasCsokChildren: false, hasRate: true  },
     ]
 
@@ -836,10 +845,25 @@ const compareListings = computed(() =>
   compareIds.value.map(id => listings.value.find(l => l.id === id)).filter(Boolean)
 )
 
+const router = useRouter()
+
+function openLoanTab(id, tab) {
+  router.push({ path: '/hitel', query: { tab, propertyId: id } })
+}
+
+function migrateLoanConfig(config) {
+  if (!config?.loans) return config
+  if (config.loans.OTTHON_START && !config.loans.WEKERLE_PLUSZ) {
+    config.loans.WEKERLE_PLUSZ = config.loans.OTTHON_START
+    delete config.loans.OTTHON_START
+  }
+  return config
+}
+
 async function openComparison() {
   compareModal.value = true
   let config = null
-  try { config = JSON.parse(localStorage.getItem('loanPreset') ?? '') } catch {}
+  try { config = migrateLoanConfig(JSON.parse(localStorage.getItem('loanPreset') ?? '')) } catch {}
   if (!config) return
   for (const l of compareListings.value) {
     if (compareLoans.value[l.id]) continue
@@ -949,7 +973,7 @@ async function calcWithPreset(listing) {
   const stored = localStorage.getItem('loanPreset')
   if (!stored) return
   try {
-    const config = JSON.parse(stored)
+    const config = migrateLoanConfig(JSON.parse(stored))
     await callCalc(listing, config)
   } catch {
     toastWarning('Az előbeállítás nem olvasható – kérjük állítsa be újra.')
@@ -992,7 +1016,7 @@ onMounted(() => {
   // Előbeállítás betöltése
   try {
     const stored = localStorage.getItem('loanPreset')
-    if (stored) presetConfig.value = JSON.parse(stored)
+    if (stored) presetConfig.value = migrateLoanConfig(JSON.parse(stored))
   } catch {}
 })
 </script>

@@ -1,9 +1,17 @@
 package dev.attilatorok.radar.api.controller;
 
+import dev.attilatorok.radar.api.service.LoanPrefillService;
+import dev.attilatorok.radar.loan.dto.LoanDefaults;
+import dev.attilatorok.radar.loan.dto.LoanRecommendationRequest;
+import dev.attilatorok.radar.loan.dto.LoanRecommendationResult;
 import dev.attilatorok.radar.loan.dto.LoanScenarioRequest;
 import dev.attilatorok.radar.loan.dto.LoanScenarioResult;
 import dev.attilatorok.radar.loan.dto.LoanTypeInfo;
+import dev.attilatorok.radar.loan.dto.RentVsBuyRequest;
+import dev.attilatorok.radar.loan.dto.RentVsBuyResult;
 import dev.attilatorok.radar.loan.service.LoanCalculatorService;
+import dev.attilatorok.radar.loan.service.LoanOptimizerService;
+import dev.attilatorok.radar.loan.service.RentVsBuyService;
 import dev.attilatorok.radar.shared.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,8 +23,11 @@ import java.util.List;
  * Loan calculation API – fully stateless, nothing is persisted.
  *
  * <pre>
- *   GET  /api/loan/types       – all available loan types with their metadata
- *   POST /api/loan/calculate   – calculate a scenario on the fly
+ *   GET  /api/loan/types         – available loan types
+ *   GET  /api/loan/defaults      – savings profile prefill
+ *   POST /api/loan/calculate     – manual scenario
+ *   POST /api/loan/recommend     – ranked financing mixes
+ *   POST /api/loan/rent-vs-buy   – purchase-timing simulation
  * </pre>
  */
 @RestController
@@ -25,6 +36,9 @@ import java.util.List;
 public class LoanController {
 
     private final LoanCalculatorService service;
+    private final LoanOptimizerService optimizer;
+    private final RentVsBuyService rentVsBuy;
+    private final LoanPrefillService prefill;
 
     /**
      * Returns all available loan types with their statutory parameters.
@@ -46,5 +60,27 @@ public class LoanController {
     public ResponseEntity<ApiResponse<LoanScenarioResult>> calculate(
             @RequestBody LoanScenarioRequest request) {
         return ResponseEntity.ok(ApiResponse.ok(service.calculate(request)));
+    }
+
+    /** Household and savings numbers the loan screens show before the user edits anything. */
+    @GetMapping("/defaults")
+    public ResponseEntity<ApiResponse<LoanDefaults>> defaults() {
+        return ResponseEntity.ok(ApiResponse.ok(prefill.defaults()));
+    }
+
+    /** Ranked legal mixes. Omitted personal fields come from the savings profile. */
+    @PostMapping("/recommend")
+    public ResponseEntity<ApiResponse<LoanRecommendationResult>> recommend(
+            @RequestBody LoanRecommendationRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                optimizer.recommend(prefill.fillRecommend(request), true)));
+    }
+
+    /** Month-by-month rent versus buy. Omitted savings fields come from the profile. */
+    @PostMapping("/rent-vs-buy")
+    public ResponseEntity<ApiResponse<RentVsBuyResult>> rentVsBuy(
+            @RequestBody RentVsBuyRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                rentVsBuy.simulate(prefill.fillRentVsBuy(request))));
     }
 }

@@ -33,7 +33,7 @@ public class SavingsService {
      * Creates a blank one (all zeros) if none has been saved yet.
      */
     public SavingsProfile getProfile() {
-        return profileRepo.findById(1L).orElseGet(() -> {
+        SavingsProfile profile = profileRepo.findById(1L).orElseGet(() -> {
             SavingsProfile blank = new SavingsProfile();
             blank.setCurrentSavings(BigDecimal.ZERO);
             blank.setMonthlyContribution(BigDecimal.ZERO);
@@ -41,18 +41,60 @@ public class SavingsService {
             blank.setFundamentaAmount(BigDecimal.ZERO);
             return blank;
         });
+        applyHouseholdDefaults(profile);
+        return profile;
     }
 
     /** Persists (upserts) the savings profile. */
     @Transactional
     public SavingsProfile saveProfile(SavingsProfileRequest req) {
+        int planned = req.plannedChildren() == null ? 0 : req.plannedChildren();
+        if (planned < 0 || planned > 3) {
+            throw new IllegalArgumentException("A tervezett gyermekek száma 0 és 3 között lehet.");
+        }
         SavingsProfile p = getProfile();
         p.setCurrentSavings(orZero(req.currentSavings()));
         p.setMonthlyContribution(orZero(req.monthlyContribution()));
         p.setPartnerContribution(orZero(req.partnerContribution()));
         p.setFundamentaAmount(orZero(req.fundamentaAmount()));
+        p.setApplicantAge(req.applicantAge() == null ? 30 : req.applicantAge());
+        p.setPartnerAge(req.partnerAge() == null ? 26 : req.partnerAge());
+        p.setIsMarried(Boolean.TRUE.equals(req.isMarried()));
+        p.setExistingChildren(req.existingChildren() == null ? 0 : Math.max(0, req.existingChildren()));
+        p.setPlannedChildren(planned);
+        p.setIsFirstHome(req.isFirstHome() == null || req.isFirstHome());
+        p.setNetHouseholdIncome(orZero(req.netHouseholdIncome()));
+        p.setExistingMonthlyDebt(orZero(req.existingMonthlyDebt()));
         p.setUpdatedAt(java.time.LocalDateTime.now());
         return profileRepo.save(p);
+    }
+
+    /**
+     * Face-value-weighted average bond rate, or 6% when no rated bonds exist.
+     * Used as the default yield while savings sit invested before a purchase.
+     */
+    public double weightedAnnualYieldPercent() {
+        BigDecimal weight = BigDecimal.ZERO;
+        BigDecimal weighted = BigDecimal.ZERO;
+        for (SavingsBond bond : repo.findAllByOrderByMaturityDateAsc()) {
+            if (bond.getFaceValue() == null || bond.getInterestRatePercent() == null) continue;
+            if (bond.getFaceValue().signum() <= 0) continue;
+            weight = weight.add(bond.getFaceValue());
+            weighted = weighted.add(bond.getFaceValue().multiply(bond.getInterestRatePercent()));
+        }
+        if (weight.signum() <= 0) return 6.0;
+        return weighted.divide(weight, 4, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    private void applyHouseholdDefaults(SavingsProfile p) {
+        if (p.getApplicantAge() == null) p.setApplicantAge(30);
+        if (p.getPartnerAge() == null) p.setPartnerAge(26);
+        if (p.getIsMarried() == null) p.setIsMarried(false);
+        if (p.getExistingChildren() == null) p.setExistingChildren(0);
+        if (p.getPlannedChildren() == null) p.setPlannedChildren(0);
+        if (p.getIsFirstHome() == null) p.setIsFirstHome(true);
+        if (p.getExistingMonthlyDebt() == null) p.setExistingMonthlyDebt(BigDecimal.ZERO);
+        if (p.getNetHouseholdIncome() == null) p.setNetHouseholdIncome(BigDecimal.ZERO);
     }
 
     // ── Savings Projection ───────────────────────────────────────────────────

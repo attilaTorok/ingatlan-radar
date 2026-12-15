@@ -16,10 +16,9 @@ import java.util.List;
  *
  * <h2>Key parameters</h2>
  * <ul>
- *   <li>Interest: <b>0 %</b> (state subsidised for the full term, subject to child births).</li>
- *   <li>Maximum amount: <b>11 000 000 HUF</b>.</li>
- *   <li>Maximum term: <b>20 years</b>.</li>
- *   <li>Guideline monthly payment cap: ~51 000 HUF (incl. guarantee fee).</li>
+ *   <li>Interest: <b>0 %</b> for the first five years when a child is born in time.</li>
+ *   <li>State guarantee fee: <b>0.5 % / year</b> on the remaining principal.</li>
+ *   <li>Maximum amount: <b>11 000 000 HUF</b>. Term: <b>5–20 years</b>.</li>
  * </ul>
  *
  * <h2>Child-birth events</h2>
@@ -43,6 +42,8 @@ public class BabaVaroCalculator implements LoanTypeCalculator {
     private static final BigDecimal MAX_AMOUNT          = new BigDecimal("11000000");
     private static final BigDecimal DEFAULT_PENALTY_RATE = new BigDecimal("12");
     private static final BigDecimal RATE_30_PCT          = new BigDecimal("0.30");
+    private static final BigDecimal GUARANTEE_ANNUAL    = new BigDecimal("0.005");
+    private static final int        MIN_TERM_YEARS       = 5;
     private static final int        MAX_TERM_YEARS       = 20;
 
     @Override
@@ -54,15 +55,29 @@ public class BabaVaroCalculator implements LoanTypeCalculator {
     public LoanComponentResult calculate(LoanComponentRequest comp) {
         // ── Effective parameters ──────────────────────────────────────────────
         BigDecimal principal    = cap(orElse(comp.requestedAmount(), MAX_AMOUNT), MAX_AMOUNT);
-        int        termYears    = cap(orElse(comp.termYears(), MAX_TERM_YEARS), MAX_TERM_YEARS);
+        int        termYears    = Math.max(MIN_TERM_YEARS,
+                cap(orElse(comp.termYears(), MAX_TERM_YEARS), MAX_TERM_YEARS));
         int        termMonths   = termYears * 12;
         int        childrenBorn = orElse(comp.childrenBorn(), 0);
         boolean    penaltyMode  = (childrenBorn == 0 && comp.penaltyReferenceRatePercent() != null);
 
-        // ── Base calculation (0 % → equal principal instalments) ─────────────
-        // At 0 % the annuity formula degenerates to P / n.
-        BigDecimal monthly    = principal.divide(BigDecimal.valueOf(termMonths), 0, RoundingMode.HALF_UP);
-        BigDecimal totalBase  = principal; // 0 % interest: repay exactly the principal
+        // Equal principal instalments, plus 0.5%/year guarantee fee on the balance.
+        BigDecimal instalment = principal.divide(BigDecimal.valueOf(termMonths), 0, RoundingMode.HALF_UP);
+        BigDecimal monthlyFeeRate = GUARANTEE_ANNUAL.divide(BigDecimal.valueOf(12), 10, RoundingMode.HALF_UP);
+        BigDecimal balance = principal;
+        BigDecimal totalFee = BigDecimal.ZERO;
+        BigDecimal feeAtStart = BigDecimal.ZERO;
+        BigDecimal feeAfterYear1 = BigDecimal.ZERO;
+        for (int month = 0; month < termMonths; month++) {
+            BigDecimal fee = balance.multiply(monthlyFeeRate).setScale(0, RoundingMode.HALF_UP);
+            if (month == 0) feeAtStart = fee;
+            if (month == Math.min(12, termMonths - 1)) feeAfterYear1 = fee;
+            totalFee = totalFee.add(fee);
+            balance = balance.subtract(instalment).max(BigDecimal.ZERO);
+        }
+        BigDecimal monthlyYear1 = instalment.add(feeAtStart);
+        BigDecimal monthlyYear2 = instalment.add(feeAfterYear1);
+        BigDecimal totalBase = principal.add(totalFee);
 
         // ── Events ────────────────────────────────────────────────────────────
         List<LoanEvent> events       = new ArrayList<>();
@@ -106,8 +121,10 @@ public class BabaVaroCalculator implements LoanTypeCalculator {
         }
 
         BigDecimal effectivePrincipal = principal.subtract(totalForgiven).max(BigDecimal.ZERO);
-        // At 0 % effective total = effective principal (still no interest after forgiveness)
-        BigDecimal effectiveTotal     = effectivePrincipal;
+        BigDecimal feeOnEffective = principal.signum() == 0
+                ? BigDecimal.ZERO
+                : totalFee.multiply(effectivePrincipal).divide(principal, 0, RoundingMode.HALF_UP);
+        BigDecimal effectiveTotal = effectivePrincipal.add(feeOnEffective);
 
         return LoanComponentResult.builder()
                 .loanType(LoanType.BABAVARO)
@@ -118,17 +135,18 @@ public class BabaVaroCalculator implements LoanTypeCalculator {
                 .termMonths(termMonths)
                 .typeMaxAmount(MAX_AMOUNT)
                 .amountCapped(orElse(comp.requestedAmount(), MAX_AMOUNT).compareTo(MAX_AMOUNT) > 0)
-                .monthlyPaymentBase(monthly)
+                .monthlyPaymentBase(monthlyYear2)
                 .totalRepaymentBase(totalBase)
-                .monthlyPaymentYear1(monthly)       // same all years (0 % flat)
-                .monthlyPaymentFromYear2(monthly)
+                .monthlyPaymentYear1(monthlyYear1)
+                .monthlyPaymentFromYear2(monthlyYear2)
                 .events(events)
                 .totalForgiven(totalForgiven)
                 .totalPausedMonths(totalPaused)
                 .effectivePrincipal(effectivePrincipal)
                 .effectiveTotalRepayment(effectiveTotal)
-                .typeNotes("0% kamat állami kamattámogatással. Max összeg: 11 000 000 HUF, "
-                        + "max futamidő: 20 év. Irányadó max. havi törlesztő: ~51 000 HUF. "
+                .typeNotes("0% kamat az első 5 évben, plusz évi 0,5% kezességvállalási díj a fennálló tőkére. "
+                        + "Max összeg: 11 000 000 HUF, futamidő: 5–20 év. "
+                        + "A hitel 75%-a önerőként beszámítható, ha a folyósítás a jelzálogkérelmet megelőző 90 napon belül történik. "
                         + "Gyermek születésekor fizetési szünet és/vagy tőkeelengedés.")
                 .build();
     }

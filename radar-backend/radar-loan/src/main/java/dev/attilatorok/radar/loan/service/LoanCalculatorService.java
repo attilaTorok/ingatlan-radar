@@ -184,7 +184,7 @@ public class LoanCalculatorService {
      * No construction year is stored on listings, so the caller must opt in with {@code newlyBuilt}.
      */
     private LoanComponentRequest applyWekerleRate(LoanComponentRequest c, boolean newlyBuilt) {
-        if (c.loanType() != LoanType.OTTHON_START) return c;
+        if (c.loanType() != LoanType.WEKERLE_PLUSZ) return c;
         BigDecimal rate = newlyBuilt ? new BigDecimal("3") : new BigDecimal("5");
         return new LoanComponentRequest(
                 c.loanType(), c.requestedAmount(), c.termYears(), rate,
@@ -205,17 +205,21 @@ public class LoanCalculatorService {
     }
 
     private LoanTypeInfo toTypeInfo(LoanType t) {
-        boolean hasChildEvents = t == LoanType.BABAVARO || t == LoanType.CSOK_PLUSZ;
+        boolean hasChildEvents = t == LoanType.BABAVARO || t == LoanType.CSOK_PLUSZ
+                || t == LoanType.FALUSI_CSOK || t == LoanType.FALUSI_CSOK_HITEL;
         String notes = switch (t) {
-            case BABAVARO     -> "0% kamat, max 11 M HUF, max 20 év. Gyermek születésekor szünet/elengedés.";
-            case CSOK_PLUSZ   -> "3% kamat, 10–25 év. Max 15/30/50 M HUF (gyermekszám alapján). "
-                                 + "1. év csak kamat. Gyermek születésekor moratórium/elengedés.";
-            case OTTHON_START -> "Wekerle+ (volt OtthonStart). Használt ingatlan: 5%, új építésű: 3%. "
-                                 + "Az építés éve nincs tárolva, ezért alapból mindig 5% kerül a számításba, "
-                                 + "hacsak a newlyBuilt jelző nincs bekapcsolva. "
-                                 + "Max 50 M HUF, max 25 év. Első lakásvásárlóknak. Min. önerő: 10%.";
-            case PIACI        -> "Piaci kamat (2026: ~6,5–7,5%). Nincs törvényi összeghatár. "
-                                 + "Min. önerő: 20%.";
+            case BABAVARO -> "0% kamat + évi 0,5% kezességvállalási díj. Max 11 M HUF, 5–20 év. "
+                    + "Házaspároknak, a fiatalabb fél 35 év alatt. A tőke 75%-a önerőként beszámítható.";
+            case CSOK_PLUSZ -> "3% kamat, 10–25 év. Max 15/30/50 M HUF a gyermekszám alapján. "
+                    + "1. év csak kamat. 2. és 3. gyermeknél 10-10 M Ft tőkeelengedés. 4% illetékmentesség.";
+            case WEKERLE_PLUSZ -> "Wekerle Plusz. Használt ingatlan: 5%, új építésű: 3%. "
+                    + "Max 50 M HUF, max 25 év. Házasság nem kell. Mindkét fél 18–45 év. "
+                    + "Nem kombinálható CSOK Plusszal vagy Falusi CSOK-kal.";
+            case FALUSI_CSOK -> "Vissza nem térítendő támogatás preferált kistelepülésen: "
+                    + "1 / 4 / 15 M HUF. 4% illetékmentesség. Wekerle Plusszal nem kombinálható.";
+            case FALUSI_CSOK_HITEL -> "3% Falusi CSOK hitel. 2 gyermek: max 10 M, 3 vagy több: max 15 M HUF.";
+            case PIACI -> "Piaci kamat (2026: kb. 6,5–7,2%, A+ energetikánál −0,5 százalékpont). "
+                    + "Nincs törvényi összeghatár.";
         };
         return new LoanTypeInfo(
                 t.name(),

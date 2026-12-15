@@ -52,6 +52,11 @@ public class PropertyService {
                 .collect(Collectors.toList());
     }
 
+    public PropertyListing getById(String id) {
+        return repo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("A hirdetés nem található: " + id));
+    }
+
     @Transactional
     public PropertyListing setStatus(String id, ListingStatus status) {
         PropertyListing listing = repo.findById(id)

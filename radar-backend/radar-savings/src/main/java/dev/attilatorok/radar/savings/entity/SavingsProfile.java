@@ -1,5 +1,6 @@
 package dev.attilatorok.radar.savings.entity;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -61,6 +62,42 @@ public class SavingsProfile {
      */
     @Column(name = "fundamenta_amount", precision = 18, scale = 0)
     private BigDecimal fundamentaAmount;
+
+    /** Applicant age in years. Default 30 when unset. */
+    @Column(name = "applicant_age")
+    private Integer applicantAge;
+
+    /** Partner age in years. Default 26 when unset. */
+    @Column(name = "partner_age")
+    private Integer partnerAge;
+
+    /**
+     * Current marital status. Loan simulations can assume marriage at purchase
+     * without overwriting this saved value.
+     */
+    @JsonProperty("isMarried")
+    @Column(name = "is_married")
+    private Boolean isMarried;
+
+    @Column(name = "existing_children")
+    private Integer existingChildren;
+
+    /** Planned children, constrained to 0–3. */
+    @Column(name = "planned_children")
+    private Integer plannedChildren;
+
+    /** True when the purchase would be the household's first home. */
+    @JsonProperty("isFirstHome")
+    @Column(name = "is_first_home")
+    private Boolean isFirstHome;
+
+    /** Combined net monthly household income (HUF), used for JTM. */
+    @Column(name = "net_household_income", precision = 18, scale = 0)
+    private BigDecimal netHouseholdIncome;
+
+    /** Existing monthly loan repayments (HUF). */
+    @Column(name = "existing_monthly_debt", precision = 18, scale = 0)
+    private BigDecimal existingMonthlyDebt;
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt = LocalDateTime.now();
