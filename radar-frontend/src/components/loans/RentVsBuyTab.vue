@@ -3,10 +3,32 @@
     <div class="bg-white rounded-2xl shadow p-6 space-y-5">
       <h3 class="font-semibold text-slate-700">Albérlet, megtakarítás, célzott ingatlan</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MoneyField label="Jelenlegi albérlet (Ft/hó)" v-model="form.currentMonthlyRent" />
+        <div class="sm:col-span-2 lg:col-span-4 space-y-2">
+          <p class="text-xs font-medium text-slate-500">Bérleti díj lépcsők, rezsi nélkül</p>
+          <div v-for="(step, i) in form.rentSteps" :key="i" class="flex flex-wrap items-end gap-2">
+            <label class="text-xs text-slate-500">
+              Ettől a hónaptól
+              <input type="month" v-model="step.fromYearMonth"
+                     class="mt-1 block border border-slate-200 rounded-lg px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs text-slate-500">
+              Bérleti díj (Ft)
+              <input inputmode="numeric" :value="formatNum(step.monthlyRent)"
+                     class="mt-1 block border border-slate-200 rounded-lg px-3 py-2 text-sm w-36"
+                     @input="step.monthlyRent = parseNum($event.target.value)" />
+            </label>
+            <button type="button" class="text-xs text-slate-400 hover:text-red-600 px-2 py-2"
+                    @click="form.rentSteps.splice(i, 1)">Törlés</button>
+          </div>
+          <button type="button" class="text-xs font-semibold text-slate-600"
+                  @click="form.rentSteps.push({ fromYearMonth: '', monthlyRent: null })">+ Új lépcső</button>
+          <p class="text-[11px] text-slate-400">Ha van kitöltött lépcső, az éves drágulás csúszka nem számít. Az utolsó díj utána sem nő tovább.</p>
+        </div>
         <MoneyField label="Rezsi albérletben (Ft/hó)" v-model="form.currentMonthlyRentUtilities" />
-        <label class="block text-xs text-slate-500 font-medium">Albérlet éves drágulása: {{ form.annualRentInflationPercent }}%
-          <input type="range" min="0" max="12" step="0.5" v-model.number="form.annualRentInflationPercent" class="mt-2 w-full" />
+        <label class="block text-xs text-slate-500 font-medium" :class="hasRentSteps ? 'opacity-40' : ''">
+          Albérlet éves drágulása: {{ form.annualRentInflationPercent }}%
+          <input type="range" min="0" max="12" step="0.5" v-model.number="form.annualRentInflationPercent"
+                 :disabled="hasRentSteps" class="mt-2 w-full" />
         </label>
         <MoneyField label="Saját jelenlegi megtakarítás (Ft)" v-model="form.userCurrentSavings" />
         <MoneyField label="Saját havi megtakarítás (Ft)" v-model="form.userMonthlySavingsContribution" />
@@ -89,6 +111,12 @@
       </div>
     </div>
 
+    <p v-if="result && Number(result.rentAlreadyPaid) > 0"
+       class="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-600">
+      A bérleti lépcsők kezdete óta albérletre már <strong class="text-slate-800">{{ fmt(result.rentAlreadyPaid) }}</strong> ment el, rezsi nélkül.
+      Ez akkor is elveszett, ha most veszel, és akkor is, ha maradsz. A rezsi nincs benne, mert saját lakásban is lenne rezsid.
+    </p>
+
     <div v-if="result" class="bg-white rounded-2xl shadow p-6 space-y-3">
       <h3 class="font-semibold text-slate-700">Várakozás hatása hónapról hónapra (0–60 hónap)</h3>
       <p class="text-xs text-slate-400">Kattints egy hónapra: megmutatja, mennyi lenne akkor az albérlet, és mennyi a törlesztő, ha akkor veszel.</p>
@@ -114,9 +142,15 @@
           <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold border"
                   :class="chartMode === 'outflow' ? 'bg-slate-800 text-white border-slate-800' : 'border-slate-200'"
                   @click="chartMode = 'outflow'">Havi kiadás (Ft/hó)</button>
+          <button type="button" class="px-3 py-1 rounded-lg text-xs font-semibold border"
+                  :class="chartMode === 'sunk' ? 'bg-slate-800 text-white border-slate-800' : 'border-slate-200'"
+                  @click="chartMode = 'sunk'">Elveszett pénz</button>
         </div>
       </div>
-      <p class="text-xs text-slate-400">Kattints egy hónapra: az albérlet számlája mellett látod a törlesztőt, és hogy abból mennyi kamat (elvész) és mennyi tőke (a tiéd marad).</p>
+      <p v-if="chartMode === 'sunk'" class="text-xs text-slate-500">
+        A havi törlesztő lehet magasabb, mint az albérlet, és közben az albérlet sora még mindig a nagyobb veszteség, mert a bérlemény soha nem lesz a tiéd. A tőke nem veszteség: az a lakásodba épül.
+      </p>
+      <p v-else class="text-xs text-slate-400">Kattints egy hónapra: az albérlet számlája mellett látod a törlesztőt, és hogy abból mennyi kamat (elvész) és mennyi tőke (a tiéd marad).</p>
       <div class="h-80">
         <Line :data="wealthChart" :options="wealthOptions" />
       </div>
@@ -211,9 +245,14 @@ const chartMode = ref('worth')
 const tableOpen = ref(false)
 const filled = ref(false)
 const form = reactive({
-  currentMonthlyRent: 150000,
-  currentMonthlyRentUtilities: 35000,
+  currentMonthlyRent: 110000,
+  currentMonthlyRentUtilities: 20000,
   annualRentInflationPercent: 5,
+  rentSteps: [
+    { fromYearMonth: '2024-03', monthlyRent: 110000 },
+    { fromYearMonth: '2026-07', monthlyRent: 120000 },
+    { fromYearMonth: '2027-01', monthlyRent: 150000 },
+  ],
   userCurrentSavings: null,
   userMonthlySavingsContribution: null,
   partnerFixedContribution: null,
@@ -265,7 +304,10 @@ async function run() {
       propertyId: props.propertyId || null,
       currentMonthlyRent: form.currentMonthlyRent,
       currentMonthlyRentUtilities: form.currentMonthlyRentUtilities,
-      annualRentInflationPercent: form.annualRentInflationPercent,
+      annualRentInflationPercent: hasRentSteps.value ? null : form.annualRentInflationPercent,
+      rentSteps: form.rentSteps
+        .filter(step => step.fromYearMonth && step.monthlyRent != null)
+        .map(step => ({ fromYearMonth: step.fromYearMonth, monthlyRent: step.monthlyRent })),
       userCurrentSavings: form.userCurrentSavings,
       partnerFixedContribution: form.partnerFixedContribution,
       userMonthlySavingsContribution: form.userMonthlySavingsContribution,
@@ -321,21 +363,33 @@ const timingChart = computed(() => {
   }
 })
 
+const hasRentSteps = computed(() =>
+  form.rentSteps.some(step => step.fromYearMonth && step.monthlyRent != null)
+)
+
 const wealthSample = computed(() => {
   const rows = result.value?.wealthTrajectories ?? []
+  if (chartMode.value === 'sunk') return rows
   return rows.filter((r, i) => i % 3 === 0 || i === rows.length - 1)
 })
 
 const wealthChart = computed(() => {
   const sampled = wealthSample.value
   const worth = chartMode.value === 'worth'
+  const sunk = chartMode.value === 'sunk'
   return {
     labels: sampled.map(r => String(r.month)),
-    datasets: [
-      series('Maradsz albérletben', sampled, worth ? 'rentOnlyNetWorth' : 'rentOnlyMonthlyOutflow', '#64748b'),
-      series('Vásárlás most', sampled, worth ? 'buyNowNetWorth' : 'buyNowMonthlyOutflow', '#059669'),
-      series('Vásárlás az optimális hónapban', sampled, worth ? 'buyOptimalNetWorth' : 'buyOptimalMonthlyOutflow', '#4f46e5'),
-    ],
+    datasets: sunk
+      ? [
+          series('Jövőbeli albérlet (elvész)', sampled, 'cumulativeRentPaid', '#64748b'),
+          series('Kamat, karbantartás, illeték (elvész)', sampled, 'cumulativeOwnershipSunk', '#dc2626'),
+          series('Törlesztett tőke (a tiéd marad)', sampled, 'cumulativePrincipalPaid', '#059669'),
+        ]
+      : [
+          series('Maradsz albérletben', sampled, worth ? 'rentOnlyNetWorth' : 'rentOnlyMonthlyOutflow', '#64748b'),
+          series('Vásárlás most', sampled, worth ? 'buyNowNetWorth' : 'buyNowMonthlyOutflow', '#059669'),
+          series('Vásárlás az optimális hónapban', sampled, worth ? 'buyOptimalNetWorth' : 'buyOptimalMonthlyOutflow', '#4f46e5'),
+        ],
   }
   function series(label, data, key, color) {
     return {

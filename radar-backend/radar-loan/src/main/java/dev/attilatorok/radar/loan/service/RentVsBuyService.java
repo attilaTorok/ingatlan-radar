@@ -7,6 +7,7 @@ import dev.attilatorok.radar.loan.dto.LoanRecommendationResult;
 import dev.attilatorok.radar.loan.dto.MonthlyPurchaseTimingPoint;
 import dev.attilatorok.radar.loan.dto.MonthlyTrajectoryPoint;
 import dev.attilatorok.radar.loan.dto.RecommendedStrategy;
+import dev.attilatorok.radar.loan.dto.RentStep;
 import dev.attilatorok.radar.loan.dto.RentVsBuyRequest;
 import dev.attilatorok.radar.loan.dto.RentVsBuyResult;
 import dev.attilatorok.radar.loan.entity.LoanType;
@@ -18,7 +19,10 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -43,7 +47,7 @@ public class RentVsBuyService {
             warnings.add("Az ingatlan ára hiányzik vagy nulla.");
             return new RentVsBuyResult(null, "Adja meg az ingatlan árát.",
                     "Számításhoz kell egy vételár.", null, null, null,
-                    List.of(), List.of(), List.of(), warnings);
+                    List.of(), List.of(), List.of(), warnings, BigDecimal.ZERO);
         }
         if (in.sqm == null) {
             warnings.add("Az alapterület nem ismert, ezért az 1,5 M Ft/m²-es Wekerle Plusz plafon nem ellenőrizhető.");
@@ -96,14 +100,14 @@ public class RentVsBuyService {
             if (strategy == null) {
                 feasible[m] = false;
                 terminal[m] = rentOnlyTerminal;
-                series.add(point(m, price, equity, null, null, rentBill, null, null, false, cliffHere));
+                series.add(point(in, m, price, equity, null, null, rentBill, null, null, false, cliffHere));
             } else {
                 feasible[m] = true;
                 chosen[m] = strategy;
                 double nw = wealthAtHorizon(in, m, horizon, savings, growth, strategy);
                 terminal[m] = nw;
                 BigDecimal loan = loanAmount(strategy);
-                series.add(point(m, price, equity, loan, strategy.totalMonthlyPaymentPostYear1(),
+                series.add(point(in, m, price, equity, loan, strategy.totalMonthlyPaymentPostYear1(),
                         rentBill, money(nw), money(nw - rentOnlyTerminal),
                         subsidyStillOpen(in, price, equity, applicant, partner), cliffHere));
             }
@@ -140,11 +144,29 @@ public class RentVsBuyService {
 
         String label = optimal == null
                 ? "Nincs finanszírozható vásárlási hónap"
-                : dateLabel(optimal);
+                : dateLabel(in.asOf, optimal);
         String explanation = explain(optimal, label, unrecoverableParity, cashParity);
 
+        double taxAndLegal = 0;
+        if (feasible[0] && chosen[0] != null) {
+            double purchasePrice = in.price0;
+            double tax = Math.max(0, purchasePrice * 0.04 - chosen[0].transferTaxSaved().doubleValue());
+            taxAndLegal = tax + purchasePrice * 0.005;
+        }
+        double cumRent = 0;
+        double cumSunk = 0;
+        double cumPrincipal = 0;
         List<MonthlyTrajectoryPoint> trajectories = new ArrayList<>();
         for (int t = 0; t <= horizon; t++) {
+            cumRent += rentAt(in, t);
+            if (feasible[0]) {
+                if (t == 0) {
+                    cumSunk += taxAndLegal;
+                } else {
+                    cumSunk += buyNow.interest[t] + priceAt(in, t) * in.maintenance / 12.0;
+                    cumPrincipal += buyNow.principal[t];
+                }
+            }
             trajectories.add(new MonthlyTrajectoryPoint(
                     t,
                     money(rent.netWorth[t]),
@@ -154,7 +176,10 @@ public class RentVsBuyService {
                     money(buyNow.outflow[t]),
                     money(buyOpt.outflow[t]),
                     money(buyNow.interest[t]),
-                    money(buyNow.principal[t])));
+                    money(buyNow.principal[t]),
+                    money(cumRent),
+                    money(cumSunk),
+                    money(cumPrincipal)));
         }
 
         return new RentVsBuyResult(
@@ -167,10 +192,11 @@ public class RentVsBuyService {
                 series,
                 trajectories,
                 cliffs,
-                warnings);
+                warnings,
+                money(rentAlreadyPaid(in)));
     }
 
-    private MonthlyPurchaseTimingPoint point(int month,
+    private MonthlyPurchaseTimingPoint point(Inputs in, int month,
                                              double price,
                                              double equity,
                                              BigDecimal loan,
@@ -181,7 +207,7 @@ public class RentVsBuyService {
                                              boolean subsidy,
                                              String cliff) {
         return new MonthlyPurchaseTimingPoint(
-                month, dateLabel(month), money(price), money(equity),
+                month, dateLabel(in.asOf, month), money(price), money(equity),
                 loan, payment, rentBill, terminal, advantage, subsidy, cliff);
     }
 
@@ -366,16 +392,48 @@ public class RentVsBuyService {
     }
 
     private static double rentAt(Inputs in, int month) {
+        YearMonth when = YearMonth.from(in.asOf).plusMonths(month);
+        if (!in.steps.isEmpty()) {
+            return rentOn(in, when);
+        }
         return in.rent * Math.pow(1.0 + in.rentInflation, month / 12.0);
+    }
+
+    /** Lease for a calendar month. Before the first step, falls back to the single rent amount. */
+    private static double rentOn(Inputs in, YearMonth when) {
+        double value = in.rent;
+        for (RentScheduleStep step : in.steps) {
+            if (!step.from.isAfter(when)) {
+                value = step.rent;
+            } else {
+                break;
+            }
+        }
+        return value;
+    }
+
+    /** Rent paid from the first step through the month before {@code asOf}. Utilities are excluded. */
+    private static double rentAlreadyPaid(Inputs in) {
+        if (in.steps.isEmpty()) return 0;
+        YearMonth cursor = in.steps.get(0).from;
+        YearMonth current = YearMonth.from(in.asOf);
+        double sum = 0;
+        int guard = 0;
+        while (cursor.isBefore(current) && guard < 600) {
+            sum += rentOn(in, cursor);
+            cursor = cursor.plusMonths(1);
+            guard++;
+        }
+        return sum;
     }
 
     private static double priceAt(Inputs in, int month) {
         return in.price0 * Math.pow(1.0 + in.appreciation, month / 12.0);
     }
 
-    static String dateLabel(int month) {
+    static String dateLabel(LocalDate asOf, int month) {
         if (month == 0) return "Azonnal (0. hónap)";
-        LocalDate date = LocalDate.now().plusMonths(month);
+        LocalDate date = asOf.plusMonths(month);
         return date.getYear() + ". " + MONTHS[date.getMonthValue() - 1]
                 + " (" + month + " hónap múlva)";
     }
@@ -387,6 +445,8 @@ public class RentVsBuyService {
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(max, value));
     }
+
+    private record RentScheduleStep(YearMonth from, double rent) {}
 
     private static final class Path {
         final double[] netWorth;
@@ -536,13 +596,16 @@ public class RentVsBuyService {
             int maxWait,
             int termYears,
             double marketRate,
-            BigDecimal otherPropertyValue
+            BigDecimal otherPropertyValue,
+            List<RentScheduleStep> steps,
+            LocalDate asOf
     ) {
         static Inputs from(RentVsBuyRequest r) {
             RentVsBuyRequest in = r == null ? new RentVsBuyRequest(
                     null, null, null, null, null, null, null, null, null, null,
                     null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null, null) : r;
+                    null, null, null, null, null, null, null, null, null, null, null,
+                    null, null) : r;
             return new Inputs(
                     in.propertyId(),
                     nz(in.currentMonthlyRent()),
@@ -575,7 +638,33 @@ public class RentVsBuyService {
                     in.maxWaitMonthsToSimulate() == null ? 60 : in.maxWaitMonthsToSimulate(),
                     in.preferredTermYears() == null ? 25 : in.preferredTermYears(),
                     in.marketInterestRate() == null ? 6.75 : in.marketInterestRate().doubleValue(),
-                    in.existingOtherPropertyValue());
+                    in.existingOtherPropertyValue(),
+                    parseSteps(in.rentSteps()),
+                    parseAsOf(in.asOfDate()));
+        }
+
+        private static List<RentScheduleStep> parseSteps(List<RentStep> raw) {
+            if (raw == null || raw.isEmpty()) return List.of();
+            List<RentScheduleStep> steps = new ArrayList<>();
+            for (RentStep step : raw) {
+                if (step == null || step.fromYearMonth() == null || step.monthlyRent() == null) continue;
+                try {
+                    steps.add(new RentScheduleStep(YearMonth.parse(step.fromYearMonth()), step.monthlyRent().doubleValue()));
+                } catch (DateTimeParseException ignored) {
+                    // Skip a step the user has not finished typing.
+                }
+            }
+            steps.sort(Comparator.comparing(s -> s.from));
+            return List.copyOf(steps);
+        }
+
+        private static LocalDate parseAsOf(String raw) {
+            if (raw == null || raw.isBlank()) return LocalDate.now();
+            try {
+                return LocalDate.parse(raw);
+            } catch (DateTimeParseException ex) {
+                return LocalDate.now();
+            }
         }
 
         private static double nz(BigDecimal value) {

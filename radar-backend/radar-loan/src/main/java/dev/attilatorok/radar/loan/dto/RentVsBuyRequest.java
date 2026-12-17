@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import dev.attilatorok.radar.loan.model.PropertyType;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /**
  * Month-by-month rent-versus-buy input.
@@ -40,5 +41,9 @@ public record RentVsBuyRequest(
         Integer maxWaitMonthsToSimulate,
         Integer preferredTermYears,
         BigDecimal marketInterestRate,
-        BigDecimal existingOtherPropertyValue
+        BigDecimal existingOtherPropertyValue,
+        /** When non-empty, replaces the smooth inflation rate. */
+        List<RentStep> rentSteps,
+        /** Simulation clock ({@code yyyy-MM-dd}). Null means today. Used by tests. */
+        String asOfDate
 ) {}

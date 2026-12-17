@@ -7,6 +7,8 @@ import dev.attilatorok.radar.loan.calculator.FalusiCsokHitelCalculator;
 import dev.attilatorok.radar.loan.calculator.PiaciHitelCalculator;
 import dev.attilatorok.radar.loan.calculator.WekerlePluszCalculator;
 import dev.attilatorok.radar.loan.dto.MonthlyPurchaseTimingPoint;
+import dev.attilatorok.radar.loan.dto.MonthlyTrajectoryPoint;
+import dev.attilatorok.radar.loan.dto.RentStep;
 import dev.attilatorok.radar.loan.dto.RentVsBuyRequest;
 import dev.attilatorok.radar.loan.dto.RentVsBuyResult;
 import dev.attilatorok.radar.loan.model.PropertyType;
@@ -113,6 +115,8 @@ class RentVsBuyServiceTest {
                 6,
                 25,
                 new BigDecimal("6.75"),
+                null,
+                null,
                 null));
 
         assertNotNull(race.immediateBuyBreakEvenMonth());
@@ -162,6 +166,62 @@ class RentVsBuyServiceTest {
                 maxWait,
                 25,
                 new BigDecimal("6.75"),
+                null,
+                null,
                 null);
+    }
+
+    @Test
+    void leaseStepsReplaceInflationAndPrincipalIsNotSunkCost() {
+        RentVsBuyResult result = service.simulate(new RentVsBuyRequest(
+                null,
+                new BigDecimal("110000"),
+                BigDecimal.ZERO,
+                99.0,
+                new BigDecimal("8000000"),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                0.0,
+                new BigDecimal("40000000"),
+                0.0,
+                BigDecimal.ZERO,
+                0.0,
+                30,
+                26,
+                false,
+                false,
+                0,
+                0,
+                true,
+                PropertyType.FLAT,
+                false,
+                60,
+                false,
+                null,
+                new BigDecimal("2000000"),
+                BigDecimal.ZERO,
+                120,
+                2,
+                25,
+                new BigDecimal("6.75"),
+                null,
+                java.util.List.of(
+                        new RentStep("2024-03", new BigDecimal("110000")),
+                        new RentStep("2026-07", new BigDecimal("120000")),
+                        new RentStep("2027-01", new BigDecimal("150000"))),
+                "2026-12-16"));
+
+        assertEquals(0, new BigDecimal("3680000").compareTo(result.rentAlreadyPaid()));
+        MonthlyPurchaseTimingPoint january = result.timingComparisonSeries().stream()
+                .filter(p -> p.waitMonths() == 1)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(0, new BigDecimal("150000").compareTo(january.rentPlusUtilities()));
+
+        MonthlyTrajectoryPoint purchase = result.wealthTrajectories().get(0);
+        MonthlyTrajectoryPoint next = result.wealthTrajectories().get(1);
+        BigDecimal sunkIncrease = next.cumulativeOwnershipSunk().subtract(purchase.cumulativeOwnershipSunk());
+        assertTrue(next.cumulativePrincipalPaid().compareTo(new BigDecimal("1000")) > 0);
+        assertTrue(sunkIncrease.subtract(next.buyNowInterest()).abs().compareTo(BigDecimal.ONE) <= 0);
     }
 }

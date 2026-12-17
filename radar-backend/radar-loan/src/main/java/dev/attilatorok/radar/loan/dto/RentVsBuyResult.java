@@ -1,5 +1,6 @@
 package dev.attilatorok.radar.loan.dto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -16,5 +17,7 @@ public record RentVsBuyResult(
         List<MonthlyPurchaseTimingPoint> timingComparisonSeries,
         List<MonthlyTrajectoryPoint> wealthTrajectories,
         List<CliffAlert> cliffAlerts,
-        List<String> warnings
+        List<String> warnings,
+        /** Lease paid from the first rent step up to, but not including, this month. */
+        BigDecimal rentAlreadyPaid
 ) {}

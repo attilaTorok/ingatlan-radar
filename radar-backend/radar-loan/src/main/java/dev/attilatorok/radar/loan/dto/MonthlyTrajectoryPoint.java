@@ -14,5 +14,11 @@ public record MonthlyTrajectoryPoint(
         /** Interest (and Babaváró guarantee fee) on the buy-now mortgage. This money is spent. */
         BigDecimal buyNowInterest,
         /** Principal repaid on the buy-now mortgage. This becomes home equity. */
-        BigDecimal buyNowPrincipal
+        BigDecimal buyNowPrincipal,
+        /** Lease paid from month 0 through this month. Utilities are not included. */
+        BigDecimal cumulativeRentPaid,
+        /** Interest, maintenance, transfer tax and legal fees from month 0. Principal is not included. */
+        BigDecimal cumulativeOwnershipSunk,
+        /** Principal repaid from month 0. This is kept, not lost. */
+        BigDecimal cumulativePrincipalPaid
 ) {}

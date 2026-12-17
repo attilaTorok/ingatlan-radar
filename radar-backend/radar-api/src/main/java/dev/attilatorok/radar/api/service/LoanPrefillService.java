@@ -86,7 +86,8 @@ public class LoanPrefillService {
             in = new RentVsBuyRequest(
                     null, null, null, null, null, null, null, null, null, null,
                     null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null, null, null,
+                    null, null);
         }
         SavingsProfile profile = savingsService.getProfile();
         LoanDefaults defaults = defaults();
@@ -122,7 +123,9 @@ public class LoanPrefillService {
                 in.maxWaitMonthsToSimulate(),
                 in.preferredTermYears(),
                 in.marketInterestRate(),
-                in.existingOtherPropertyValue());
+                in.existingOtherPropertyValue(),
+                in.rentSteps(),
+                in.asOfDate());
     }
 
     private ResolvedListing resolve(String propertyId, BigDecimal price, Integer sqm, String city) {
